@@ -286,9 +286,19 @@ async function backup(){
   // اگر سامانه از داخل درگاه مرکزی باز شده باشد، همان بکاپ به درگاه ارسال می‌شود.
   if(window.parent!==window){
     try{
-      const ref=document.referrer;
-      if(!ref)throw new Error("مبدأ درگاه از آدرس ارجاع قابل تشخیص نیست.");
-      const portalOrigin=new URL(ref).origin;
+      // مبدأ درگاه از نام iframe که خود درگاه تنظیم می‌کند خوانده می‌شود؛
+      // document.referrer فقط راه جایگزین است، چون ممکن است توسط مرورگر حذف شود.
+      let portalOrigin="";
+      const frameMarker="basaeer-portal:";
+      if(typeof window.name==="string"&&window.name.startsWith(frameMarker)){
+        portalOrigin=window.name.slice(frameMarker.length);
+      }
+      if(!portalOrigin&&document.referrer){
+        portalOrigin=new URL(document.referrer).origin;
+      }
+      if(!portalOrigin||!/^https?:\/\//i.test(portalOrigin)){
+        throw new Error("مبدأ معتبر درگاه پیدا نشد. سامانه را از داخل نسخه اصلاح‌شده درگاه باز کنید.");
+      }
       window.parent.postMessage({
         type:"BASAAER_BACKUP",
         systemId:"equipment",
