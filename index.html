@@ -286,18 +286,16 @@ async function backup(){
   // اگر سامانه از داخل درگاه مرکزی باز شده باشد، همان بکاپ به درگاه ارسال می‌شود.
   if(window.parent!==window){
     try{
-      // مبدأ درگاه از نام iframe که خود درگاه تنظیم می‌کند خوانده می‌شود؛
-      // document.referrer فقط راه جایگزین است، چون ممکن است توسط مرورگر حذف شود.
-      let portalOrigin="";
-      const frameMarker="basaeer-portal:";
-      if(typeof window.name==="string"&&window.name.startsWith(frameMarker)){
-        portalOrigin=window.name.slice(frameMarker.length);
+      // درگاه با referrerPolicy="origin" مبدأ خود را به این صفحه می‌فرستد.
+      // از window.name استفاده نمی‌کنیم، چون مرورگر ممکن است آن را هنگام
+      // جابه‌جایی بین دامنه‌ها پاک کند.
+      const ref=document.referrer;
+      if(!ref){
+        throw new Error("آدرس مبدأ درگاه به این صفحه نرسیده است. نسخه جدید درگاه را منتشر و سامانه را دوباره از داخل آن باز کنید.");
       }
-      if(!portalOrigin&&document.referrer){
-        portalOrigin=new URL(document.referrer).origin;
-      }
-      if(!portalOrigin||!/^https?:\/\//i.test(portalOrigin)){
-        throw new Error("مبدأ معتبر درگاه پیدا نشد. سامانه را از داخل نسخه اصلاح‌شده درگاه باز کنید.");
+      const portalOrigin=new URL(ref).origin;
+      if(!/^https?:\\/\\//i.test(portalOrigin)){
+        throw new Error("آدرس مبدأ درگاه معتبر نیست.");
       }
       window.parent.postMessage({
         type:"BASAAER_BACKUP",
