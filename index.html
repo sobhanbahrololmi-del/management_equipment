@@ -428,5 +428,22 @@ addEventListener('online',sync);addEventListener('focus',sync);
 show(S?'متصل':'اتصال به دیتابیس');sync();
 })();
 </script>
+<style>@media screen{#overlay{padding:8px}#overlay .preview{width:100%;max-width:1160px;margin:0 auto;overflow:hidden}#overlay .bar{flex-wrap:wrap;gap:8px}#paperHolder .paper:not(.report-paper) .sec{width:100%;box-sizing:border-box}#paperHolder .paper:not(.report-paper) .sec table{width:100%!important;min-width:0!important;table-layout:fixed;border-collapse:collapse;box-sizing:border-box}#paperHolder .paper th,#paperHolder .paper td{min-width:0;overflow-wrap:anywhere}}</style>
+<script>
+(()=>{
+const fit=()=>{const h=document.getElementById('paperHolder'),n=h.firstElementChild;if(!n||!overlay.classList.contains('show'))return;h.style.zoom='';const w=h.parentElement.clientWidth;h.style.zoom=Math.min(1,w/n.offsetWidth)};
+new MutationObserver(fit).observe(overlay,{attributes:true,attributeFilter:['class']});
+new MutationObserver(fit).observe(document.getElementById('paperHolder'),{childList:true});
+addEventListener('resize',fit);
+const d0=detail;detail=function(id){d0(id);const b=document.createElement('button');b.className='btn danger wide';b.style.background='#b42318';b.style.color='#fff';b.textContent='حذف رسید';b.onclick=()=>delRec(id);document.getElementById('xb').append(b)};
+function delRec(id){
+ const h=DB.handovers.find(x=>x.id===id);
+ if(!confirm('مطمئنی می‌خواهی رسید '+h.no+' ('+h.receiver+') حذف شود؟ این کار برگشت‌پذیر نیست.'+(isOpen(h)?'\nتجهیزات برنگشته این رسید دوباره «موجود» می‌شوند.':'')))return;
+ DB.handovers=DB.handovers.filter(x=>x!==h);
+ h.items.filter(r=>!r.returned).forEach(r=>{const e=equipment.find(x=>x.id===r.id);if(e&&!DB.handovers.some(o=>o.items.some(i=>i.id===r.id&&!i.returned)))e.loaned=false});
+ saveDB();persist();closeX();render();drawList();
+}
+})();
+</script>
 </body>
 </html>
