@@ -383,8 +383,8 @@ item=function(id){
 </script>
 <script>
 (()=>{
-const URL_='https://dpqdvzormuzmdnqstwlt.supabase.co',AK='sb_publishable_eRKdUEj2kcLsZpN03NVnpw_RoadA1-K';
-const SK=KEY+'_session',MK=KEY+'_sync';
+const URL_='https://dunyyxkujpxmfmtihdor.supabase.co',AK='sb_publishable_dWFdeU8Vorz8Bq1KOcV1TQ_nTFoMDqe';
+const SK=KEY+'_session_basaeer',MK=KEY+'_sync_basaeer';
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let S=get(SK),M=get(MK)||{version:0,dirty:false},n=0,timer,busy=false;
 const btn=document.createElement('button');btn.className='btn secondary';document.querySelector('.topbar .actions').prepend(btn);
@@ -411,7 +411,7 @@ async function sync(){
   }
   show(M.dirty?'در انتظار ارسال':'متصل');
   if(M.dirty&&equipment.length)later();
- }catch(e){show('همگام نشد');btn.title=e.message}
+ }catch(e){show('همگام نشد');btn.title='خطا: '+e.message}
  finally{busy=false}
 }
 function later(){clearTimeout(timer);timer=setTimeout(sync,1500)}
