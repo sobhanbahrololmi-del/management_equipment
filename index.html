@@ -526,9 +526,9 @@ function printCurrent(){
     .labels .sheet:last-child{page-break-after:auto;break-after:auto}
     .labels header{text-align:center}
     .labels h2{margin:0;font-size:12pt;line-height:1.2}
-    .labels .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2.2mm;width:100%}
+    .labels .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:2.2mm;width:100%}
     .labels .lb{min-height:0;border:1px solid #111;border-radius:2.5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.8mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;break-inside:avoid}
-    .labels .qr,.labels .qr svg{width:56mm;height:56mm;display:block}
+    .labels .qr,.labels .qr svg{width:38mm;height:38mm;display:block}
     .labels b{font-size:9pt;line-height:1.2;padding:0 1mm}
     .labels span{font-size:8.5pt;font-family:monospace}
     @page{size:${pageSize};margin:${pageMargin}}
@@ -2054,8 +2054,8 @@ window.showLabels=()=>{
  if(location.protocol==='https:'&&DB.base!==site()){DB.base=site();saveDB()}
  const a=orderedEquipment();if(!a.length)return;ensure(a.map(e=>e.id));
  let h='';
- for(let i=0;i<a.length;i+=9){
-  const cells=a.slice(i,i+9).map(e=>`<div class="lb"><div class="qr">${svg(link(e.id))}</div><b>${esc(e.name)}</b><span dir="ltr">${esc(e.code)}</span></div>`).join('');
+ for(let i=0;i<a.length;i+=12){
+  const cells=a.slice(i,i+12).map(e=>`<div class="lb"><small>تجهیزات بصائر</small><div class="qr">${svg(link(e.id))}</div><b>${esc(e.name)}</b><span dir="ltr">${esc(e.code)}</span></div>`).join('');
   h+=`<section class="sheet"><header><h2>فهرست نمایشی تجهیزات</h2></header><div class="grid">${cells}</div></section>`;
  }
  previewTitle.textContent='فهرست نمایشی تجهیزات';
@@ -2072,7 +2072,7 @@ window.showLabels=()=>{
 .labels h2{margin:0;font-size:12pt;line-height:1.2;font-weight:800}
 .labels .grid{
   flex:1 1 auto;min-height:0;
-  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);
   gap:2.2mm;width:100%;
 }
 .labels .lb{
@@ -2081,14 +2081,19 @@ window.showLabels=()=>{
   gap:0.8mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;
   page-break-inside:avoid;break-inside:avoid;
 }
-.labels .qr{width:56mm;height:56mm;flex:0 0 auto;display:grid;place-items:center}
-.labels .qr svg{width:56mm;height:56mm;display:block}
+.labels .qr{width:38mm;height:38mm;flex:0 0 auto;display:grid;place-items:center}
+.labels .qr svg{width:38mm;height:38mm;display:block}
 .labels b{font-size:9pt;line-height:1.2;padding:0 1mm;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .labels span{font-size:8.5pt;line-height:1.1;font-family:monospace}
 @media print{
   .paper.labels{width:210mm!important;margin:0!important;box-shadow:none!important}
   .labels .sheet{width:210mm;height:297mm;margin:0;padding:7mm 8mm 6mm}
 }
+.paper.labels .sheet .grid{grid-template-columns:repeat(3,56mm)!important;grid-template-rows:repeat(4,65mm)!important;gap:3mm 5mm!important;justify-content:center;align-content:start}
+.paper.labels .grid .lb{border:.35mm solid #222!important;border-radius:4mm!important;padding:0 0 2mm!important;gap:1mm!important;justify-content:flex-start!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper.labels .lb small{display:block;width:100%;background:#222326;color:#fff;border-bottom:.8mm solid #b8453c;font-size:8pt;font-weight:700;line-height:6mm;flex:0 0 auto}
+.paper.labels .lb b{font-size:9pt!important;-webkit-line-clamp:1!important;flex:0 0 auto}
+.paper.labels .lb span{background:#f0eee9;border-radius:3mm;padding:.6mm 4mm;font-size:8.5pt;font-weight:700;letter-spacing:.3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>${h}</div>`;
  overlay.classList.add('show');
  /* fit preview without shifting RTL content */
