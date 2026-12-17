@@ -143,7 +143,9 @@ th{background:#e4eeef;color:#0f4c5c}th,td{font-size:12px}td input,td select,.sea
 @media screen{.topbar{background:linear-gradient(135deg,#17697b,#0f4c5c 55%,#082f3a);border-radius:20px;box-shadow:0 8px 24px #0f4c5c33;padding:18px;gap:16px;border-bottom:3px solid #e0b25a}
 .topbar .btn{background:#ffffff17;color:#fff;border:1px solid #ffffff38;border-radius:12px}.topbar #cloudBtn{background:#fff;color:#0f4c5c}}
 @media screen and (max-width:600px){.topbar .actions{grid-template-columns:1fr 1fr}.topbar .actions #cloudBtn{order:9;grid-column:1/-1}}
-</style></head>
+</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f4c5c"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
+</head>
 <body>
 <div class="app">
 <div class="topbar">
@@ -1745,7 +1747,16 @@ function find(v){v=v.trim();const t=(v.match(/q=([0-9a-f]{24})/)||[])[1]||v;cons
 window.scan=()=>{
  openX('اسکن یا کد تجهیز',`<input id="sc" class="search" dir="ltr" placeholder="M001"><p><button class="btn primary wide" id="sg">باز کردن پرونده</button></p><button class="btn secondary wide" id="scam">اسکن با دوربین</button><video id="sv" playsinline muted style="width:100%;margin-top:8px"></video>`);
  const go=()=>find(val('sc'))||alert('تجهیزی پیدا نشد.');$('sg').onclick=go;$('sc').onkeydown=e=>{if(e.key==='Enter')go()};
- $('scam').onclick=async()=>{if(!('BarcodeDetector' in window))return alert('این مرورگر اسکن ندارد؛ با دوربین گوشی اسکن کنید یا کد را بنویسید.');try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('sv');v.srcObject=stream;await v.play();const d=new BarcodeDetector({formats:['qr_code']});(async function loop(){if(!stream)return;if(!$('xm').classList.contains('show')||!v.isConnected)return stop();const r=await d.detect(v).catch(()=>[]);if(r[0]&&find(r[0].rawValue))return;setTimeout(loop,300)})()}catch(e){alert('دوربین در دسترس نیست.')}};
+ $('scam').onclick=async()=>{
+  if(!navigator.mediaDevices?.getUserMedia)return alert('دوربین فقط از آدرس https کار می‌کند.');
+  const native='BarcodeDetector' in window?new BarcodeDetector({formats:['qr_code']}):null;
+  if(!native&&!window.jsQR)return alert('کتابخانه اسکن بارگیری نشده؛ یک بار با اینترنت صفحه را تازه کنید.');
+  try{stop();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});const v=$('sv'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});v.srcObject=stream;await v.play();
+   (async function loop(){if(!stream)return;if(!$('xm').classList.contains('show')||!v.isConnected)return stop();let t='';
+    if(native)t=(await native.detect(v).catch(()=>[]))[0]?.rawValue||'';
+    else if(v.videoWidth){const k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);t=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data||''}
+    if(t&&find(t))return;setTimeout(loop,250)})();
+  }catch(e){stop();alert(e.name==='NotAllowedError'?'اجازه دوربین داده نشده؛ از تنظیمات مرورگر فعالش کنید.':'دوربین در دسترس نیست.')}};
 };
 const bar=document.querySelector('#equipment .actions');
 [['▦ فهرست نمایشی',showLabels],['⌕ اسکن / کد',scan]].forEach(([t,f])=>{const b=document.createElement('button');b.className='btn secondary';b.textContent=t;b.onclick=f;bar.append(b)});
@@ -1770,5 +1781,6 @@ const route=()=>{const m=location.hash.match(/^#q=([0-9a-f]{24})$/);if(!m){$('pu
 addEventListener('hashchange',route);setInterval(()=>{if(!location.hash)gate()},800);route();
 })();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
