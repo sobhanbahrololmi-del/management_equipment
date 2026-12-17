@@ -146,8 +146,8 @@ th{background:#e4eeef;color:#0f4c5c}th,td{font-size:12px}td input,td select,.sea
 </style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#262729"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
 <style>
-:root{--bg:#f4f2ee;--sf:#fff;--sf2:#f8f6f3;--tx:#1d1e21;--mu:#6f6c68;--ln:#e6e2dc;--ac:#b8453c;--ink:#252629;--on:#fff}
-html[data-theme=dark]{--bg:#111113;--sf:#1b1c1f;--sf2:#232427;--tx:#efece7;--mu:#a19d97;--ln:#323338;--ac:#d9645a;--ink:#efece7;--on:#161618;color-scheme:dark}
+:root{--bg:#f4f2ee;--sf:#fff;--sf2:#f8f6f3;--tx:#1d1e21;--mu:#6f6c68;--ln:#e6e2dc;--ac:#b8453c;--ink:#252629;--on:#fff;--ok:#16855b;--ok-on:#fff;--danger-bg:#fff0f0;--danger-tx:#b42323;--danger-ln:#f2caca;--btn-sec-bg:#fff;--btn-sec-tx:#17202a;--btn-sec-ln:#dce2e8}
+html[data-theme=dark]{--bg:#111113;--sf:#1b1c1f;--sf2:#232427;--tx:#efece7;--mu:#a19d97;--ln:#323338;--ac:#d9645a;--ink:#efece7;--on:#161618;--ok:#2f9e6b;--ok-on:#0d1a12;--danger-bg:#3a2224;--danger-tx:#ff9c94;--danger-ln:#6b3336;--btn-sec-bg:#232427;--btn-sec-tx:#efece7;--btn-sec-ln:#323338;color-scheme:dark}
 @media screen{
 body{background:var(--bg)!important;color:var(--tx)}
 .topbar{background:linear-gradient(140deg,#2d2e33,#161618)!important;border:1px solid #ffffff14!important;border-bottom:2px solid var(--ac)!important;box-shadow:0 14px 34px #0003!important;color:#f4f2ee}
@@ -160,15 +160,29 @@ body{background:var(--bg)!important;color:var(--tx)}
 :is(.app,.modal,#pub) :is(input,select,textarea){background:var(--sf2)!important;color:var(--tx)!important;border:1px solid var(--ln)!important;border-radius:11px}
 :is(.app,.modal,#pub) :is(input,select,textarea,button):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 :is(.app,.modal) :is(th){background:var(--sf2)!important;color:var(--mu)!important}:is(.app,.modal) :is(td,th,.row,.mhead,.mfoot,.bar){border-color:var(--ln)!important}:is(.app,.modal) td{color:var(--tx)}
-:is(.app,.modal,#pub) .btn{border-radius:12px;transition:transform .15s,filter .15s}:is(.app,.modal,#pub) .btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
-:is(.app,.modal,#pub) .btn:is(.primary,.success){background:var(--ink)!important;color:var(--on)!important;border-color:var(--ink)!important}
-.app .btn.secondary:not(.topbar *),:is(.modal,#pub) .btn.secondary{background:var(--sf)!important;color:var(--tx)!important;border:1px solid var(--ln)!important}
+:is(.app,.modal,#pub,#gate) .btn{border-radius:12px;border:1px solid transparent;transition:transform .15s,filter .15s,background .15s,color .15s,border-color .15s}
+:is(.app,.modal,#pub,#gate) .btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+:is(.app,.modal,#pub,#gate) .btn.primary{background:var(--ink)!important;color:var(--on)!important;border-color:var(--ink)!important}
+:is(.app,.modal,#pub,#gate) .btn.success{background:var(--ok)!important;color:var(--ok-on)!important;border-color:var(--ok)!important}
+:is(.app,.modal,#pub,#gate) .btn.secondary{background:var(--btn-sec-bg)!important;color:var(--btn-sec-tx)!important;border:1px solid var(--btn-sec-ln)!important}
+:is(.app,.modal,#pub,#gate) .btn.danger,:is(.app,.modal) .remove{background:var(--danger-bg)!important;color:var(--danger-tx)!important;border:1px solid var(--danger-ln)!important}
+.topbar .btn.secondary{background:#ffffff17!important;color:#fff!important;border:1px solid #ffffff38!important}
+.topbar #cloudBtn{background:#f4f2ee!important;color:#1d1e21!important;border-color:transparent!important}
+.topbar #themeBtn{background:#ffffff17!important;color:#fff!important;border:1px solid #ffffff38!important}
 .app .nav button{background:transparent;color:var(--mu)}.app .nav button.active{background:var(--ink)!important;color:var(--on)!important;box-shadow:inset 0 -3px var(--ac)}
 .modal{backdrop-filter:blur(6px)}.modal .box{border-radius:22px}.modal .close{background:var(--sf2);color:var(--tx)}
 .rec{border-right:4px solid var(--ln)!important}.rec.open{border-right-color:var(--ink)!important}.rec.late{border-right-color:var(--ac)!important}
 .modal .pic,.modal .up{background:var(--sf2);color:var(--tx);border-color:var(--mu)}
 #gate{background:radial-gradient(circle at 50% 0,#33343a,#111113 70%)!important}#gate .gc{background:var(--sf);color:var(--tx)}#gate .gh{background:#161618;color:#f4f2ee}#gate h1{color:#fff}#gate p{color:#aaa6a0}#gate .gl{background:url(icon-192.png) center/cover;font-size:0}
-#gate input{background:var(--sf2);color:var(--tx);border-color:var(--ln)}#gb{background:var(--ac)}#gate .pw button{background:var(--sf);color:var(--tx)}
+#gate input{background:var(--sf2);color:var(--tx);border-color:var(--ln)}#gb{background:var(--ac);color:#fff}#gate .pw button{background:var(--sf);color:var(--tx)}
+#pub{max-width:430px;margin:20px auto;padding:20px}
+#pub .pub-actions{margin-top:18px;padding-top:14px;border-top:1px solid var(--ln);display:grid;gap:12px}
+#pub .pub-found{background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:14px}
+#pub .pub-found h4{margin:0 0 8px;font-size:14px;color:var(--tx)}
+#pub .pub-found p{margin:0 0 12px;font-size:12px;line-height:1.7;color:var(--mu)}
+#pub .staff-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);text-decoration:none;padding:6px 0}
+#pub .staff-link:hover{color:var(--tx)}
+#pub .staff-link svg{width:16px;height:16px;flex:none;opacity:.85}
 }
 #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;background:#262729;color:#f4f2ee;transition:opacity .6s,visibility .6s}
 #splash.hide{opacity:0;visibility:hidden}#splash .em{position:relative;width:128px;height:128px;animation:rise .8s ease both}
@@ -187,11 +201,22 @@ html[data-theme=dark] .app .child-row td:first-child{box-shadow:inset -3px 0 var
 html[data-theme=dark] :is(.app,.modal) .code{background:#34363d;color:#fff}
 html[data-theme=dark] :is(.app,.modal) .badge{border:1px solid currentColor;background:transparent!important}
 html[data-theme=dark] .app .badge.g{color:#6fd39b}html[data-theme=dark] .app .badge.y{color:#f0c35e}html[data-theme=dark] .app .badge.r{color:#ff8a80}html[data-theme=dark] .app .badge.gr{color:#b9b6b0}html[data-theme=dark] .app .badge.bl{color:#8fbcff}
-html[data-theme=dark] :is(.app,.modal) :is(.btn.danger,.remove){background:#3a2224!important;color:#ff9c94!important;border:1px solid #6b3336!important}
 html[data-theme=dark] :is(.app,.modal) .loan-check{background:var(--sf2);color:var(--tx);border-color:var(--ln)}
 html[data-theme=dark] :is(.app,.modal) .empty{color:var(--mu)}
 html[data-theme=dark] .app .child-row td:nth-child(3) .badge{color:#c9b6ff!important}
 html[data-theme=dark] :is(.app,.modal) label{color:var(--tx)}
+.app .badge.sub-badge{background:#f1ecff;color:#6845a5}
+html[data-theme=dark] .app .badge.sub-badge{background:transparent!important;color:#c9b6ff!important;border:1px solid currentColor}
+:is(.app,.modal,#pub) .field label{font-weight:700;margin-bottom:6px}
+:is(.app,.modal,#pub) .title{letter-spacing:-.01em}
+:is(.app,.modal,#pub) .head{margin-bottom:16px}
+:is(.app,.modal,#pub) .head p{margin-top:4px}
+@media (max-width:600px){
+:is(.app,.modal,#pub) .btn{min-height:44px}
+:is(.app,.modal,#pub) .field input,:is(.app,.modal,#pub) .field select,:is(.app,.modal,#pub) .field textarea,:is(.app,.modal,#pub) .search{min-height:44px;font-size:16px}
+#equipmentBody td:last-child{white-space:normal}
+#equipmentBody td:last-child button{width:auto;min-width:56px;margin:2px}
+}
 }</style>
 </head>
 <body>
@@ -304,7 +329,7 @@ function del(id){let x=equipment.find(e=>e.id===id);if(!x)return;if(!confirm(`ح
 function childrenOf(parentId){return equipment.filter(e=>e.type==="sub"&&e.parentId===parentId).sort((a,b)=>num(a.code)-num(b.code))}
 function orderedEquipment(){let mains=equipment.filter(e=>e.type==="main").sort((a,b)=>num(a.code)-num(b.code));let out=[];mains.forEach(m=>{out.push(m);childrenOf(m.id).forEach(c=>out.push(c))});return out.concat(equipment.filter(e=>e.type==="sub"&&!e.parentId).sort((a,b)=>num(a.code)-num(b.code)))}
 function equipmentOptions(selected=""){let html='<option value="">انتخاب تجهیز</option>';equipment.filter(e=>e.type==="main").sort((a,b)=>num(a.code)-num(b.code)).forEach(m=>{html+=`<option value="${esc(m.id)}" ${m.id===selected?"selected":""}>${esc(m.code)} — ${esc(m.name)}</option>`;let cs=childrenOf(m.id);cs.forEach(c=>{html+=`<option value="${esc(c.id)}" ${c.id===selected?"selected":""}>↳ ${esc(c.code)} — ${esc(c.name)}</option>`})});return html}
-function render(){const $=id=>document.getElementById(id); let q=($("search").value||"").toLowerCase(),tf=$("typeFilter").value,sf=$("statusFilter").value;let a=orderedEquipment().filter(e=>(!q||e.code.toLowerCase().includes(q)||e.name.toLowerCase().includes(q)||(e.note||"").toLowerCase().includes(q))&&(tf==="all"||e.type===tf)&&(sf==="all"||(sf==="امانت داده شده"?e.loaned:e.status===sf)));equipmentBody.innerHTML=a.length?a.map((e,i)=>{let p=e.parentId?equipment.find(z=>z.id===e.parentId):null;return `<tr class="${e.type==='sub'?'child-row':''}"><td>${i+1}</td><td><span class="code">${esc(e.code)}</span></td><td>${e.type==="main"?'<span class="badge bl">اصلی</span>':'<span class="badge" style="background:#f1ecff;color:#6845a5">فرعی</span>'}</td><td><b>${e.type==="sub"?'↳ ':''}${esc(e.name)}</b></td><td>${p?esc(p.code+" — "+p.name):'—'}</td><td>${badge(e.status,e.loaned)}</td><td>${esc(e.location||"—")}</td><td>${esc(e.note||"—")}</td><td><button class="btn secondary" onclick="openModal('${e.type}','${esc(e.id)}')">ویرایش</button> <button class="btn danger" onclick="del('${esc(e.id)}')">حذف</button></td></tr>`}).join(""):'<tr><td colspan="9"><div class="empty">موردی پیدا نشد.</div></td></tr>';sm.textContent=equipment.filter(e=>e.type==="main").length;ss.textContent=equipment.filter(e=>e.type==="sub").length;sh.textContent=equipment.filter(e=>e.status==="سالم").length;sp.textContent=equipment.filter(e=>["نیازمند بررسی","نیازمند تعمیر","خراب"].includes(e.status)).length;sl.textContent=equipment.filter(e=>e.loaned).length;st.textContent=equipment.length}
+function render(){const $=id=>document.getElementById(id); let q=($("search").value||"").toLowerCase(),tf=$("typeFilter").value,sf=$("statusFilter").value;let a=orderedEquipment().filter(e=>(!q||e.code.toLowerCase().includes(q)||e.name.toLowerCase().includes(q)||(e.note||"").toLowerCase().includes(q))&&(tf==="all"||e.type===tf)&&(sf==="all"||(sf==="امانت داده شده"?e.loaned:e.status===sf)));equipmentBody.innerHTML=a.length?a.map((e,i)=>{let p=e.parentId?equipment.find(z=>z.id===e.parentId):null;return `<tr class="${e.type==='sub'?'child-row':''}"><td>${i+1}</td><td><span class="code">${esc(e.code)}</span></td><td>${e.type==="main"?'<span class="badge bl">اصلی</span>':'<span class="badge sub-badge">فرعی</span>'}</td><td><b>${e.type==="sub"?'↳ ':''}${esc(e.name)}</b></td><td>${p?esc(p.code+" — "+p.name):'—'}</td><td>${badge(e.status,e.loaned)}</td><td>${esc(e.location||"—")}</td><td>${esc(e.note||"—")}</td><td><button class="btn secondary" onclick="openModal('${e.type}','${esc(e.id)}')">ویرایش</button> <button class="btn danger" onclick="del('${esc(e.id)}')">حذف</button></td></tr>`}).join(""):'<tr><td colspan="9"><div class="empty">موردی پیدا نشد.</div></td></tr>';sm.textContent=equipment.filter(e=>e.type==="main").length;ss.textContent=equipment.filter(e=>e.type==="sub").length;sh.textContent=equipment.filter(e=>e.status==="سالم").length;sp.textContent=equipment.filter(e=>["نیازمند بررسی","نیازمند تعمیر","خراب"].includes(e.status)).length;sl.textContent=equipment.filter(e=>e.loaned).length;st.textContent=equipment.length}
 function badge(s,loaned=false){let c={سالم:"g","نیازمند بررسی":"y","نیازمند تعمیر":"y",خراب:"r",مفقود:"gr"}[s]||"bl";return `<span class="badge ${c}">${esc(s)}</span>${loaned?'<span class="badge bl" style="margin-right:4px">امانت داده شده</span>':''}`}
 function addRow(d={}){handovers.push({id:d.id||"",qty:d.qty||1,condition:d.condition||"سالم",accessories:d.accessories||""});drawRows()}
 function drawRows(){rows.innerHTML=handovers.length?handovers.map((r,i)=>`<tr><td>${i+1}</td><td><select onchange="choose(${i},this.value)">${equipmentOptions(r.id)}</select></td><td>${esc((equipment.find(e=>e.id===r.id)||{}).name||"—")}</td><td><input type="number" min="1" value="${esc(r.qty)}" oninput="handovers[${i}].qty=this.value"></td><td><select onchange="handovers[${i}].condition=this.value"><option ${r.condition==="سالم"?"selected":""}>سالم</option><option ${r.condition==="نیازمند بررسی"?"selected":""}>نیازمند بررسی</option><option ${r.condition==="دارای ایراد"?"selected":""}>دارای ایراد</option></select></td><td><input value="${esc(r.accessories)}" oninput="handovers[${i}].accessories=this.value"></td><td><button class="remove" onclick="handovers.splice(${i},1);drawRows()">حذف</button></td></tr>`).join(""):'<tr><td colspan="7"><div class="empty">هنوز تجهیزی انتخاب نشده است.</div></td></tr>'}
@@ -499,7 +524,7 @@ const fit=()=>{const h=document.getElementById('paperHolder'),n=h.firstElementCh
 new MutationObserver(fit).observe(overlay,{attributes:true,attributeFilter:['class']});
 new MutationObserver(fit).observe(document.getElementById('paperHolder'),{childList:true});
 addEventListener('resize',fit);
-const d0=detail;detail=function(id){d0(id);const b=document.createElement('button');b.className='btn danger wide';b.style.background='#b42318';b.style.color='#fff';b.textContent='حذف رسید';b.onclick=()=>delRec(id);document.getElementById('xb').append(b)};
+const d0=detail;detail=function(id){d0(id);const b=document.createElement('button');b.className='btn danger wide';b.textContent='حذف رسید';b.onclick=()=>delRec(id);document.getElementById('xb').append(b)};
 function delRec(id){
  const h=DB.handovers.find(x=>x.id===id);
  if(!confirm('مطمئنی می‌خواهی رسید '+h.no+' ('+h.receiver+') حذف شود؟ این کار برگشت‌پذیر نیست.'+(isOpen(h)?'\nتجهیزات برنگشته این رسید دوباره «موجود» می‌شوند.':'')))return;
@@ -1816,7 +1841,7 @@ async function pub(t){
  box.textContent='در حال دریافت…';
  try{const e=await rest('rpc/equipment_public',{method:'POST',body:JSON.stringify({t})});
   if(!e){box.textContent='این تجهیز پیدا نشد (شاید هنوز همگام نشده است).';return}
-  box.innerHTML=`<h2>${esc(e.name)}</h2><p>کد: <b>${esc(e.code)}</b></p><p>وضعیت: <b>${esc(e.status)}</b></p><p>موجودی: <b>${e.loaned?'امانت داده شده':'موجود'}</b></p><h4>گزارش خرابی یا مشکل</h4><input id="pn" class="search" placeholder="نام شما (اختیاری)" maxlength="60"><br><br><textarea id="pm" class="search" placeholder="شرح مشکل" maxlength="500" rows="4"></textarea><p><button class="btn primary wide" id="ps">ارسال گزارش</button></p><a href="${location.pathname}">ورود کارکنان</a>`;
+  box.innerHTML=`<h2>${esc(e.name)}</h2><p>کد: <b>${esc(e.code)}</b></p><p>وضعیت: <b>${esc(e.status)}</b></p><p>موجودی: <b>${e.loaned?'امانت داده شده':'موجود'}</b></p><h4>گزارش خرابی یا مشکل</h4><input id="pn" class="search" placeholder="نام شما (اختیاری)" maxlength="60"><br><br><textarea id="pm" class="search" placeholder="شرح مشکل" maxlength="500" rows="4"></textarea><p><button class="btn primary wide" id="ps">ارسال گزارش</button></p><div class="pub-actions"><div class="pub-found"><h4>این تجهیز را پیدا کرده‌اید؟</h4><p>این وسیله متعلق به واحد رسانه مجموعه بصائر است. اگر این تجهیز را پیدا کرده‌اید یا اطلاعاتی درباره محل آن دارید، لطفاً از طریق تماس تلفنی به ما اطلاع دهید.</p><a class="btn success wide" href="tel:09394698325">تماس با مسئول تجهیزات</a></div><a class="staff-link" href="${location.pathname}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>ورود اعضای رسانه</a></div>`;
   $('ps').onclick=async()=>{const ok=await rest('rpc/equipment_report',{method:'POST',body:JSON.stringify({t,msg:val('pm'),who:val('pn')})}).catch(()=>false);alert(ok?'گزارش ثبت شد.':'ثبت نشد؛ شرح مشکل را کامل بنویسید یا بعداً تلاش کنید.');if(ok)$('pm').value=''};
  }catch(x){box.textContent='ارتباط برقرار نشد. اینترنت را بررسی کنید.'}
 }
