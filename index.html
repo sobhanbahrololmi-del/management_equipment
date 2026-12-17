@@ -491,11 +491,17 @@ function handoverHTML(){let rr=handovers.filter(r=>r.id).map((r,i)=>{let e=equip
 function showReport(){previewTitle.textContent="گزارش رسمی فهرست تجهیزات";paperHolder.innerHTML=reportHTML();overlay.classList.add("show")}
 function reportHTML(){let d=new Date(),a=orderedEquipment();let rows=a.map((e,i)=>{let p=e.parentId?equipment.find(z=>z.id===e.parentId):null;return `<tr class="${e.type==='sub'?'child-row':''}"><td>${i+1}</td><td>${esc(e.code)}</td><td>${e.type==="main"?"اصلی":"فرعی"}</td><td>${e.type==="sub"?'↳ ':''}${esc(e.name)}</td><td>${p?esc(p.code+" — "+p.name):"—"}</td><td>${esc(e.status)}</td><td>${esc(e.location||"—")}</td><td>${esc(e.note||"—")}</td></tr>`}).join("");return `<div class="paper report-paper"><div class="report-title"><h1>فهرست رسمی تجهیزات رسانه</h1><p>واحد رسانه ـ مجموعه بصائر ـ مسجد بینایی</p><p>تاریخ تهیه: ${esc(new Intl.DateTimeFormat("fa-IR",{dateStyle:"full"}).format(d))}</p></div><div class="summary"><div>اصلی<br><b>${equipment.filter(e=>e.type==="main").length}</b></div><div>فرعی<br><b>${equipment.filter(e=>e.type==="sub").length}</b></div><div>سالم<br><b>${equipment.filter(e=>e.status==="سالم").length}</b></div><div>نیازمند رسیدگی<br><b>${equipment.filter(e=>["نیازمند بررسی","نیازمند تعمیر","خراب"].includes(e.status)).length}</b></div><div>امانت داده شده<br><b>${equipment.filter(e=>e.loaned).length}</b></div><div>مجموع<br><b>${equipment.length}</b></div></div><table class="pt report"><colgroup><col style="width:5%"><col style="width:9%"><col style="width:8%"><col style="width:23%"><col style="width:18%"><col style="width:12%"><col style="width:13%"><col style="width:12%"></colgroup><thead><tr><th>ردیف</th><th>کد</th><th>نوع</th><th>نام تجهیز</th><th>تجهیز والد</th><th>وضعیت</th><th>محل نگهداری</th><th>توضیحات</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 function printCurrent(){
-  const isReport=paperHolder.querySelector('.report-paper');
+  const isReport=!!paperHolder.querySelector('.report-paper');
   const node=paperHolder.querySelector('.paper');
   if(!node)return;
-  const w=window.open('','_blank','width=1100,height=800');
-  if(!w){alert('مرورگر اجازه باز کردن پنجره چاپ را نداد. لطفاً پنجره‌های بازشو را برای این فایل فعال کنید.');return;}
+  let frame=document.getElementById('printFrame');
+  if(!frame){
+    frame=document.createElement('iframe');
+    frame.id='printFrame';
+    frame.setAttribute('aria-hidden','true');
+    frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(frame);
+  }
   const css=`
     *{box-sizing:border-box}
     html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Tahoma,Arial,sans-serif}
@@ -512,11 +518,15 @@ function printCurrent(){
     .report-paper{width:auto!important;min-height:0!important;padding:0!important}
     .report-title{text-align:center;border-bottom:2px solid #111;padding-bottom:2mm}.report-title h1{font-size:12pt;margin:0}.report-title p{font-size:9pt;margin:1mm 0}.summary{display:grid;grid-template-columns:repeat(6,1fr);gap:1.5mm;margin:2mm 0}.summary div{border:1px solid #333;padding:1.5mm;text-align:center;font-size:9pt;line-height:1.15}
     .report th,.report td{font-size:9.5pt;line-height:1.4;padding:.9mm 1mm}.report tr{break-inside:avoid;page-break-inside:avoid}.report thead{display:table-header-group}
-    @page{size:${isReport?'A4 landscape':'A4'};margin:${isReport?'9mm':'0'}}\n    @media print{.print-root{margin:0;padding:0}.paper:not(.report-paper){width:210mm;min-height:297mm;padding:9mm 10mm 13mm;overflow:visible}.paper:not(.report-paper) .pt th,.paper:not(.report-paper) .pt td{font-size:9.5pt}.report-paper{width:297mm;min-height:210mm}}
+    @page{size:${isReport?'A4 landscape':'A4'};margin:${isReport?'9mm':'8mm'}}
+    @media print{.print-root{margin:0;padding:0}.paper:not(.report-paper){width:210mm;min-height:297mm;padding:9mm 10mm 13mm;overflow:visible}.report-paper{width:297mm;min-height:210mm}}
   `;
-  w.document.open();
-  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>'+css+'</style></head><body><div class="print-root">'+node.outerHTML+'</div><script>window.onload=function(){setTimeout(function(){window.focus();window.print();},150)}<\/script></body></html>');
-  w.document.close();
+  const doc=frame.contentDocument||frame.contentWindow.document;
+  doc.open();
+  doc.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>'+css+'</style></head><body><div class="print-root">'+node.outerHTML+'</div></body></html>');
+  doc.close();
+  const go=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){window.print()}};
+  setTimeout(go,200);
 }
 function closePreview(){overlay.classList.remove("show")}
 function backup(){}
@@ -2023,39 +2033,38 @@ function svg(text){
  const n=q.getModuleCount(),pad=4;
  const finders=[[0,0],[n-7,0],[0,n-7]];
  const inFinder=(y,x)=>finders.some(([fy,fx])=>y>=fy&&y<fy+7&&x>=fx&&x<fx+7);
- /* larger logo window ~26% */
+ /* logo plate + small white gap ring around it */
  const clear=Math.max(9,(Math.floor(n*0.26)|1));
- const c0=Math.floor((n-clear)/2),c1=c0+clear;
- const inLogo=(y,x)=>y>=c0&&y<c1&&x>=c0&&x<c1;
- const dark=(y,x)=>!inFinder(y,x)&&!inLogo(y,x)&&q.isDark(y,x);
- /* laser: merge horizontal runs (solid bars) */
- let d='';
- for(let y=0;y<n;y++){
-  let x=0;
-  while(x<n){
-   if(!dark(y,x)){ x++; continue; }
-   let x2=x+1; while(x2<n&&dark(y,x2)) x2++;
-   d+=`M${x+pad} ${y+pad}h${x2-x}v1h${-(x2-x)}z`;
-   x=x2;
-  }
+ const gap=1; /* modules of white space between logo plate and dots */
+ const c0=Math.floor((n-clear)/2), c1=c0+clear;
+ const g0=c0-gap, g1=c1+gap;
+ const inLogoZone=(y,x)=>y>=g0&&y<g1&&x>=g0&&x<g1;
+ const dark=(y,x)=>!inFinder(y,x)&&!inLogoZone(y,x)&&q.isDark(y,x);
+ /* circular modules (dot style) */
+ let dots='';
+ const r=0.38; /* radius relative to module */
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  if(!dark(y,x)) continue;
+  const cx=x+pad+0.5, cy=y+pad+0.5;
+  dots+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#111"/>`;
  }
- const rr=(X,Y,W,H,R)=>{
-  const r=Math.min(R,W/2,H/2);
-  return `M${X+r} ${Y}h${W-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${H-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(W-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(H-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
- };
- const s=n+pad*2;
- const lx=c0+pad, ly=c0+pad, lw=clear;
+ /* circular finder patterns (ring style) */
  let findersSvg='';
  for(const [fy,fx] of finders){
-  const X=fx+pad,Y=fy+pad;
-  findersSvg+=`<path fill="#111" d="${rr(X,Y,7,7,0.85)}"/>`;
-  findersSvg+=`<path fill="#fff" d="${rr(X+1,Y+1,5,5,0.65)}"/>`;
-  findersSvg+=`<path fill="#111" d="${rr(X+2,Y+2,3,3,0.5)}"/>`;
+  const cx=fx+pad+3.5, cy=fy+pad+3.5;
+  findersSvg+=`<circle cx="${cx}" cy="${cy}" r="3.35" fill="#111"/>`;
+  findersSvg+=`<circle cx="${cx}" cy="${cy}" r="2.15" fill="#fff"/>`;
+  findersSvg+=`<circle cx="${cx}" cy="${cy}" r="1.15" fill="#111"/>`;
  }
- /* black rounded plate + white logo (slightly inset) */
- const plateR=Math.max(0.9, lw*0.18);
- const inset=lw*0.12;
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#111" d="${d}"/>${findersSvg}<path fill="#111" d="${rr(lx,ly,lw,lw,plateR)}"/><image href="${QR_LOGO}" x="${lx+inset}" y="${ly+inset}" width="${lw-2*inset}" height="${lw-2*inset}" preserveAspectRatio="xMidYMid meet"/></svg>`;
+ const s=n+pad*2;
+ const lx=c0+pad, ly=c0+pad, lw=clear;
+ const plateR=Math.max(1.0, lw*0.22);
+ const inset=lw*0.14;
+ const rr=(X,Y,W,H,R)=>{
+  const rad=Math.min(R,W/2,H/2);
+  return `M${X+rad} ${Y}h${W-2*rad}a${rad} ${rad} 0 0 1 ${rad} ${rad}v${H-2*rad}a${rad} ${rad} 0 0 1 ${-rad} ${rad}h${-(W-2*rad)}a${rad} ${rad} 0 0 1 ${-rad} ${-rad}v${-(H-2*rad)}a${rad} ${rad} 0 0 1 ${rad} ${-rad}z`;
+ };
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="geometricPrecision"><rect width="100%" height="100%" fill="#fff"/>${dots}${findersSvg}<path fill="#111" d="${rr(lx,ly,lw,lw,plateR)}"/><image href="${QR_LOGO}" x="${lx+inset}" y="${ly+inset}" width="${lw-2*inset}" height="${lw-2*inset}" preserveAspectRatio="xMidYMid meet"/></svg>`;
 }
 window.showLabels=()=>{
  if(location.protocol!=='https:'&&!confirm('سایت از آدرس اینترنتی باز نشده و QRها با گوشی کار نمی‌کنند. ادامه می‌دهید؟'))return;
