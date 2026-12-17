@@ -143,10 +143,48 @@ th{background:#e4eeef;color:#0f4c5c}th,td{font-size:12px}td input,td select,.sea
 @media screen{.topbar{background:linear-gradient(135deg,#17697b,#0f4c5c 55%,#082f3a);border-radius:20px;box-shadow:0 8px 24px #0f4c5c33;padding:18px;gap:16px;border-bottom:3px solid #e0b25a}
 .topbar .btn{background:#ffffff17;color:#fff;border:1px solid #ffffff38;border-radius:12px}.topbar #cloudBtn{background:#fff;color:#0f4c5c}}
 @media screen and (max-width:600px){.topbar .actions{grid-template-columns:1fr 1fr}.topbar .actions #cloudBtn{order:9;grid-column:1/-1}}
-</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f4c5c"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
+</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#161618"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
+<style>
+:root{--bg:#f4f2ee;--sf:#fff;--sf2:#f8f6f3;--tx:#1d1e21;--mu:#6f6c68;--ln:#e6e2dc;--ac:#b8453c;--ink:#252629;--on:#fff}
+html[data-theme=dark]{--bg:#111113;--sf:#1b1c1f;--sf2:#232427;--tx:#efece7;--mu:#a19d97;--ln:#323338;--ac:#d9645a;--ink:#efece7;--on:#161618;color-scheme:dark}
+@media screen{
+body{background:var(--bg)!important;color:var(--tx)}
+.topbar{background:linear-gradient(140deg,#2d2e33,#161618)!important;border:1px solid #ffffff14!important;border-bottom:2px solid var(--ac)!important;box-shadow:0 14px 34px #0003!important;color:#f4f2ee}
+.topbar p{color:#aaa6a0!important}.topbar .logo{background:url(icon-192.png) center/cover!important;font-size:0;border:0;width:52px;height:52px;border-radius:14px}
+.topbar #cloudBtn{background:#f4f2ee!important;color:#1d1e21!important}#themeBtn{min-width:46px}
+:is(.app,.modal,#pub) :is(.card,.stat,.box,.nav,.rec,.sect){background:var(--sf)!important;color:var(--tx);border-color:var(--ln)!important}
+.app :is(.card,.stat,.nav){box-shadow:0 1px 2px #0000000a,0 10px 28px #0000000d!important;border:1px solid var(--ln);border-radius:18px}
+:is(.app,.modal,#pub) :is(h2,h3,h4,.num,dd,b){color:var(--tx)}:is(.app,.modal,#pub) :is(p,small,.lab,.muted,dt){color:var(--mu)}
+.topbar h1{color:#fff}
+:is(.app,.modal,#pub) :is(input,select,textarea){background:var(--sf2)!important;color:var(--tx)!important;border:1px solid var(--ln)!important;border-radius:11px}
+:is(.app,.modal,#pub) :is(input,select,textarea,button):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+:is(.app,.modal) :is(th){background:var(--sf2)!important;color:var(--mu)!important}:is(.app,.modal) :is(td,th,.row,.mhead,.mfoot,.bar){border-color:var(--ln)!important}:is(.app,.modal) td{color:var(--tx)}
+:is(.app,.modal,#pub) .btn{border-radius:12px;transition:transform .15s,filter .15s}:is(.app,.modal,#pub) .btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+:is(.app,.modal,#pub) .btn:is(.primary,.success){background:var(--ink)!important;color:var(--on)!important;border-color:var(--ink)!important}
+.app .btn.secondary:not(.topbar *),:is(.modal,#pub) .btn.secondary{background:var(--sf)!important;color:var(--tx)!important;border:1px solid var(--ln)!important}
+.app .nav button{background:transparent;color:var(--mu)}.app .nav button.active{background:var(--ink)!important;color:var(--on)!important;box-shadow:inset 0 -3px var(--ac)}
+.modal{backdrop-filter:blur(6px)}.modal .box{border-radius:22px}.modal .close{background:var(--sf2);color:var(--tx)}
+.rec{border-right:4px solid var(--ln)!important}.rec.open{border-right-color:var(--ink)!important}.rec.late{border-right-color:var(--ac)!important}
+.modal .pic,.modal .up{background:var(--sf2);color:var(--tx);border-color:var(--mu)}
+#gate{background:radial-gradient(circle at 50% 0,#33343a,#111113 70%)!important}#gate .gc{background:var(--sf);color:var(--tx)}#gate .gh{background:#161618;color:#f4f2ee}#gate h1{color:#fff}#gate p{color:#aaa6a0}#gate .gl{background:url(icon-192.png) center/cover;font-size:0}
+#gate input{background:var(--sf2);color:var(--tx);border-color:var(--ln)}#gb{background:var(--ac)}#gate .pw button{background:var(--sf);color:var(--tx)}
+}
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;background:radial-gradient(circle at 50% 38%,#303137,#111113 65%);color:#f4f2ee;transition:opacity .6s,visibility .6s}
+#splash.hide{opacity:0;visibility:hidden}#splash .em{position:relative;width:128px;height:128px;animation:rise .8s ease both}
+#splash img{width:100%;height:100%;border-radius:30px;box-shadow:0 20px 60px #0009}
+#splash .em:before{content:"";position:absolute;inset:-22px;border-radius:50%;background:conic-gradient(transparent 55%,#d9645a,#f4f2ee);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);animation:spin 1.3s linear infinite}
+#splash h1{margin:18px 0 0;font-size:19px;animation:rise .8s .15s ease both}#splash p{margin:0;color:#9d9993;font-size:12px;animation:rise .8s .3s ease both}
+#splash i{width:150px;height:2px;background:#ffffff1c;overflow:hidden;border-radius:2px}#splash i:after{content:"";display:block;width:40%;height:100%;background:#d9645a;animation:run 1.1s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes run{from{transform:translateX(260%)}to{transform:translateX(-110%)}}
+@media (prefers-reduced-motion:reduce){#splash *,#splash *:before,#splash *:after{animation:none!important}}
+@media print{#splash{display:none}}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('eq_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 </head>
 <body>
+<div id="splash" aria-label="در حال بارگذاری"><div class="em"><img src="icon-192.png" alt=""></div><h1>سامانه مدیریت تجهیزات بصائر</h1><p>واحد رسانه، مسجد بینایی</p><i></i></div>
+<script>setTimeout(()=>{const x=document.getElementById('splash');x.classList.add('hide');setTimeout(()=>x.remove(),700)},1600)</script>
 <div class="app">
 <div class="topbar">
 <div class="brand"><div class="logo">ب</div><div><h1>سامانه مدیریت تجهیزات رسانه</h1><p>واحد رسانه ـ مجموعه بصائر ـ مسجد بینایی</p></div></div>
@@ -1782,5 +1820,11 @@ addEventListener('hashchange',route);setInterval(()=>{if(!location.hash)gate()},
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>
+(()=>{const d=document.documentElement,b=document.createElement('button');b.id='themeBtn';b.className='btn secondary';
+const show=()=>b.textContent=d.dataset.theme==='dark'?'☀ تم روشن':'☾ تم تیره';
+b.onclick=()=>{d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('eq_theme',d.dataset.theme)}catch(e){}show()};
+show();document.querySelector('.topbar .actions').append(b)})();
+</script>
 </body>
 </html>
