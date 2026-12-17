@@ -2054,9 +2054,9 @@ window.showLabels=()=>{
  if(location.protocol==='https:'&&DB.base!==site()){DB.base=site();saveDB()}
  const a=orderedEquipment();if(!a.length)return;ensure(a.map(e=>e.id));
  let h='';
- for(let i=0;i<a.length;i+=12){
-  const cells=a.slice(i,i+12).map(e=>`<div class="lb"><small>تجهیزات بصائر</small><div class="qr">${svg(link(e.id))}</div><b>${esc(e.name)}</b><span dir="ltr">${esc(e.code)}</span></div>`).join('');
-  h+=`<section class="sheet"><header><h2>فهرست نمایشی تجهیزات</h2></header><div class="grid">${cells}</div></section>`;
+ for(let i=0;i<a.length;i+=24){
+  const cells=a.slice(i,i+24).map(e=>`<div class="lb"><div class="qr">${svg(link(e.id))}</div><b>${esc(e.name)}</b><span dir="ltr">${esc(e.code)}</span></div>`).join('');
+  h+=`<section class="sheet"><header><h2>برچسب تجهیزات بصائر (۲۴ تایی)</h2></header><div class="grid">${cells}</div></section>`;
  }
  previewTitle.textContent='فهرست نمایشی تجهیزات';
  paperHolder.innerHTML=`<div class="paper labels" dir="rtl"><style>
@@ -2089,11 +2089,11 @@ window.showLabels=()=>{
   .paper.labels{width:210mm!important;margin:0!important;box-shadow:none!important}
   .labels .sheet{width:210mm;height:297mm;margin:0;padding:7mm 8mm 6mm}
 }
-.paper.labels .sheet .grid{grid-template-columns:repeat(3,56mm)!important;grid-template-rows:repeat(4,65mm)!important;gap:3mm 5mm!important;justify-content:center;align-content:start}
-.paper.labels .grid .lb{border:.35mm solid #222!important;border-radius:4mm!important;padding:0 0 2mm!important;gap:1mm!important;justify-content:flex-start!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.paper.labels .lb small{display:block;width:100%;background:#222326;color:#fff;border-bottom:.8mm solid #b8453c;font-size:8pt;font-weight:700;line-height:6mm;flex:0 0 auto}
-.paper.labels .lb b{font-size:9pt!important;-webkit-line-clamp:1!important;flex:0 0 auto}
-.paper.labels .lb span{background:#f0eee9;border-radius:3mm;padding:.6mm 4mm;font-size:8.5pt;font-weight:700;letter-spacing:.3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper.labels .sheet .grid{grid-template-columns:repeat(4,45mm)!important;grid-template-rows:repeat(6,43.5mm)!important;gap:2mm 3mm!important;justify-content:center;align-content:start}
+.paper.labels .grid .lb{border:.25mm solid #999!important;border-radius:3mm!important;padding:1mm!important;gap:.3mm!important}
+.paper.labels .lb .qr,.paper.labels .lb .qr svg{width:31mm!important;height:31mm!important}
+.paper.labels .lb b{font-size:7.5pt!important;line-height:1.25!important;-webkit-line-clamp:1!important;flex:0 0 auto}
+.paper.labels .lb span{font-size:7pt!important;font-weight:700;letter-spacing:.3mm;border-top:.5mm solid #b8453c;padding:.3mm 2mm 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>${h}</div>`;
  overlay.classList.add('show');
  /* fit preview without shifting RTL content */
