@@ -492,6 +492,7 @@ function showReport(){previewTitle.textContent="گزارش رسمی فهرست �
 function reportHTML(){let d=new Date(),a=orderedEquipment();let rows=a.map((e,i)=>{let p=e.parentId?equipment.find(z=>z.id===e.parentId):null;return `<tr class="${e.type==='sub'?'child-row':''}"><td>${i+1}</td><td>${esc(e.code)}</td><td>${e.type==="main"?"اصلی":"فرعی"}</td><td>${e.type==="sub"?'↳ ':''}${esc(e.name)}</td><td>${p?esc(p.code+" — "+p.name):"—"}</td><td>${esc(e.status)}</td><td>${esc(e.location||"—")}</td><td>${esc(e.note||"—")}</td></tr>`}).join("");return `<div class="paper report-paper"><div class="report-title"><h1>فهرست رسمی تجهیزات رسانه</h1><p>واحد رسانه ـ مجموعه بصائر ـ مسجد بینایی</p><p>تاریخ تهیه: ${esc(new Intl.DateTimeFormat("fa-IR",{dateStyle:"full"}).format(d))}</p></div><div class="summary"><div>اصلی<br><b>${equipment.filter(e=>e.type==="main").length}</b></div><div>فرعی<br><b>${equipment.filter(e=>e.type==="sub").length}</b></div><div>سالم<br><b>${equipment.filter(e=>e.status==="سالم").length}</b></div><div>نیازمند رسیدگی<br><b>${equipment.filter(e=>["نیازمند بررسی","نیازمند تعمیر","خراب"].includes(e.status)).length}</b></div><div>امانت داده شده<br><b>${equipment.filter(e=>e.loaned).length}</b></div><div>مجموع<br><b>${equipment.length}</b></div></div><table class="pt report"><colgroup><col style="width:5%"><col style="width:9%"><col style="width:8%"><col style="width:23%"><col style="width:18%"><col style="width:12%"><col style="width:13%"><col style="width:12%"></colgroup><thead><tr><th>ردیف</th><th>کد</th><th>نوع</th><th>نام تجهیز</th><th>تجهیز والد</th><th>وضعیت</th><th>محل نگهداری</th><th>توضیحات</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 function printCurrent(){
   const isReport=!!paperHolder.querySelector('.report-paper');
+  const isLabels=!!paperHolder.querySelector('.paper.labels');
   const node=paperHolder.querySelector('.paper');
   if(!node)return;
   let frame=document.getElementById('printFrame');
@@ -502,6 +503,8 @@ function printCurrent(){
     frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none';
     document.body.appendChild(frame);
   }
+  const pageSize = isReport ? 'A4 landscape' : 'A4';
+  const pageMargin = (isReport || isLabels) ? '0' : '8mm';
   const css=`
     *{box-sizing:border-box}
     html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Tahoma,Arial,sans-serif}
@@ -518,15 +521,29 @@ function printCurrent(){
     .report-paper{width:auto!important;min-height:0!important;padding:0!important}
     .report-title{text-align:center;border-bottom:2px solid #111;padding-bottom:2mm}.report-title h1{font-size:12pt;margin:0}.report-title p{font-size:9pt;margin:1mm 0}.summary{display:grid;grid-template-columns:repeat(6,1fr);gap:1.5mm;margin:2mm 0}.summary div{border:1px solid #333;padding:1.5mm;text-align:center;font-size:9pt;line-height:1.15}
     .report th,.report td{font-size:9.5pt;line-height:1.4;padding:.9mm 1mm}.report tr{break-inside:avoid;page-break-inside:avoid}.report thead{display:table-header-group}
-    @page{size:${isReport?'A4 landscape':'A4'};margin:${isReport?'9mm':'8mm'}}
-    @media print{.print-root{margin:0;padding:0}.paper:not(.report-paper){width:210mm;min-height:297mm;padding:9mm 10mm 13mm;overflow:visible}.report-paper{width:297mm;min-height:210mm}}
+    .paper.labels{width:210mm!important;margin:0!important;padding:0!important}
+    .labels .sheet{width:210mm;height:297mm;padding:7mm 8mm 6mm;box-sizing:border-box;page-break-after:always;break-after:page;overflow:hidden;display:flex;flex-direction:column;gap:3mm}
+    .labels .sheet:last-child{page-break-after:auto;break-after:auto}
+    .labels header{text-align:center}
+    .labels h2{margin:0;font-size:12pt;line-height:1.2}
+    .labels .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:2.2mm;width:100%}
+    .labels .lb{min-height:0;border:1px solid #111;border-radius:2.5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.8mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;break-inside:avoid}
+    .labels .qr,.labels .qr svg{width:34mm;height:34mm;display:block}
+    .labels b{font-size:9pt;line-height:1.2;padding:0 1mm}
+    .labels span{font-size:8.5pt;font-family:monospace}
+    @page{size:${pageSize};margin:${pageMargin}}
+    @media print{
+      html,body,.print-root{margin:0;padding:0}
+      .paper:not(.report-paper):not(.labels){width:210mm;min-height:297mm;padding:9mm 10mm 13mm;overflow:visible}
+      .report-paper{width:297mm;min-height:210mm}
+      .paper.labels,.labels .sheet{width:210mm!important}
+    }
   `;
   const doc=frame.contentDocument||frame.contentWindow.document;
   doc.open();
   doc.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>'+css+'</style></head><body><div class="print-root">'+node.outerHTML+'</div></body></html>');
   doc.close();
-  const go=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){window.print()}};
-  setTimeout(go,200);
+  setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){window.print()}},200);
 }
 function closePreview(){overlay.classList.remove("show")}
 function backup(){}
@@ -2069,10 +2086,47 @@ function svg(text){
 window.showLabels=()=>{
  if(location.protocol!=='https:'&&!confirm('سایت از آدرس اینترنتی باز نشده و QRها با گوشی کار نمی‌کنند. ادامه می‌دهید؟'))return;
  const a=orderedEquipment();if(!a.length)return;ensure(a.map(e=>e.id));
- let h='';for(let i=0;i<a.length;i+=12)h+=`<div class="sheet"><h2>فهرست نمایشی تجهیزات</h2><div class="grid">${a.slice(i,i+12).map(e=>`<div class="lb">${svg(link(e.id))}<b>${esc(e.name)}</b><span dir="ltr">${esc(e.code)}</span></div>`).join('')}</div></div>`;
+ let h='';
+ for(let i=0;i<a.length;i+=12){
+  const cells=a.slice(i,i+12).map(e=>`<div class="lb"><div class="qr">${svg(link(e.id))}</div><b>${esc(e.name)}</b><span dir="ltr">${esc(e.code)}</span></div>`).join('');
+  h+=`<section class="sheet"><header><h2>فهرست نمایشی تجهیزات</h2></header><div class="grid">${cells}</div></section>`;
+ }
  previewTitle.textContent='فهرست نمایشی تجهیزات';
- paperHolder.innerHTML=`<div class="paper labels" dir="rtl"><style>.paper.labels{width:210mm!important;min-height:0!important;padding:0!important;background:#fff;color:#000}.labels .sheet{padding:9mm 10mm;box-sizing:border-box;break-after:page}.labels .sheet:last-child{break-after:auto}.labels h2{text-align:center;margin:0 0 5mm;font-size:15pt}.labels .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}.labels .lb{height:61mm;border:1px solid #000;border-radius:3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;overflow:hidden;text-align:center;break-inside:avoid}.labels svg{width:40mm;height:40mm;flex:none}.labels b{font-size:11pt;line-height:1.3;padding:0 2mm}.labels span{font-size:10pt}</style>${h}</div>`;
- overlay.classList.add('show')};
+ paperHolder.innerHTML=`<div class="paper labels" dir="rtl"><style>
+.paper.labels{width:210mm!important;max-width:210mm!important;min-height:0!important;padding:0!important;margin:0 auto!important;background:#fff;color:#000;box-sizing:border-box}
+.labels .sheet{
+  width:210mm;height:297mm;max-height:297mm;
+  padding:7mm 8mm 6mm;box-sizing:border-box;
+  display:flex;flex-direction:column;gap:3mm;
+  overflow:hidden;page-break-after:always;break-after:page;
+}
+.labels .sheet:last-child{page-break-after:auto;break-after:auto}
+.labels header{flex:0 0 auto;text-align:center}
+.labels h2{margin:0;font-size:12pt;line-height:1.2;font-weight:800}
+.labels .grid{
+  flex:1 1 auto;min-height:0;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);
+  gap:2.2mm;width:100%;
+}
+.labels .lb{
+  min-height:0;border:1px solid #111;border-radius:2.5mm;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0.8mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;
+  page-break-inside:avoid;break-inside:avoid;
+}
+.labels .qr{width:34mm;height:34mm;flex:0 0 auto;display:grid;place-items:center}
+.labels .qr svg{width:34mm;height:34mm;display:block}
+.labels b{font-size:9pt;line-height:1.2;padding:0 1mm;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.labels span{font-size:8.5pt;line-height:1.1;font-family:monospace}
+@media print{
+  .paper.labels{width:210mm!important;margin:0!important;box-shadow:none!important}
+  .labels .sheet{width:210mm;height:297mm;margin:0;padding:7mm 8mm 6mm}
+}
+</style>${h}</div>`;
+ overlay.classList.add('show');
+ /* fit preview without shifting RTL content */
+ requestAnimationFrame(()=>{try{const hld=document.getElementById('paperHolder');if(hld)hld.style.zoom='';}catch(e){}});
+};
 const item0=item;item=function(id){
  item0(id);ensure([id]);
  $('xb').insertAdjacentHTML('beforeend',`<div class="sect" style="text-align:center"><h4>QR اختصاصی</h4><div style="width:170px;margin:auto">${svg(link(id))}</div></div><div class="sect"><h4>گزارش خرابی</h4><div id="reps"></div><input id="fm" class="search" placeholder="شرح مشکل"><button class="btn secondary" id="fs">ثبت خرابی</button></div>`);
