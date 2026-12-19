@@ -2173,5 +2173,105 @@ const show=()=>b.textContent=d.dataset.theme==='dark'?'☀ تم روشن':'☾ �
 b.onclick=()=>{d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('eq_theme',d.dataset.theme)}catch(e){}show()};
 show();document.querySelector('.topbar .actions').append(b)})();
 </script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),KIND={R:'h',B:'r',K:'i'};
+F.push('giverNid','giverPhone','receiverNid');
+// ---------- فیلدهای جدید فرم ----------
+const fld=(id,l)=>{const d=document.createElement('div');d.className='field';d.innerHTML=`<label>${l}</label><input id="${id}" inputmode="numeric">`;return d};
+$('giverRole').parentElement.after(fld('giverNid','کد ملی تحویل‌دهنده'),fld('giverPhone','شماره تماس تحویل‌دهنده'));
+$('phone').previousElementSibling.textContent='شماره تماس تحویل‌گیرنده';$('phone').parentElement.after(fld('receiverNid','کد ملی تحویل‌گیرنده'));
+$('receiptNo').readOnly=true;$('receiptNo').title='شماره به‌صورت خودکار و افزایشی صادر می‌شود';
+// ---------- شماره‌گذاری (هیچ شماره‌ای آزاد نمی‌شود) ----------
+const num=(n,k)=>{const m=String(n||'').match(new RegExp('^'+k+'-(\\d+)$'));return m?+m[1]:0};
+function top(k){DB.seq||={};const a=[...DB.handovers.map(h=>h.no),...DB.handovers.flatMap(h=>(h.returns||[]).map(r=>r.no)),...(DB.cases||[]).map(c=>c.no),...(Array.isArray(DB.audit)?DB.audit:[]).map(x=>x.no)];return Math.max(DB.seq[k]||0,...a.map(x=>num(x,k)))}
+const fmtNo=(k,n)=>k+'-'+String(n).padStart(4,'0');
+nextNo=()=>fmtNo('R',top('R')+1);
+async function reserve(k){
+ const loc=top(k)+1;let n=loc;
+ if(SB.token()){try{const r=await fetch(SB.URL+'/rest/v1/rpc/equipment_next_no',{method:'POST',headers:{apikey:SB.AK,Authorization:'Bearer '+SB.token(),'Content-Type':'application/json'},body:JSON.stringify({kind:KIND[k],floor:loc-1})});if(!r.ok)throw 0;n=Math.max(+await r.json(),loc)}catch(e){if(!confirm('ارتباط با دیتابیس برقرار نشد. شماره موقت محلی صادر شود؟ (برای جلوگیری از تداخل بهتر است آنلاین ثبت کنید)'))return null}}
+ DB.seq[k]=n;return fmtNo(k,n)}
+const log=(action,no,detail,snap)=>{if(!Array.isArray(DB.audit))DB.audit=[];DB.audit.push({at:new Date().toISOString(),action,no,detail,snap})};
+async function sha(t){try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h.toString(16)}}
+const NID=v=>!v||/^\d{10}$/.test(v.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+// ---------- ردیف‌های تجهیزات (سریال و توضیحات فنی) ----------
+const CONDS=['سالم','سالم با خط‌وخش جزئی','نیازمند بررسی','دارای ایراد'];
+drawRows=function(){rows.innerHTML=handovers.length?handovers.map((r,i)=>{const e=equipment.find(x=>x.id===r.id)||{};return`<tr><td>${i+1}</td><td><select onchange="choose(${i},this.value)">${equipmentOptions(r.id)}</select></td><td>${esc(e.name||'—')}</td><td><input type="number" min="1" value="${esc(r.qty)}" oninput="handovers[${i}].qty=this.value"></td><td><input value="${esc(r.serial??e.serial??'')}" oninput="handovers[${i}].serial=this.value"></td><td><select onchange="handovers[${i}].condition=this.value">${CONDS.map(c=>`<option ${r.condition===c?'selected':''}>${c}</option>`).join('')}</select></td><td><input value="${esc(r.accessories)}" oninput="handovers[${i}].accessories=this.value"></td><td><input value="${esc(r.desc)}" placeholder="ظاهری / فنی" oninput="handovers[${i}].desc=this.value"></td><td><button class="remove" onclick="handovers.splice(${i},1);drawRows()">حذف</button></td></tr>`}).join(''):'<tr><td colspan="9"><div class="empty">هنوز تجهیزی انتخاب نشده است.</div></td></tr>'};
+{const t=document.querySelector('#rows').closest('table').tHead.rows[0];t.innerHTML='<th>ردیف</th><th>انتخاب تجهیز</th><th>نام</th><th>تعداد</th><th>شماره سریال</th><th>وضعیت</th><th>اقلام همراه</th><th>توضیحات ظاهری و فنی</th><th>حذف</th>'}
+// ---------- متن رسیدها ----------
+const COMMIT='اینجانب تحویل‌گیرنده، ضمن تأیید دریافت تجهیزات و اقلام همراه مندرج در این رسید با وضعیت ثبت‌شده، متعهد می‌شوم: (۱) تجهیزات را به‌عنوان امین، صرفاً برای موضوع و محل اعلام‌شده به کار گیرم و در نگهداری از آن‌ها کمال دقت را به عمل آورم؛ (۲) بدون اجازه کتبی واحد رسانه، تجهیزات را به دیگری واگذار، امانت یا منتقل نکنم؛ (۳) تجهیزات را در موعد مقرر و با همان وضعیت و اقلام همراه بازگردانم؛ (۴) در صورت خرابی، نقص یا مفقودی ناشی از تقصیر، تعدی یا تفریط اینجانب، خسارت را مطابق قوانین و مقررات جاری جبران نمایم. تعیین میزان خسارت بر اساس نظر واحد رسانه و مستندات ثبت‌شده انجام می‌شود.';
+const T=(a,b)=>`<tr>${a.map((x,i)=>`<th>${x}</th><td>${esc(b[i])}</td>`).join('')}</tr>`;
+const PH=(title,no,date,time)=>`<div class="ph"><div class="center"><div class="plogo">ب</div><div style="font-size:7px">مجموعه بصائر</div></div><div class="center"><h1>${title}</h1><p>واحد رسانه ـ مجموعه بصائر</p></div><div class="meta"><div>شماره: ${esc(no)}</div><div>تاریخ: ${esc(date)}</div><div>ساعت: ${esc(time)}</div></div></div>`;
+const SIGN=(a,b)=>`<div class="sec"><div class="st">تأیید و امضا</div><div class="signs"><div class="sign"><h4>${a[0]}</h4><p>نام: ${esc(a[1])}<br>کد ملی: ${esc(a[2])}<br>امضا: ........................<br>تاریخ امضا: ................</p></div><div class="sign"><h4>${b[0]}</h4><p>نام: ${esc(b[1])}<br>کد ملی: ${esc(b[2])}<br>امضا: ........................<br>تاریخ امضا: ................</p><div class="finger">اثر انگشت</div></div><div class="sign"><h4>مهر مجموعه</h4><div class="stamp">محل مهر</div></div></div></div>`;
+const FOOT=t=>`<div class="footer"><span>واحد رسانه ـ مجموعه بصائر</span><span>${t}</span><span>صفحه ۱ از ۱</span></div>`;
+function dataOf(){const o={};F.forEach(k=>o[k]=val(k));o.items=handovers.filter(r=>r.id).map(r=>{const e=equipment.find(x=>x.id===r.id)||r;return{id:r.id,code:e.code,name:e.name,qty:r.qty,serial:r.serial??e.serial??'',condition:r.condition,accessories:r.accessories||'',desc:r.desc||''}});return o}
+function recHTML(d){const rr=d.items.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.qty)}</td><td>${esc(r.serial)}</td><td>${esc(r.condition)}</td><td>${esc(r.accessories)}</td><td>${esc(r.desc)}</td></tr>`).join('')||'<tr><td colspan="8">موردی ثبت نشده است</td></tr>';
+ return `<div class="paper">${PH('رسید تحویل تجهیزات رسانه',d.receiptNo,d.date,d.time)}<div class="sec"><div class="st">۱ ـ مشخصات طرفین</div><table class="pt"><colgroup><col style="width:15%"><col style="width:35%"><col style="width:15%"><col style="width:35%"></colgroup>${T(['تحویل‌دهنده','سمت'],[d.giver,d.giverRole])}${T(['کد ملی','شماره تماس'],[d.giverNid,d.giverPhone])}${T(['تحویل‌گیرنده','کد ملی'],[d.receiver,d.receiverNid])}${T(['شماره تماس','پروژه'],[d.phone,d.project])}${T(['محل استفاده','پیش‌بینی بازگشت'],[d.useLocation,fmt(d.returnDate)])}</table></div><div class="sec"><div class="st">۲ ـ تجهیزات تحویلی</div><table class="pt"><colgroup><col style="width:5%"><col style="width:9%"><col style="width:18%"><col style="width:6%"><col style="width:13%"><col style="width:13%"><col style="width:16%"><col style="width:20%"></colgroup><thead><tr><th>ردیف</th><th>کد</th><th>نام تجهیز</th><th>تعداد</th><th>شماره سریال</th><th>وضعیت</th><th>اقلام همراه</th><th>توضیحات ظاهری و فنی</th></tr></thead><tbody>${rr}</tbody></table></div><div class="sec"><div class="st">۳ ـ تعهدنامه تحویل‌گیرنده</div><div class="commit">${COMMIT}</div></div><div class="sec"><div class="st">۴ ـ توضیحات</div><div class="notes">${esc(d.notes)}</div></div>${SIGN(['تحویل‌دهنده',d.giver,d.giverNid],['تحویل‌گیرنده',d.receiver,d.receiverNid])}${FOOT('رسید تحویل تجهیزات')}</div>`}
+handoverHTML=()=>recHTML(dataOf());
+function retHTML(h,r){const rr=r.items.map((x,i)=>{const o=h.items[x.i];return`<tr><td>${i+1}</td><td>${esc(o.code)}</td><td>${esc(o.name)}</td><td>${esc(o.serial)}</td><td>${esc(o.condition)}</td><td>${esc(x.condition)}</td><td>${esc(x.note)}</td></tr>`}).join('');
+ return `<div class="paper">${PH('رسید بازگشت تجهیزات رسانه',r.no,r.date,r.time)}<div class="sec"><div class="st">۱ ـ ارجاع به رسید تحویل اولیه</div><table class="pt"><colgroup><col style="width:15%"><col style="width:35%"><col style="width:15%"><col style="width:35%"></colgroup>${T(['شماره رسید تحویل','تاریخ تحویل'],[h.no,h.date+' '+h.time])}${T(['بازگرداننده','کد ملی'],[r.by,r.byNid||h.receiverNid])}${T(['دریافت‌کننده (واحد رسانه)','پروژه'],[r.to,h.project])}${T(['موعد پیش‌بینی‌شده',' زمان واقعی بازگشت'],[fmt(h.returnDate),fmt(r.at)])}</table></div><div class="sec"><div class="st">۲ ـ تجهیزات بازگشتی و وضعیت</div><table class="pt"><colgroup><col style="width:5%"><col style="width:10%"><col style="width:20%"><col style="width:13%"><col style="width:15%"><col style="width:15%"><col style="width:22%"></colgroup><thead><tr><th>ردیف</th><th>کد</th><th>نام تجهیز</th><th>شماره سریال</th><th>وضعیت هنگام تحویل</th><th>وضعیت هنگام بازگشت</th><th>کسری / خرابی / توضیحات</th></tr></thead><tbody>${rr}</tbody></table></div><div class="sec"><div class="st">۳ ـ نتیجه بررسی</div><div class="notes">${r.cases.length?'برای موارد دارای کسری، خرابی یا مفقودی پرونده بررسی باز شد: '+r.cases.join('، ')+'. تعیین مسئولیت و میزان خسارت پس از بررسی و مطابق قوانین جاری انجام می‌شود.':'تجهیزات فوق بدون کسری، خرابی یا مفقودی تحویل واحد رسانه شد.'} ${esc(r.notes||'')}</div></div><div class="sec"><div class="st">۴ ـ تأیید</div><div class="commit">طرفین صحت اطلاعات این رسید و وضعیت تجهیزات هنگام بازگشت را تأیید می‌کنند. این رسید مرتبط با رسید تحویل ${esc(h.no)} است و جایگزین آن نیست.</div></div>${SIGN(['بازگرداننده',r.by,r.byNid||h.receiverNid],['دریافت‌کننده',r.to,''])}${FOOT('رسید بازگشت تجهیزات')}</div>`}
+const stamp=async html=>{const h=await sha(html);return html.replace('</div></div>$','').replace(/<span>صفحه ۱ از ۱<\/span>/,`<span>کد اعتبار: ${h.slice(0,12).toUpperCase()}</span>`).replace(/<span>رسید (تحویل|بازگشت) تجهیزات<\/span>/,'$&')};
+async function seal(html){const code=(await sha(html)).slice(0,12).toUpperCase();return{html:html.replace('<span>صفحه ۱ از ۱</span>',`<span>کد اعتبار: ${code}</span>`),hash:code}}
+function open_(html,t){closeX();previewTitle.textContent=t;paperHolder.innerHTML=html;overlay.classList.add('show')}
+// ---------- ثبت تحویل ----------
+commitHandover=async function(preview){
+ const sel=handovers.filter(r=>r.id);
+ if(!sel.length)return alert('حداقل یک تجهیز انتخاب کنید.');
+ if(!val('receiver'))return alert('نام تحویل‌گیرنده را وارد کنید.');
+ if(!NID(val('giverNid'))||!NID(val('receiverNid')))return alert('کد ملی باید ۱۰ رقم باشد.');
+ if(new Set(sel.map(r=>r.id)).size<sel.length)return alert('یک تجهیز دو بار انتخاب شده است.');
+ const all=[...sel];sel.forEach(r=>childrenOf(r.id).forEach(c=>{if(!all.some(a=>a.id===c.id))all.push({id:c.id,qty:1,condition:'سالم',accessories:'',serial:c.serial||''})}));
+ const busy=all.filter(r=>equipment.find(e=>e.id===r.id).loaned);
+ if(busy.length)return alert('این تجهیزات هنوز امانت هستند:\n'+busy.map(r=>{const e=equipment.find(x=>x.id===r.id);return e.code+' '+e.name}).join('\n'));
+ const no=await reserve('R');if(!no)return;$('receiptNo').value=no;
+ const keep=handovers;handovers=all;const d=dataOf();handovers=keep;
+ const s=await seal(recHTML(d));
+ const h={...d,id:'h'+Date.now(),no,items:d.items.map(x=>({...x,returned:null})),returns:[],html:s.html,hash:s.hash,created:new Date().toISOString()};
+ DB.handovers.push(h);log('ثبت رسید تحویل',no,h.receiver);
+ if(!saveDB()){DB.handovers.pop();return}
+ h.items.forEach(r=>{const e=equipment.find(x=>x.id===r.id);if(e){e.loaned=true;if(r.serial)e.serial=r.serial}});persist();render();
+ handovers=h.items.map(r=>({...r}));drawRows();
+ preview?open_(h.html,'رسید تحویل '+no):alert('تحویل با شماره '+no+' ثبت شد.');
+ $('receiptNo').value=nextNo();
+};
+// ---------- جزئیات، بازگشت، خسارت ----------
+const RC=['سالم','نیازمند بررسی','نیازمند تعمیر','خراب','مفقود'],CS=['در حال بررسی','مستندات تکمیل شد','تقصیر احراز شد','بدون تقصیر','جبران شد','مختومه'];
+const opts=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+detail=function(id){
+ const h=DB.handovers.find(x=>x.id===id),od=h.items.map((r,i)=>[r,i]).filter(([r])=>!r.returned);
+ const cs=(DB.cases||[]).filter(c=>c.hid===id);
+ openX('رسید '+h.no,`<dl>${[['تحویل‌گیرنده',h.receiver+' '+(h.receiverNid||'')],['تماس',h.phone],['تحویل‌دهنده',h.giver],['پروژه',h.project],['زمان تحویل',h.date+' '+h.time],['موعد بازگشت',fmt(h.returnDate)]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b||'—')}</dd>`).join('')}</dl>`+
+ `<div class="sect"><h4>تجهیزات</h4>${h.items.map(r=>`<div class="row"><b>${esc(r.code)}</b> ${esc(r.name)} <small>${r.returned?'برگشت '+fmt(r.returned.at)+'، '+esc(r.returned.condition)+' ('+esc(r.returned.retNo||'')+')':'هنوز برنگشته'}</small></div>`).join('')}</div>`+
+ (od.length?`<div class="sect"><h4>ثبت بازگشت</h4>${od.map(([r,i])=>`<div class="row"><label><input type="checkbox" class="rc" value="${i}"> <b>${esc(r.code)}</b> ${esc(r.name)}</label><select class="rcond search" data-i="${i}">${opts(RC)}</select><input class="rnote search" data-i="${i}" placeholder="کسری، خرابی یا توضیح"></div>`).join('')}<input id="rby" class="search" placeholder="نام بازگرداننده" value="${esc(h.receiver)}"><input id="rto" class="search" placeholder="نام دریافت‌کننده (واحد رسانه)" value="${esc(h.giver)}"><input id="rat" type="datetime-local" class="search" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"><input id="rnt" class="search" placeholder="توضیحات کلی"><button class="btn success wide" onclick="giveBack('${id}')">ثبت بازگشت و صدور رسید</button></div>`:'')+
+ (h.returns?.length?`<div class="sect"><h4>رسیدهای بازگشت</h4>${h.returns.map((r,k)=>`<button class="rec" onclick="showRet('${id}',${k})"><b>${esc(r.no)}</b><span>${fmt(r.at)}، ${r.items.length} قلم</span></button>`).join('')}</div>`:'')+
+ (cs.length?`<div class="sect"><h4>پرونده خسارت و مفقودی</h4>${cs.map(c=>`<div class="row" data-c="${c.id}"><b>${esc(c.no)}</b> ${c.type==='lost'?'مفقودی':'خسارت'}: ${esc(c.code)} ${esc(c.name)}<br><small>${esc(c.desc)}</small><input class="search cdoc" placeholder="مستندات (شرح اتفاق، شاهد، عکس، گزارش)" value="${esc(c.docs)}"><select class="search cst">${opts(CS,c.status)}</select><input class="search cout" placeholder="نتیجه نهایی" value="${esc(c.outcome)}"><button class="btn secondary wide" onclick="saveCase('${c.id}','${id}')">ذخیره پرونده</button></div>`).join('')}</div>`:'')+
+ `<p><button class="btn primary wide" onclick="reprint('${id}')">چاپ نسخه اصلی رسید تحویل</button></p><button class="btn wide" style="background:#b42318;color:#fff" onclick="delRec2('${id}')">حذف رسید</button>`)};
+reprint=async function(id){const h=DB.handovers.find(x=>x.id===id);if(h.html&&h.hash&&(await sha(h.html.replace(/کد اعتبار: \w+/,'صفحه ۱ از ۱'))).slice(0,12).toUpperCase()!==h.hash&&!confirm('محتوای نسخه ذخیره‌شده با کد اعتبار مغایرت دارد. ادامه؟'))return;
+ if(h.html)return open_(h.html,'رسید تحویل '+h.no);const old=F.map(k=>$(k).value),r0=handovers;F.forEach(k=>$(k).value=h[k]||'');handovers=h.items;closeX();showHandover();F.forEach((k,i)=>$(k).value=old[i]);handovers=r0};
+window.showRet=(id,k)=>{const h=DB.handovers.find(x=>x.id===id);open_(h.returns[k].html,'رسید بازگشت '+h.returns[k].no)};
+window.giveBack=async id=>{
+ const h=DB.handovers.find(x=>x.id===id),c=[...document.querySelectorAll('.rc:checked')];
+ if(!c.length)return alert('موارد برگشتی را تیک بزنید.');
+ const at=$('rat').value?new Date($('rat').value).toISOString():new Date().toISOString(),it=c.map(b=>{const i=+b.value;return{i,condition:document.querySelector('.rcond[data-i="'+i+'"]').value,note:document.querySelector('.rnote[data-i="'+i+'"]').value}});
+ const no=await reserve('B');if(!no)return;
+ const cases=[];
+ for(const x of it){const o=h.items[x.i];if(['نیازمند تعمیر','خراب','مفقود'].includes(x.condition)||x.note.trim()){const kn=await reserve('K');if(!kn)return;const e=equipment.find(z=>z.id===o.id)||{};(DB.cases||=[]).push({id:'c'+Date.now()+x.i,no:kn,hid:h.id,itemId:o.id,code:o.code,name:o.name,type:x.condition==='مفقود'?'lost':'damage',desc:(x.condition!=='سالم'?x.condition+'؛ ':'')+x.note,docs:'',status:'در حال بررسی',outcome:'',created:at,retNo:no,log:[]});cases.push(kn);log('گشایش پرونده خسارت/مفقودی',kn,o.code)}}
+ const d=new Date(at),r={no,at,date:d.toLocaleDateString('fa-IR'),time:d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),by:$('rby').value,to:$('rto').value,notes:$('rnt').value,byNid:h.receiverNid,items:it,cases};
+ const s=await seal(retHTML(h,r));r.html=s.html;r.hash=s.hash;(h.returns||=[]).push(r);
+ it.forEach(x=>{const o=h.items[x.i];o.returned={at,condition:x.condition,retNo:no};const e=equipment.find(z=>z.id===o.id);if(e){e.loaned=false;e.status=x.condition}});
+ log('ثبت رسید بازگشت',no,h.no);saveDB();persist();render();drawList();showRet(id,h.returns.length-1)};
+window.saveCase=(cid,hid)=>{const c=DB.cases.find(x=>x.id===cid),row=document.querySelector('[data-c="'+cid+'"]');
+ const n={docs:row.querySelector('.cdoc').value,status:row.querySelector('.cst').value,outcome:row.querySelector('.cout').value};
+ c.log.push({at:new Date().toISOString(),from:c.status,to:n.status});Object.assign(c,n);log('بروزرسانی پرونده',c.no,n.status);saveDB();detail(hid)};
+window.delRec2=id=>{const h=DB.handovers.find(x=>x.id===id),why=prompt('دلیل حذف رسید '+h.no+' را بنویسید (شماره این رسید برای همیشه سوخته می‌شود):');
+ if(why===null)return;if(!confirm('مطمئنی؟ رسید '+h.no+' حذف می‌شود و شماره آن دیگر استفاده نخواهد شد.'))return;
+ DB.seq[h.no[0]]=Math.max(DB.seq[h.no[0]]||0,num(h.no,'R'));log('حذف رسید',h.no,why||'',h);
+ DB.handovers=DB.handovers.filter(x=>x!==h);h.items.filter(r=>!r.returned).forEach(r=>{const e=equipment.find(x=>x.id===r.id);if(e)e.loaned=false});
+ saveDB();persist();closeX();render();drawList()};
+// ---------- فهرست پرونده‌های باز در صفحه تحویل‌ها ----------
+{const b=document.createElement('div');b.id='cases';b.className='card';$('hl').parentElement.before(b);const d0=drawList;drawList=function(){d0();const o=(DB.cases||[]).filter(c=>!['مختومه','جبران شد','بدون تقصیر'].includes(c.status));b.style.display=o.length?'':'none';b.innerHTML='<h4>پرونده‌های خسارت و مفقودی باز ('+o.length+')</h4>'+o.map(c=>`<button class="rec late" onclick="detail('${c.hid}')"><b>${esc(c.no)}، ${esc(c.code)} ${esc(c.name)}</b><span>${c.type==='lost'?'مفقودی':'خسارت'}</span><em>${esc(c.status)}</em></button>`).join('')}}
+$('receiptNo').value=nextNo();
+})();
+</script>
 </body>
 </html>
