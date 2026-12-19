@@ -359,7 +359,10 @@ body.modal-open{overflow:hidden!important; touch-action:none}
 body.modal-open .app{pointer-events:none}
 body.modal-open .modal, body.modal-open .overlay, body.modal-open #xm{pointer-events:auto}
 }
-</style></head>
+</style><style>@media screen{.subnav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 14px;padding:5px;border-radius:14px;background:var(--sf2);border:1px solid var(--ln)}
+.subnav button{height:40px;border:0;border-radius:10px;background:transparent;color:var(--mu);font:inherit;font-size:12px;font-weight:700;cursor:pointer}.subnav button.on{background:var(--ink);color:var(--on)}
+#paperHolder .paper+.paper{margin-top:16px}}</style>
+</head>
 <body>
 <div id="splash" aria-label="در حال بارگذاری"><div class="em"><img src="icon-192.png" alt=""></div><h1>سامانه مدیریت تجهیزات بصائر</h1><p>واحد رسانه، مسجد بینایی</p><i></i></div>
 <script>setTimeout(()=>{const x=document.getElementById('splash');x.classList.add('hide');setTimeout(()=>x.remove(),700)},1600)</script>
@@ -509,7 +512,7 @@ const DOCCSS=`
 .paper .stt{display:inline-block;padding:.1mm 2mm;border-radius:4mm;font-size:8pt;font-weight:700;border:.25mm solid #999;background:#fff;color:#222}
 .paper .stt.g{background:#e6f4ea;border-color:#7fb893;color:#1b5e35}.paper .stt.y{background:#fdf2d6;border-color:#d4b25c;color:#7a5600}.paper .stt.r{background:#fbe3e0;border-color:#d58c85;color:#9a261c}
 `;
-const PRINTFIX=`.paper:not(.labels){width:auto!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important;min-height:0!important}.paper:not(.labels):not(.report-paper){min-height:274mm!important}`;
+const PRINTFIX=`.paper+.paper{break-before:page;page-break-before:always}.paper:not(.labels){width:auto!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important;min-height:0!important}.paper:not(.labels):not(.report-paper){min-height:274mm!important}`;
 {const st=document.createElement('style');st.textContent=DOCCSS;document.head.appendChild(st)}
 function printCurrent(){
   const isReport=!!paperHolder.querySelector('.report-paper');
@@ -562,7 +565,7 @@ function printCurrent(){
   `;
   const doc=frame.contentDocument||frame.contentWindow.document;
   doc.open();
-  doc.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>'+css+DOCCSS+PRINTFIX+'</style></head><body><div class="print-root">'+node.outerHTML+'</div></body></html>');
+  doc.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>'+css+DOCCSS+PRINTFIX+'</style></head><body><div class="print-root">'+[...paperHolder.querySelectorAll(':scope>.paper')].map(n=>n.outerHTML).join('')+'</div></body></html>');
   doc.close();
   setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){window.print()}},200);
 }
@@ -740,7 +743,7 @@ let S=get(SK),M=get(MK)||{version:0,dirty:false},n=0,timer,busy=false;
 const btn=document.createElement('button');btn.className='btn secondary';document.querySelector('.topbar .actions').prepend(btn);
 const show=t=>btn.textContent='☁ '+t;
 const hasReal=()=>equipment.some(e=>!/^(تجهیز اصلی|قلم فرعی) [0-9۰-۹]+$/.test(e.name));
-window.SB={URL:URL_,AK,hasReal,token:()=>S&&S.token,open:()=>btn.click(),login:async(email,password)=>{await auth('password',{email,password});sync()}};btn.id='cloudBtn';
+window.SB={URL:URL_,AK,hasReal,token:()=>S&&S.token,fresh:async()=>{if(S&&Date.now()>S.exp)await auth('refresh_token',{refresh_token:S.refresh});return S&&S.token},open:()=>btn.click(),login:async(email,password)=>{await auth('password',{email,password});sync()}};btn.id='cloudBtn';
 async function auth(type,body){const r=await fetch(URL_+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw Error(j.error_description||j.msg||'ورود ناموفق');S={token:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000};put(SK,S)}
 async function api(path,opt={}){if(Date.now()>S.exp)await auth('refresh_token',{refresh_token:S.refresh});const r=await fetch(URL_+'/rest/v1/equipment_state'+path,{...opt,headers:{apikey:AK,Authorization:'Bearer '+S.token,'Content-Type':'application/json',Prefer:'return=representation'}});if(!r.ok)throw Error((await r.json()).message);return r.json()}
 const local=()=>({equipment,records:DB});
@@ -776,7 +779,7 @@ document.getElementById('xb').addEventListener('click',async e=>{
  if(e.target.id==='co'){S=null;localStorage.removeItem(SK);show('اتصال به دیتابیس');closeX()}
  if(e.target.id==='cl')try{await auth('password',{email:val('em'),password:val('pw')});closeX();sync()}catch(x){alert(x.message)}
 });
-addEventListener('online',sync);addEventListener('focus',sync);
+setInterval(()=>{if(S&&Date.now()>S.exp-120000)SB.fresh().catch(()=>{})},60000);addEventListener('online',sync);addEventListener('focus',sync);
 show(S?'متصل':'اتصال به دیتابیس');sync();
 })();
 </script>
@@ -2189,7 +2192,7 @@ const fmtNo=(k,n)=>k+'-'+String(n).padStart(4,'0');
 nextNo=()=>fmtNo('R',top('R')+1);
 async function reserve(k){
  const loc=top(k)+1;let n=loc;
- if(SB.token()){try{const r=await fetch(SB.URL+'/rest/v1/rpc/equipment_next_no',{method:'POST',headers:{apikey:SB.AK,Authorization:'Bearer '+SB.token(),'Content-Type':'application/json'},body:JSON.stringify({kind:KIND[k],floor:loc-1})});if(!r.ok)throw 0;n=Math.max(+await r.json(),loc)}catch(e){if(!confirm('ارتباط با دیتابیس برقرار نشد. شماره موقت محلی صادر شود؟ (برای جلوگیری از تداخل بهتر است آنلاین ثبت کنید)'))return null}}
+ const tk=await SB.fresh().catch(()=>null);if(tk){try{const r=await fetch(SB.URL+'/rest/v1/rpc/equipment_next_no',{method:'POST',headers:{apikey:SB.AK,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({kind:KIND[k],floor:loc-1})});if(!r.ok)throw Error('کد '+r.status+' '+(await r.text()).slice(0,70));n=Math.max(+await r.json(),loc)}catch(e){if(!confirm('شماره‌دهی دیتابیس پاسخ نداد ('+(e.message||e)+'). شماره موقت محلی صادر شود؟ (برای جلوگیری از تداخل بهتر است آنلاین ثبت کنید)'))return null}}
  DB.seq[k]=n;return fmtNo(k,n)}
 const log=(action,no,detail,snap)=>{if(!Array.isArray(DB.audit))DB.audit=[];DB.audit.push({at:new Date().toISOString(),action,no,detail,snap})};
 async function sha(t){try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h.toString(16)}}
@@ -2243,9 +2246,9 @@ detail=function(id){
  openX('رسید '+h.no,`<dl>${[['تحویل‌گیرنده',h.receiver+' '+(h.receiverNid||'')],['تماس',h.phone],['تحویل‌دهنده',h.giver],['پروژه',h.project],['زمان تحویل',h.date+' '+h.time],['موعد بازگشت',fmt(h.returnDate)]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b||'—')}</dd>`).join('')}</dl>`+
  `<div class="sect"><h4>تجهیزات</h4>${h.items.map(r=>`<div class="row"><b>${esc(r.code)}</b> ${esc(r.name)} <small>${r.returned?'برگشت '+fmt(r.returned.at)+'، '+esc(r.returned.condition)+' ('+esc(r.returned.retNo||'')+')':'هنوز برنگشته'}</small></div>`).join('')}</div>`+
  (od.length?`<div class="sect"><h4>ثبت بازگشت</h4>${od.map(([r,i])=>`<div class="row"><label><input type="checkbox" class="rc" value="${i}"> <b>${esc(r.code)}</b> ${esc(r.name)}</label><select class="rcond search" data-i="${i}">${opts(RC)}</select><input class="rnote search" data-i="${i}" placeholder="کسری، خرابی یا توضیح"></div>`).join('')}<input id="rby" class="search" placeholder="نام بازگرداننده" value="${esc(h.receiver)}"><input id="rto" class="search" placeholder="نام دریافت‌کننده (واحد رسانه)" value="${esc(h.giver)}"><input id="rat" type="datetime-local" class="search" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"><input id="rnt" class="search" placeholder="توضیحات کلی"><button class="btn success wide" onclick="giveBack('${id}')">ثبت بازگشت و صدور رسید</button></div>`:'')+
- (h.returns?.length?`<div class="sect"><h4>رسیدهای بازگشت</h4>${h.returns.map((r,k)=>`<button class="rec" onclick="showRet('${id}',${k})"><b>${esc(r.no)}</b><span>${fmt(r.at)}، ${r.items.length} قلم</span></button>`).join('')}</div>`:'')+
+ ATTS(h)+
  (cs.length?`<div class="sect"><h4>پرونده خسارت و مفقودی</h4>${cs.map(c=>`<div class="row" data-c="${c.id}"><b>${esc(c.no)}</b> ${c.type==='lost'?'مفقودی':'خسارت'}: ${esc(c.code)} ${esc(c.name)}<br><small>${esc(c.desc)}</small><input class="search cdoc" placeholder="مستندات (شرح اتفاق، شاهد، عکس، گزارش)" value="${esc(c.docs)}"><select class="search cst">${opts(CS,c.status)}</select><input class="search cout" placeholder="نتیجه نهایی" value="${esc(c.outcome)}"><button class="btn secondary wide" onclick="saveCase('${c.id}','${id}')">ذخیره پرونده</button></div>`).join('')}</div>`:'')+
- `<p><button class="btn primary wide" onclick="reprint('${id}')">چاپ نسخه اصلی رسید تحویل</button></p><button class="btn wide" style="background:#b42318;color:#fff" onclick="delRec2('${id}')">حذف رسید</button>`)};
+ `<button class="btn wide" style="background:#b42318;color:#fff" onclick="delRec2('${id}')">حذف رسید</button>`)};
 reprint=async function(id){const h=DB.handovers.find(x=>x.id===id);if(h.html&&h.hash&&(await sha(h.html.replace(/کد اعتبار: \w+/,'صفحه ۱ از ۱'))).slice(0,12).toUpperCase()!==h.hash&&!confirm('محتوای نسخه ذخیره‌شده با کد اعتبار مغایرت دارد. ادامه؟'))return;
  if(h.html)return open_(h.html,'رسید تحویل '+h.no);const old=F.map(k=>$(k).value),r0=handovers;F.forEach(k=>$(k).value=h[k]||'');handovers=h.items;closeX();showHandover();F.forEach((k,i)=>$(k).value=old[i]);handovers=r0};
 window.showRet=(id,k)=>{const h=DB.handovers.find(x=>x.id===id);open_(h.returns[k].html,'رسید بازگشت '+h.returns[k].no)};
@@ -2259,7 +2262,7 @@ window.giveBack=async id=>{
  const d=new Date(at),r={no,at,date:d.toLocaleDateString('fa-IR'),time:d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),by:$('rby').value,to:$('rto').value,notes:$('rnt').value,byNid:h.receiverNid,items:it,cases};
  const s=await seal(retHTML(h,r));r.html=s.html;r.hash=s.hash;(h.returns||=[]).push(r);
  it.forEach(x=>{const o=h.items[x.i];o.returned={at,condition:x.condition,retNo:no};const e=equipment.find(z=>z.id===o.id);if(e){e.loaned=false;e.status=x.condition}});
- log('ثبت رسید بازگشت',no,h.no);saveDB();persist();render();drawList();showRet(id,h.returns.length-1)};
+ log('ثبت رسید بازگشت',no,h.no);saveDB();persist();render();drawList();showPair(id,h.returns.length-1)};
 window.saveCase=(cid,hid)=>{const c=DB.cases.find(x=>x.id===cid),row=document.querySelector('[data-c="'+cid+'"]');
  const n={docs:row.querySelector('.cdoc').value,status:row.querySelector('.cst').value,outcome:row.querySelector('.cout').value};
  c.log.push({at:new Date().toISOString(),from:c.status,to:n.status});Object.assign(c,n);log('بروزرسانی پرونده',c.no,n.status);saveDB();detail(hid)};
@@ -2270,6 +2273,32 @@ window.delRec2=id=>{const h=DB.handovers.find(x=>x.id===id),why=prompt('دلیل
  saveDB();persist();closeX();render();drawList()};
 // ---------- فهرست پرونده‌های باز در صفحه تحویل‌ها ----------
 {const b=document.createElement('div');b.id='cases';b.className='card';$('hl').parentElement.before(b);const d0=drawList;drawList=function(){d0();const o=(DB.cases||[]).filter(c=>!['مختومه','جبران شد','بدون تقصیر'].includes(c.status));b.style.display=o.length?'':'none';b.innerHTML='<h4>پرونده‌های خسارت و مفقودی باز ('+o.length+')</h4>'+o.map(c=>`<button class="rec late" onclick="detail('${c.hid}')"><b>${esc(c.no)}، ${esc(c.code)} ${esc(c.name)}</b><span>${c.type==='lost'?'مفقودی':'خسارت'}</span><em>${esc(c.status)}</em></button>`).join('')}}
+
+const fl=(a,hid,k)=>`<div>${(a||[]).map(x=>`<button class="rec" onclick="viewAtt('${x.path}')"><b>📎 ${esc(x.name)}</b><span>${fmt(x.at)}</span></button>`).join('')||'<p class="muted">هنوز نسخه امضاشده‌ای پیوست نشده است.</p>'}<label class="up">⬆ پیوست نسخه امضا و مهرشده<input type="file" accept="application/pdf,image/*" onchange="upl('${hid}',${k},this)"></label></div>`;
+const ATTS=h=>`<div class="sect"><h4>رسید تحویل ${esc(h.no)}</h4><button class="btn secondary wide" onclick="reprint('${h.id}')" style="margin-bottom:8px">مشاهده / چاپ رسید</button>${fl(h.att,h.id,-1)}</div>`+(h.returns||[]).map((r,k)=>`<div class="sect"><h4>رسید بازگشت ${esc(r.no)}</h4><div class="actions" style="margin-bottom:8px"><button class="btn secondary" onclick="showRet('${h.id}',${k})">مشاهده / چاپ</button><button class="btn secondary" onclick="showPair('${h.id}',${k})">همراه رسید تحویل</button></div>${fl(r.att,h.id,k)}</div>`).join('');
+window.showPair=(id,k)=>{const h=DB.handovers.find(x=>x.id===id),r=h.returns[k];open_((h.html||'')+r.html,'رسید تحویل '+h.no+' و رسید بازگشت '+r.no)};
+window.upl=async(hid,k,inp)=>{const f=inp.files[0];if(!f)return;
+ if(f.size>10e6)return alert('حداکثر حجم فایل ۱۰ مگابایت است.');
+ if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type))return alert('فقط PDF یا تصویر (JPG، PNG) پذیرفته می‌شود.');
+ const t=await SB.fresh().catch(()=>null);if(!t)return alert('برای پیوست فایل باید وارد دیتابیس شده باشید.');
+ const h=DB.handovers.find(x=>x.id===hid),tg=k<0?h:h.returns[k],path=hid+'/'+(k<0?'h':'r'+k)+'-'+Date.now()+'.'+(f.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin');
+ const r=await fetch(SB.URL+'/storage/v1/object/equipment-docs/'+path,{method:'POST',headers:{apikey:SB.AK,Authorization:'Bearer '+t,'Content-Type':f.type},body:f});
+ if(!r.ok)return alert('آپلود نشد ('+r.status+'). دسترسی ویرایش لازم است.');
+ (tg.att||=[]).push({path,name:f.name,type:f.type,size:f.size,at:new Date().toISOString()});log('پیوست نسخه امضاشده',tg.no,f.name);saveDB();detail(hid)};
+window.viewAtt=async path=>{const w=window.open('','_blank'),t=await SB.fresh().catch(()=>null);
+ const r=t&&await fetch(SB.URL+'/storage/v1/object/authenticated/equipment-docs/'+path,{headers:{apikey:SB.AK,Authorization:'Bearer '+t}});
+ if(!r||!r.ok){w&&w.close();return alert('فایل باز نشد.')}const u=URL.createObjectURL(await r.blob());w?w.location=u:location.href=u};
+// ---------- ناوبری: میز تحویل (تحویل | بازگشت | آرشیو) و مدیریت تجهیزات ----------
+let mode='open';
+$('n1').textContent='میز تحویل';$('n2').textContent='مدیریت تجهیزات';$('n3').style.display='none';
+$('mainNav').insertAdjacentHTML('afterend','<div id="deskNav" class="subnav"><button id="s1" onclick="page(\'handover\')">تحویل</button><button id="s2" onclick="deskGo(\'open\')">بازگشت</button><button id="s3" onclick="deskGo(\'archive\')">آرشیو</button></div>');
+$('hf').style.display='none';
+const sync2=()=>{const h=$('handover').classList.contains('active'),r=$('records').classList.contains('active');$('n1').classList.toggle('active',h||r);$('n3').classList.remove('active');$('deskNav').style.display=h||r?'':'none';$('s1').classList.toggle('on',h);$('s2').classList.toggle('on',r&&mode==='open');$('s3').classList.toggle('on',r&&mode==='archive');try{moveNavPill()}catch(e){}dispatchEvent(new Event('resize'))};
+const pg0=page;page=function(p,fs){pg0(p,fs);sync2()};
+window.deskGo=m=>{mode=m;$('hf').value=m==='open'?'open':'done';$('records').querySelector('.head h2').textContent=m==='open'?'بازگشت — تجهیزات در دست تحویل‌گیرنده':'آرشیو رسیدها (بازگشت کامل)';page('records');sync2();drawList()};
+{const d1=drawList;drawList=function(){d1();const H=DB.handovers;$('s2').textContent='بازگشت ('+H.filter(isOpen).length+')';$('s3').textContent='آرشیو ('+H.filter(h=>!isOpen(h)).length+')';
+ document.querySelectorAll('#hl .rec').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/'(h\d+)'/),h=m&&H.find(x=>x.id===m[1]);if(!h)return;const rt=(h.returns||[]).length,rs=(h.returns||[]).filter(r=>(r.att||[]).length).length;b.insertAdjacentHTML('beforeend',`<small style="width:100%">${(h.att||[]).length?'✔ نسخه امضاشده تحویل':'⚠ نسخه امضاشده تحویل ندارد'}${rt?` · بازگشت امضاشده ${rs} از ${rt}`:''}</small>`)})}}
+$('hf').value='open';sync2();drawList();
 $('receiptNo').value=nextNo();
 })();
 </script>
