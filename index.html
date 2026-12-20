@@ -380,6 +380,10 @@ html[data-theme=dark] .chip.ok{color:#6fd39b}html[data-theme=dark] .chip.open{co
 .dc .up{height:42px;margin-top:4px}.dtl-foot{display:flex;justify-content:center;padding:4px 0 8px}.btn.dng{background:transparent!important;color:#b42318!important;border:1px solid #b42318!important;min-width:140px}
 html[data-theme=dark] .btn.dng{color:#ff8a80!important;border-color:#ff8a80!important}
 @media (max-width:520px){.fg,.rf{grid-template-columns:1fr}}}</style>
+<style>@media screen{.hc{border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--sf)}.hc-h{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;margin-bottom:10px}.hc-h select{height:42px;min-width:0}
+.hc-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hc-g .wide{grid-column:1/-1}.hc .fl input,.hc .fl select{height:42px;width:100%;box-sizing:border-box;margin:0}
+.jf{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}.jf input{height:42px;width:100%;box-sizing:border-box;margin:0}
+.subnav button{font-size:11px}#scanRet{margin-inline-start:auto}}@media(max-width:520px){.hc-g{grid-template-columns:1fr 1fr}}</style>
 </head>
 <body>
 <div id="splash" aria-label="در حال بارگذاری"><div class="em"><img src="icon-192.png" alt=""></div><h1>سامانه مدیریت تجهیزات بصائر</h1><p>واحد رسانه، مسجد بینایی</p><i></i></div>
@@ -398,7 +402,7 @@ html[data-theme=dark] .btn.dng{color:#ff8a80!important;border-color:#ff8a80!impo
 </div></div>
 <div class="card"><div class="title">۲. مشخصات تحویل</div><div class="grid">
 <div class="field"><label>تحویل‌دهنده</label><input id="giver"></div><div class="field"><label>سمت</label><input id="giverRole"></div><div class="field"><label>تحویل‌گیرنده</label><input id="receiver"></div><div class="field"><label>شماره تماس</label><input id="phone"></div>
-<div class="field span2"><label>محل استفاده</label><input id="useLocation"></div><div class="field span2"><label>تاریخ و ساعت بازگشت</label><input id="returnDate" type="datetime-local"></div>
+<div class="field span2"><label>محل استفاده</label><input id="useLocation"></div><div class="field span2"><label>تاریخ و ساعت بازگشت</label><input id="returnDate" type="hidden"></div>
 </div></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><div class="title" style="border:0;margin:0;padding:0">۳. تجهیزات تحویلی</div><small style="font-size:9px;color:#687481">کدها و نام‌ها از بانک مرکزی خوانده می‌شوند.</small></div><button class="btn secondary" onclick="addRow()">＋ افزودن تجهیز</button></div>
 <div class="table-wrap"><table><thead><tr><th>ردیف</th><th>انتخاب تجهیز</th><th>نام</th><th>تعداد</th><th>وضعیت</th><th>اقلام همراه / توضیحات</th><th>حذف</th></tr></thead><tbody id="rows"></tbody></table></div></div>
@@ -603,7 +607,7 @@ const $i=i=>document.getElementById(i);
 const F=['receiptNo','date','time','project','giver','giverRole','receiver','phone','useLocation','returnDate','notes'];
 function saveDB(){try{localStorage.setItem(RKEY,JSON.stringify(DB));return true}catch(e){alert('حافظه مرورگر پر است. پشتیبان بگیرید و چند عکس را حذف کنید.');return false}}
 function fmt(v){if(!v)return'';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'})}
-const isOpen=h=>h.items.some(x=>!x.returned);
+const isOpen=h=>!h.void&&h.items.some(x=>!x.returned);
 const isLate=h=>isOpen(h)&&h.returnDate&&new Date(h.returnDate)<new Date();
 function nextNo(){return 'R-'+String(DB.handovers.reduce((m,h)=>Math.max(m,parseInt(String(h.no).replace(/\D/g,''))||0),0)+1).padStart(4,'0')}
 function setNo(){$i('receiptNo').value||=nextNo()}
@@ -635,7 +639,7 @@ function closeX(){$i('xm').classList.remove('show')}
 function detail(id){
  const h=DB.handovers.find(x=>x.id===id);
  const info=[['تحویل‌گیرنده',h.receiver],['تماس',h.phone],['تحویل‌دهنده',h.giver],['سمت',h.giverRole],['پروژه',h.project],['محل استفاده',h.useLocation],['زمان تحویل',h.date+' '+h.time],['مهلت بازگشت',fmt(h.returnDate)],['توضیحات',h.notes]];
- openX('رسید '+h.no,'<dl>'+info.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b||'—')}</dd>`).join('')+'</dl>'+h.items.map((r,i)=>`<label class="row">${r.returned?'✔':`<input type="checkbox" class="rc" value="${i}">`} <b>${esc(r.code)}</b> ${esc(r.name)} <small>${r.returned?'برگشت '+fmt(r.returned.at)+'، '+esc(r.returned.condition):esc(r.accessories)}</small></label>`).join('')+(isOpen(h)?`<div class="actions"><select id="rcond" class="search"><option>سالم</option><option>نیازمند بررسی</option><option>نیازمند تعمیر</option><option>خراب</option><option>مفقود</option></select><button class="btn success" onclick="giveBack('${id}')">ثبت بازگشت موارد انتخابی</button></div>`:'')+`<p><button class="btn primary" onclick="reprint('${id}')">چاپ دوباره رسید</button></p>`);
+ openX('رسید '+h.no,'<dl>'+info.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b||'—')}</dd>`).join('')+'</dl>'+h.items.map((r,i)=>`<label class="row">${r.returned?'✔':`<input type="checkbox" class="rc" value="${i}" ${(window.__pre||[]).includes(i)?'checked':''}>`} <b>${esc(r.code)}</b> ${esc(r.name)} <small>${r.returned?'برگشت '+fmt(r.returned.at)+'، '+esc(r.returned.condition):esc(r.accessories)}</small></label>`).join('')+(isOpen(h)?`<div class="actions"><select id="rcond" class="search"><option>سالم</option><option>نیازمند بررسی</option><option>نیازمند تعمیر</option><option>خراب</option><option>مفقود</option></select><button class="btn success" onclick="giveBack('${id}')">ثبت بازگشت موارد انتخابی</button></div>`:'')+`<p><button class="btn primary" onclick="reprint('${id}')">چاپ دوباره رسید</button></p>`);
 }
 function giveBack(id){
  const h=DB.handovers.find(x=>x.id===id),c=[...document.querySelectorAll('.rc:checked')];
@@ -645,9 +649,9 @@ function giveBack(id){
  saveDB();persist();render();drawList();detail(id);
 }
 function drawList(){
- const q=val('hq').toLowerCase(),f=$i('hf').value,H=DB.handovers;
+ const q=NORM(val('hq')),f=$i('hf').value,H=DB.handovers;
  $i('hs').innerHTML=[['امانت باز',H.filter(isOpen).length],['دیرکرد',H.filter(isLate).length],['تجهیز بیرون',equipment.filter(e=>e.loaned).length],['کل رسیدها',H.length]].map(([l,n])=>`<div class="stat"><div class="num">${n}</div><div class="lab">${l}</div></div>`).join('');
- const L=H.filter(h=>(f==='all'||(f==='open'&&isOpen(h))||(f==='late'&&isLate(h))||(f==='done'&&!isOpen(h)))&&JSON.stringify(h).toLowerCase().includes(q)).reverse();
+ const L=H.filter(h=>(f==='all'||(f==='open'&&isOpen(h))||(f==='late'&&isLate(h))||(f==='done'&&!isOpen(h)))&&NORM(searchText(h)).includes(q)).reverse();
  $i('hl').innerHTML=L.map(h=>`<button class="rec ${isLate(h)?'late':isOpen(h)?'open':''}" onclick="detail('${h.id}')"><b>${esc(h.no)}، ${esc(h.receiver)}</b><span>${esc(h.date)}، ${h.items.length} قلم</span><em>${isLate(h)?'دیرکرد':isOpen(h)?'امانت':'برگشت کامل'}</em></button>`).join('')||'<div class="empty">هنوز رسیدی نیست. از فرم تحویل شروع کنید.</div>';
 }
 function item(id){
@@ -761,34 +765,52 @@ let S=get(SK),M=get(MK)||{version:0,dirty:false},n=0,timer,busy=false;
 const btn=document.createElement('button');btn.className='btn secondary';document.querySelector('.topbar .actions').prepend(btn);
 const show=t=>btn.textContent='☁ '+t;
 const hasReal=()=>equipment.some(e=>!/^(تجهیز اصلی|قلم فرعی) [0-9۰-۹]+$/.test(e.name));
-window.SB={URL:URL_,AK,hasReal,token:()=>S&&S.token,fresh:async()=>{if(S&&Date.now()>S.exp)await auth('refresh_token',{refresh_token:S.refresh});return S&&S.token},open:()=>btn.click(),login:async(email,password)=>{await auth('password',{email,password});sync()}};btn.id='cloudBtn';
+window.SB={URL:URL_,AK,hasReal,token:()=>S&&S.token,email:()=>{try{return JSON.parse(atob(S.token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch(e){return ''}},fresh:async()=>{if(S&&Date.now()>S.exp)await auth('refresh_token',{refresh_token:S.refresh});return S&&S.token},open:()=>btn.click(),login:async(email,password)=>{await auth('password',{email,password});sync()}};btn.id='cloudBtn';
 async function auth(type,body){const r=await fetch(URL_+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw Error(j.error_description||j.msg||'ورود ناموفق');S={token:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000};put(SK,S)}
 async function api(path,opt={}){if(Date.now()>S.exp)await auth('refresh_token',{refresh_token:S.refresh});const r=await fetch(URL_+'/rest/v1/equipment_state'+path,{...opt,headers:{apikey:AK,Authorization:'Bearer '+S.token,'Content-Type':'application/json',Prefer:'return=representation'}});if(!r.ok)throw Error((await r.json()).message);return r.json()}
-const local=()=>({equipment,records:DB});
-function apply(row){equipment=normalizeEquipment(row.data.equipment);DB=Object.assign({handovers:[],repairs:[],photos:{}},row.data.records);put(KEY,equipment);put(RKEY,DB);M={version:row.version,dirty:false};put(MK,M);render();drawList();drawRows()}
+M.t||={};
+const hs=o=>{const t=JSON.stringify(o);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+':'+t.length},rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8),ST=k=>M.t[k]||={cur:'',v:{},h:{}},conflicts=[];let uiDirty=false;
+async function call(path,opt={}){await SB.fresh();const r=await fetch(URL_+'/rest/v1/'+path,{...opt,headers:{apikey:AK,Authorization:'Bearer '+S.token,'Content-Type':'application/json'}});if(!r.ok)throw Error((await r.json().catch(()=>({}))).message||('HTTP '+r.status));return r.json()}
+const up_=(a,d)=>{const i=a.findIndex(x=>x.id===d.id);i<0?a.push(d):a[i]=d};
+const kinds={
+ items:{tbl:'equipment_items',all:()=>equipment.map(e=>({...e,...(DB.qr?.[e.id]?{qr:DB.qr[e.id]}:{}),...(DB.photoPath?.[e.id]?{photo:DB.photoPath[e.id]}:{})})),
+  put(d){const{qr,photo,...e}=d;DB.qr||={};DB.photoPath||={};if(qr)DB.qr[e.id]=qr;if(photo)DB.photoPath[e.id]=photo;up_(equipment,e)},del(id){equipment=equipment.filter(x=>x.id!==id)}},
+ receipts:{tbl:'equipment_receipts',all:()=>DB.handovers,put:d=>up_(DB.handovers,d)},
+ cases:{tbl:'equipment_cases',all:()=>DB.cases||(DB.cases=[]),put:d=>up_(DB.cases,d)},
+ repairs:{tbl:'equipment_repairs',all:()=>DB.repairs,put:d=>up_(DB.repairs,d),del(id){DB.repairs=DB.repairs.filter(x=>x.id!==id)}}};
+async function syncKind(k){
+ const sp=kinds[k],st=ST(k),rows=await call(`${sp.tbl}?select=id,data,version,updated_at,deleted_at&updated_at=gt.${encodeURIComponent(st.cur||'1970-01-01T00:00:00Z')}&order=updated_at.asc&limit=2000`),cur=new Map(sp.all().map(x=>[x.id,x]));
+ for(const r of rows){const l=cur.get(r.id),dirty=l&&st.h[r.id]!==undefined&&st.h[r.id]!==hs(l);if(r.updated_at>st.cur)st.cur=r.updated_at;
+  if(r.deleted_at){if(l&&!dirty&&sp.del){sp.del(r.id);uiDirty=true}st.v[r.id]=r.version;delete st.h[r.id];continue}
+  if(l&&(dirty||(st.h[r.id]===undefined&&hs(l)!==hs(r.data)))){st.v[r.id]=r.version;continue}
+  if(!l||hs(l)!==hs(r.data))uiDirty=true;sp.put(r.data);st.v[r.id]=r.version;st.h[r.id]=hs(r.data)}
+ const now=sp.all(),ids=new Set(now.map(x=>x.id)),out=[];
+ for(const x of now)if(st.h[x.id]!==hs(x))out.push({id:x.id,data:x,base:st.v[x.id]??null});
+ if(sp.del)for(const id of Object.keys(st.v))if(!ids.has(id)&&st.h[id]!==undefined)out.push({id,data:null,base:st.v[id],deleted:true});
+ for(let i=0;i<out.length;i+=100){const part=out.slice(i,i+100),res=await call('rpc/equipment_push',{method:'POST',body:JSON.stringify({k,rows:part})});
+  for(const o of res){const row=part.find(p=>p.id===o.id);if(o.ok){st.v[o.id]=o.version;if(row.deleted)delete st.h[o.id];else st.h[o.id]=hs(sp.all().find(x=>x.id===o.id)||row.data)}else conflicts.push((o.dup?'شماره تکراری: ':'تغییر هم‌زمان: ')+o.id)}}}
+async function syncAudit(){
+ const st=ST('audit');if(!Array.isArray(DB.audit))DB.audit=[];DB.audit.forEach(a=>a.lid||=rid());
+ const rows=await call(`equipment_audit?select=id,data,by_email,updated_at&updated_at=gt.${encodeURIComponent(st.cur||'1970-01-01T00:00:00Z')}&order=updated_at.asc&limit=2000`);
+ for(const r of rows){if(r.updated_at>st.cur)st.cur=r.updated_at;const d=r.data||{};if(DB.audit.some(a=>a.lid===r.id))continue;
+  const m=DB.audit.find(a=>!st.h[a.lid]&&a.at===d.at&&a.action===d.action&&a.no===d.no);if(m){m.lid=r.id;m.by||=r.by_email}else{DB.audit.push({...d,lid:r.id,by:r.by_email||d.by});uiDirty=true}st.h[r.id]=1}
+ const up=DB.audit.filter(a=>!st.h[a.lid]);for(let i=0;i<up.length;i+=100){const part=up.slice(i,i+100);await call('rpc/equipment_push',{method:'POST',body:JSON.stringify({k:'audit',rows:part.map(a=>({id:a.lid,data:a}))})});part.forEach(a=>st.h[a.lid]=1)}}
+async function flushPhotos(){for(const id of Object.keys(DB.photos||{})){const b=await (await fetch(DB.photos[id])).blob(),path='photos/'+id+'-'+Date.now()+'.jpg',r=await fetch(URL_+'/storage/v1/object/equipment-docs/'+path,{method:'POST',headers:{apikey:AK,Authorization:'Bearer '+S.token,'Content-Type':'image/jpeg'},body:b});if(r.ok){(DB.photoPath||={})[id]=path;delete DB.photos[id]}}}
 async function sync(){
- if(!S||busy)return;busy=true;show('در حال همگام‌سازی');
- try{
-  const row=(await api('?id=eq.1&select=data,version'))[0],start=n;
-  if(!row){
-   if(hasReal()){await api('',{method:'POST',body:JSON.stringify({id:1,data:local(),version:1})});M={version:1,dirty:n!==start};put(MK,M)}
-  }else if(row.version!==M.version){
-   if(hasReal()&&(!M.version||M.dirty)){
-    backup();put(KEY+'_before_cloud',local().equipment);
-    if(!confirm('اطلاعات دیتابیس با این دستگاه فرق دارد. از این دستگاه پشتیبان دانلود شد. اطلاعات دیتابیس جایگزین شود؟')){S=null;localStorage.removeItem(SK);show('اتصال به دیتابیس');return}
-   }
-   apply(row);
-  }else if(M.dirty){
-   const v=M.version,res=await api('?id=eq.1&version=eq.'+v,{method:'PATCH',body:JSON.stringify({data:local(),version:v+1,updated_at:new Date().toISOString()})});
-   if(res.length){M={version:v+1,dirty:n!==start};put(MK,M)}
-  }
-  show(M.dirty?'در انتظار ارسال':'متصل');
-  if(M.dirty&&equipment.length)later();
+ if(!S||busy)return;busy=true;show('در حال همگام‌سازی');conflicts.length=0;uiDirty=false;
+ try{await SB.fresh();
+  if(!ST('items').cur&&!hasReal())equipment=[];
+  DB.repairs.forEach(r=>r.id||=rid());await flushPhotos();
+  for(const k of ['items','receipts','cases','repairs'])await syncKind(k);
+  await syncAudit();put(KEY,equipment);put(RKEY,DB);put(MK,M);
+  if(uiDirty){render();drawList()}
+  show(conflicts.length?'همگام شد (تداخل)':'متصل');btn.title=conflicts.join('\n')
  }catch(e){show('همگام نشد');btn.title='خطا: '+e.message}
  finally{busy=false}
 }
 function later(){clearTimeout(timer);timer=setTimeout(sync,1500)}
-function changed(){n++;M.dirty=true;put(MK,M);if(S)later()}
+function changed(){n++;if(S)later()}
+setInterval(()=>{if(S&&!document.hidden)sync()},60000);
 const p0=persist;persist=function(){p0();changed()};
 const s0=saveDB;saveDB=function(){const ok=s0();if(ok)changed();return ok};
 btn.onclick=()=>openX('دیتابیس',S?`<p class="muted">${esc(btn.title||'اطلاعات خودکار ذخیره می‌شود.')}</p><p><button class="btn primary wide" id="cs">همگام‌سازی الان</button></p><button class="btn secondary wide" id="co">خروج</button>`:`<input id="em" type="email" class="search" placeholder="ایمیل"><br><br><input id="pw" type="password" class="search" placeholder="رمز"><p><button class="btn primary wide" id="cl">ورود</button></p>`);
@@ -2197,6 +2219,10 @@ show();document.querySelector('.topbar .actions').append(b)})();
 <script>
 (()=>{
 const $=i=>document.getElementById(i),KIND={R:'h',B:'r',K:'i'};
+// ---- جست‌وجو (فقط فیلدهای مفید، یکسان‌سازی ی/ک و ارقام) ----
+window.NORM=t=>String(t||'').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+window.searchText=h=>[h.no,h.receiver,h.receiverNid,h.phone,h.giver,h.project,h.useLocation,h.date,h.notes,h.void?'باطل':'',...h.items.flatMap(r=>[r.code,r.name,r.serial]),...(h.returns||[]).map(r=>r.no)].join(' ');
+
 F.push('giverNid','giverPhone','receiverNid');
 // ---------- فیلدهای جدید فرم ----------
 const fld=(id,l)=>{const d=document.createElement('div');d.className='field';d.innerHTML=`<label>${l}</label><input id="${id}" inputmode="numeric">`;return d};
@@ -2212,7 +2238,7 @@ async function reserve(k){
  const loc=top(k)+1;let n=loc;
  const tk=await SB.fresh().catch(()=>null);if(tk){try{const r=await fetch(SB.URL+'/rest/v1/rpc/equipment_next_no',{method:'POST',headers:{apikey:SB.AK,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({kind:KIND[k],floor:loc-1})});if(!r.ok)throw Error('کد '+r.status+' '+(await r.text()).slice(0,70));n=Math.max(+await r.json(),loc)}catch(e){if(!confirm('شماره‌دهی دیتابیس پاسخ نداد ('+(e.message||e)+'). شماره موقت محلی صادر شود؟ (برای جلوگیری از تداخل بهتر است آنلاین ثبت کنید)'))return null}}
  DB.seq[k]=n;return fmtNo(k,n)}
-const log=(action,no,detail,snap)=>{if(!Array.isArray(DB.audit))DB.audit=[];DB.audit.push({at:new Date().toISOString(),action,no,detail,snap})};
+const log=(action,no,detail,snap)=>{if(!Array.isArray(DB.audit))DB.audit=[];DB.audit.push({lid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),action,no,detail,snap,by:SB.email()})};
 async function sha(t){try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h.toString(16)}}
 const NID=v=>!v||/^\d{10}$/.test(v.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
 // ---------- ردیف‌های تجهیزات (سریال و توضیحات فنی) ----------
@@ -2259,25 +2285,25 @@ commitHandover=async function(preview){
 const RC=['سالم','نیازمند بررسی','نیازمند تعمیر','خراب','مفقود'],CS=['در حال بررسی','مستندات تکمیل شد','تقصیر احراز شد','بدون تقصیر','جبران شد','مختومه'];
 const opts=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
 detail=function(id){
- const h=DB.handovers.find(x=>x.id===id),od=h.items.map((r,i)=>[r,i]).filter(([r])=>!r.returned),cs=(DB.cases||[]).filter(c=>c.hid===id),done=!od.length,late=isLate(h);
+ const h=DB.handovers.find(x=>x.id===id),od=h.items.map((r,i)=>[r,i]).filter(([r])=>!r.returned&&!h.void),cs=(DB.cases||[]).filter(c=>c.hid===id),done=!od.length,late=isLate(h);
  const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${esc(b||'—')}</b></div>`,fl=(l,inner)=>`<label class="fl">${l}${inner}</label>`;
  const files=(a,k)=>(a||[]).map(x=>`<button class="att" onclick="viewAtt('${x.path}')"><span>📎 ${esc(x.name)}</span><small>${fmt(x.at)}</small></button>`).join('');
  const doc=(title,sub,att,k,extra)=>`<div class="doc"><div class="doc-h"><b>${title}</b><span class="chip ${att&&att.length?'ok':'open'}">${att&&att.length?'نسخه امضاشده دارد':'بدون نسخه امضاشده'}</span></div><small class="muted">${sub}</small><div class="btns" style="margin:8px 0">${extra}</div>${files(att,k)}<label class="up">⬆ پیوست نسخه امضا و مهرشده<input type="file" accept="application/pdf,image/*" onchange="upl('${h.id}',${k},this)"></label></div>`;
  const now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
- openX('رسید '+h.no,`<div class="dtl"><div class="dtl-top"><span class="chip ${late?'late':done?'ok':'open'}">${late?'دیرکرد':done?'بازگشت کامل':'در دست تحویل‌گیرنده'}</span><span>${esc(h.date)} · ${esc(h.time)}</span></div>
+ openX('رسید '+h.no,`<div class="dtl"><div class="dtl-top">${h.void?'<span class="chip late">باطل</span>':`<span class="chip ${late?'late':done?'ok':'open'}">${late?'دیرکرد':done?'بازگشت کامل':'در دست تحویل‌گیرنده'}</span>`}<span>${esc(h.date)} · ${esc(h.time)}</span></div>${h.void?`<section class="dc" style="border-color:#d58c85"><b style="color:#a02a20">این رسید باطل شده است</b><br><small>${fmt(h.void.at)} · ${esc(h.void.by)} · ${esc(h.void.reason)}</small></section>`:''}
  <section class="dc"><h4>مشخصات</h4><div class="kvs">${kv('تحویل‌گیرنده',h.receiver)}${kv('کد ملی',h.receiverNid)}${kv('تماس',h.phone)}${kv('تحویل‌دهنده',h.giver)}${kv('پروژه',h.project)}${kv('محل استفاده',h.useLocation)}${kv('موعد بازگشت',fmt(h.returnDate))}</div></section>
  <section class="dc"><h4>تجهیزات (${h.items.length})</h4>${h.items.map(r=>`<div class="it"><div><b>${esc(r.code)}</b> ${esc(r.name)}<small>${r.serial?'سریال '+esc(r.serial)+' · ':''}${r.returned?'بازگشت '+fmt(r.returned.at)+' · '+esc(r.returned.condition):'هنوز برنگشته'}</small></div><span class="chip ${r.returned?'ok':'open'}">${r.returned?esc(r.returned.retNo||'برگشت'):'در دست'}</span></div>`).join('')}</section>
- ${od.length?`<section class="dc"><h4>ثبت بازگشت</h4><label class="ck all"><input type="checkbox" onchange="document.querySelectorAll('.rc').forEach(c=>c.checked=this.checked)"><span>انتخاب همه</span></label>${od.map(([r,i])=>`<div class="ri"><label class="ck"><input type="checkbox" class="rc" value="${i}"><span><b>${esc(r.code)}</b> ${esc(r.name)}</span></label><div class="rf">${fl('وضعیت هنگام بازگشت',`<select class="rcond" data-i="${i}">${opts(RC)}</select>`)}${fl('کسری، خرابی یا توضیح',`<input class="rnote" data-i="${i}">`)}</div></div>`).join('')}<div class="fg">${fl('نام بازگرداننده',`<input id="rby" value="${esc(h.receiver)}">`)}${fl('دریافت‌کننده (واحد رسانه)',`<input id="rto" value="${esc(h.giver)}">`)}${fl('زمان واقعی بازگشت',`<input id="rat" type="datetime-local" value="${now}">`)}${fl('توضیحات کلی',`<input id="rnt">`)}</div><button class="btn success wide" onclick="giveBack('${h.id}')">ثبت بازگشت و صدور رسید</button></section>`:''}
+ ${od.length?`<section class="dc"><h4>ثبت بازگشت</h4><label class="ck all"><input type="checkbox" onchange="document.querySelectorAll('.rc').forEach(c=>c.checked=this.checked)"><span>انتخاب همه</span></label>${od.map(([r,i])=>`<div class="ri"><label class="ck"><input type="checkbox" class="rc" value="${i}" ${(window.__pre||[]).includes(i)?'checked':''}><span><b>${esc(r.code)}</b> ${esc(r.name)}</span></label><div class="rf">${fl('وضعیت هنگام بازگشت',`<select class="rcond" data-i="${i}">${opts(RC)}</select>`)}${fl('کسری، خرابی یا توضیح',`<input class="rnote" data-i="${i}">`)}</div></div>`).join('')}<div class="fg">${fl('نام بازگرداننده',`<input id="rby" value="${esc(h.receiver)}">`)}${fl('دریافت‌کننده (واحد رسانه)',`<input id="rto" value="${esc(h.giver)}">`)}${fl('زمان واقعی بازگشت (شمسی)',jfield('rat',new Date().toISOString()))}${fl('توضیحات کلی',`<input id="rnt">`)}</div><button class="btn success wide" onclick="giveBack('${h.id}')">ثبت بازگشت و صدور رسید</button></section>`:''}
  <section class="dc"><h4>رسیدها و نسخه‌های امضاشده</h4>${doc('رسید تحویل '+esc(h.no),esc(h.date),h.att,-1,`<button class="btn secondary" onclick="reprint('${h.id}')">مشاهده / چاپ</button>`)}${(h.returns||[]).map((r,k)=>doc('رسید بازگشت '+esc(r.no),fmt(r.at)+' · '+r.items.length+' قلم',r.att,k,`<button class="btn secondary" onclick="showRet('${h.id}',${k})">مشاهده / چاپ</button><button class="btn secondary" onclick="showPair('${h.id}',${k})">همراه رسید تحویل</button>`)).join('')}</section>
  ${cs.length?`<section class="dc"><h4>پرونده خسارت و مفقودی</h4>${cs.map(c=>`<div class="doc" data-c="${c.id}"><div class="doc-h"><b>${esc(c.no)} · ${c.type==='lost'?'مفقودی':'خسارت'}: ${esc(c.code)} ${esc(c.name)}</b><span class="chip ${['جبران شد','بدون تقصیر','مختومه'].includes(c.status)?'ok':'late'}">${esc(c.status)}</span></div><small class="muted">${esc(c.desc)}</small><div class="fg">${fl('وضعیت بررسی',`<select class="cst">${opts(CS,c.status)}</select>`)}${fl('نتیجه نهایی',`<input class="cout" value="${esc(c.outcome)}">`)}</div>${fl('مستندات (شرح اتفاق، شاهد، گزارش)',`<input class="cdoc" value="${esc(c.docs)}">`)}<button class="btn secondary wide" style="margin-top:10px" onclick="saveCase('${c.id}','${h.id}')">ذخیره پرونده</button></div>`).join('')}</section>`:''}
- <div class="dtl-foot"><button class="btn dng" onclick="delRec2('${h.id}')">حذف رسید</button></div></div>`)};
+ <div class="dtl-foot">${h.void?'':`<button class="btn dng" onclick="voidRec('${h.id}')">ابطال رسید</button>`}</div></div>`);window.__pre=null};
 reprint=async function(id){const h=DB.handovers.find(x=>x.id===id);if(h.html&&h.hash&&(await sha(h.html.replace(/کد اعتبار: \w+/,'صفحه ۱ از ۱'))).slice(0,12).toUpperCase()!==h.hash&&!confirm('محتوای نسخه ذخیره‌شده با کد اعتبار مغایرت دارد. ادامه؟'))return;
- if(h.html)return open_(h.html,'رسید تحویل '+h.no);const old=F.map(k=>$(k).value),r0=handovers;F.forEach(k=>$(k).value=h[k]||'');handovers=h.items;closeX();showHandover();F.forEach((k,i)=>$(k).value=old[i]);handovers=r0};
+ if(h.html)return open_(VB(h,h.html),'رسید تحویل '+h.no);const old=F.map(k=>$(k).value),r0=handovers;F.forEach(k=>$(k).value=h[k]||'');handovers=h.items;closeX();showHandover();F.forEach((k,i)=>$(k).value=old[i]);handovers=r0};
 window.showRet=(id,k)=>{const h=DB.handovers.find(x=>x.id===id);open_(h.returns[k].html,'رسید بازگشت '+h.returns[k].no)};
 window.giveBack=async id=>{
  const h=DB.handovers.find(x=>x.id===id),c=[...document.querySelectorAll('.rc:checked')];
  if(!c.length)return alert('موارد برگشتی را تیک بزنید.');
- const at=$('rat').value?new Date($('rat').value).toISOString():new Date().toISOString(),it=c.map(b=>{const i=+b.value;return{i,condition:document.querySelector('.rcond[data-i="'+i+'"]').value,note:document.querySelector('.rnote[data-i="'+i+'"]').value}});
+ const at=getJ('rat')||new Date().toISOString(),it=c.map(b=>{const i=+b.value;return{i,condition:document.querySelector('.rcond[data-i="'+i+'"]').value,note:document.querySelector('.rnote[data-i="'+i+'"]').value}});
  const no=await reserve('B');if(!no)return;
  const cases=[];
  for(const x of it){const o=h.items[x.i];if(['نیازمند تعمیر','خراب','مفقود'].includes(x.condition)||x.note.trim()){const kn=await reserve('K');if(!kn)return;const e=equipment.find(z=>z.id===o.id)||{};(DB.cases||=[]).push({id:'c'+Date.now()+x.i,no:kn,hid:h.id,itemId:o.id,code:o.code,name:o.name,type:x.condition==='مفقود'?'lost':'damage',desc:(x.condition!=='سالم'?x.condition+'؛ ':'')+x.note,docs:'',status:'در حال بررسی',outcome:'',created:at,retNo:no,log:[]});cases.push(kn);log('گشایش پرونده خسارت/مفقودی',kn,o.code)}}
@@ -2324,6 +2350,51 @@ $('hf').value='open';sync2();drawList();
 {const x=[...$('records').querySelectorAll('.head button')].find(b=>/اکسل/.test(b.textContent)),bar=document.querySelector('#equipment .actions');if(x&&bar)bar.append(x);
  const lab=()=>document.querySelectorAll('input:not([type=hidden]):not([aria-label]),select:not([aria-label]),textarea:not([aria-label])').forEach(e=>{const t=e.placeholder||e.title||(e.closest('label')?.textContent||'').trim();if(t&&!e.labels?.length)e.setAttribute('aria-label',t)});
  new MutationObserver(lab).observe(document.body,{childList:true,subtree:true});lab()}
+
+// ---- تاریخ شمسی ----
+const toJ=d=>{const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d),g=t=>+p.find(x=>x.type===t).value;return[g('year'),g('month'),g('day')]};
+const j2g=(jy,jm,jd)=>{jy+=1595;let days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor((jy%33+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186),gy=400*Math.floor(days/146097);days%=146097;if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++}gy+=4*Math.floor(days/1461);days%=1461;if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365}let gd=days+1;const sal=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31];let gm=0;for(;gm<13&&gd>sal[gm];gm++)gd-=sal[gm];return[gy,gm,gd]};
+const p2=n=>String(n).padStart(2,'0');
+window.jfield=(id,iso)=>{const d=iso?new Date(iso):null,[y,m,dd]=d?toJ(d):['','',''];return`<div class="jf" id="${id}"><input class="jd" inputmode="numeric" dir="ltr" placeholder="1405/09/30" value="${d?y+'/'+p2(m)+'/'+p2(dd):''}" aria-label="تاریخ شمسی"><input class="jt" type="time" value="${d?p2(d.getHours())+':'+p2(d.getMinutes()):''}" aria-label="ساعت"></div>`};
+window.getJ=id=>{const el=$(id);if(!el)return'';const t=NORM(el.querySelector('.jd').value).replace(/[۰-۹]/g,x=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(x)),m=t.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);if(!m)return'';const[a,b,c]=j2g(+m[1],+m[2],+m[3]),tm=(el.querySelector('.jt').value||'00:00').split(':').map(Number);return new Date(a,b-1,c,tm[0],tm[1]).toISOString()};
+{const h=$('returnDate');h.insertAdjacentHTML('afterend',jfield('rdj',''));$('rdj').oninput=()=>{h.value=getJ('rdj')};const c0=clearForm;clearForm=function(){c0();$('rdj').querySelectorAll('input').forEach(i=>i.value='');h.value=''}}
+// ---- فرم تحویل: کارت به‌جای جدول (مناسب موبایل) ----
+{const tb=$('rows').closest('table'),hc=document.createElement('div');hc.id='hcards';tb.style.display='none';tb.after(hc);
+ drawRows=function(){hc.innerHTML=handovers.length?handovers.map((r,i)=>{const e=equipment.find(x=>x.id===r.id)||{},I=(k,v)=>`oninput="handovers[${i}].${k}=this.value" value="${esc(v)}"`;return`<div class="hc"><div class="hc-h"><b>${i+1}</b><select onchange="choose(${i},this.value)" aria-label="انتخاب تجهیز">${equipmentOptions(r.id)}</select><button class="remove" onclick="handovers.splice(${i},1);drawRows()">حذف</button></div><div class="hc-g"><label class="fl">تعداد<input type="number" min="1" ${I('qty',r.qty)}></label><label class="fl">شماره سریال<input ${I('serial',r.serial??e.serial??'')}></label><label class="fl">وضعیت<select onchange="handovers[${i}].condition=this.value">${opts(CONDS,r.condition)}</select></label><label class="fl">اقلام همراه<input ${I('accessories',r.accessories)}></label><label class="fl wide">توضیحات ظاهری و فنی<input ${I('desc',r.desc||'')}></label></div></div>`}).join(''):'<div class="empty">هنوز تجهیزی انتخاب نشده است. از «افزودن تجهیز» یا «اسکن QR» استفاده کن.</div>'};drawRows()}
+// ---- ابطال رسید ----
+window.VB=(h,html)=>h.void?html.replace('<div class="paper">','<div class="paper"><div style="border:.6mm solid #b42318;color:#b42318;text-align:center;font-weight:900;padding:2mm;margin-bottom:3mm">این رسید باطل شده است — '+esc(h.void.reason)+' ('+esc(fmt(h.void.at))+')</div>'):html;
+window.voidRec=id=>{const h=DB.handovers.find(x=>x.id===id),why=(prompt('دلیل ابطال رسید '+h.no+' را بنویسید (الزامی). شماره رسید می‌ماند و در آرشیو نشان داده می‌شود:')||'').trim();
+ if(!why)return alert('دلیل ابطال الزامی است.');if(!confirm('رسید '+h.no+' باطل شود؟ قابل بازگشت نیست.'))return;
+ h.void={at:new Date().toISOString(),by:SB.email(),reason:why};h.items.filter(r=>!r.returned).forEach(r=>{const e=equipment.find(x=>x.id===r.id);if(e)e.loaned=false});
+ log('ابطال رسید',h.no,why);saveDB();persist();closeX();render();drawList()};
+// ---- صفحه سوابق ----
+$('deskNav').insertAdjacentHTML('beforeend','<button id="s4" onclick="deskGo(\'audit\')">سوابق</button>');$('deskNav').style.gridTemplateColumns='repeat(4,1fr)';
+window.viewSnap=i=>open_(DB.audit[i].snap.html,'رسید حذف‌شده '+(DB.audit[i].no||''));
+{const dg=deskGo,sy=sync2;window.deskGo=m=>{if(m!=='audit')return dg(m);mode='audit';$('records').querySelector('.head h2').textContent='سوابق و تغییرات';page('records');sync2();drawList()};
+ const d3=drawList;drawList=function(){$('hs').style.display=mode==='audit'?'none':'';d3();if(mode!=='audit'){document.querySelectorAll('#s4').forEach(b=>b.classList.remove('on'));return}
+  $('s4').classList.add('on');['s1','s2','s3'].forEach(i=>$(i).classList.remove('on'));$('cases').style.display='none';
+  const q=NORM(val('hq')),A=DB.audit.map((a,i)=>[a,i]).reverse().filter(([a])=>!q||NORM([a.action,a.no,a.detail,a.by].join(' ')).includes(q));
+  $('hl').innerHTML=A.slice(0,300).map(([a,i])=>`<div class="rec" style="cursor:default"><b>${esc(a.action)} ${esc(a.no||'')}</b><span>${esc(a.detail||'')}</span><small style="width:100%">${fmt(a.at)} · ${esc(a.by||'—')}</small>${a.snap&&a.snap.html?`<button class="btn secondary" onclick="viewSnap(${i})">مشاهده رسید حذف‌شده</button>`:''}</div>`).join('')||'<div class="empty">سابقه‌ای ثبت نشده است.</div>'}}
+// ---- اسکن QR درون فرم‌ها (لینک QR برای بازدیدکننده بدون تغییر می‌ماند) ----
+let cam;const stopCam=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};{const cx=closeX;closeX=function(){stopCam();cx()}}
+const idOf=v=>{v=String(v).trim();const t=(v.match(/q=([0-9a-f]{24})/)||[])[1]||v;return Object.keys(DB.qr||{}).find(k=>DB.qr[k]===t)||equipment.find(e=>e.code.toLowerCase()===v.toLowerCase())?.id};
+async function startScan(title,hint,onId,onDone){
+ openX(title,`<video id="sv2" playsinline muted style="width:100%;border-radius:14px;background:#000;min-height:160px"></video><p id="sm" class="muted" style="text-align:center;min-height:40px">${hint}</p><div class="fg" style="margin:6px 0"><input id="sc2" dir="ltr" placeholder="یا کد تجهیز (M001)" aria-label="کد تجهیز" class="search" style="margin:0"><button class="btn primary" id="sd">افزودن</button></div><button class="btn secondary wide" id="sx">پایان</button>`);
+ let last='',lt=0;const msg=t=>{$('sm').textContent=t;navigator.vibrate?.(40)},handle=raw=>{const id=idOf(raw);if(!id)return msg('تجهیز شناخته نشد');if(id===last&&Date.now()-lt<2000)return;last=id;lt=Date.now();const e=equipment.find(x=>x.id===id);msg(e.code+' — '+e.name+': '+onId(id,e))};
+ $('sd').onclick=()=>{handle($('sc2').value);$('sc2').value=''};$('sx').onclick=()=>{stopCam();onDone()};
+ if(!navigator.mediaDevices?.getUserMedia)return;const nat='BarcodeDetector' in window?new BarcodeDetector({formats:['qr_code']}):null;
+ try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});const v=$('sv2'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});v.srcObject=cam;await v.play();
+  (async function loop(){if(!cam)return;if(!v.isConnected)return stopCam();let t='';if(nat)t=(await nat.detect(v).catch(()=>[]))[0]?.rawValue||'';else if(window.jsQR&&v.videoWidth){const k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);t=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data||''}
+   if(t)handle(t);setTimeout(loop,220)})()}catch(e){msg('دوربین در دسترس نیست؛ کد را بنویس.')}}
+window.scanAdd=()=>{let k=0;startScan('اسکن برای تحویل','QR تجهیزات را یکی‌یکی جلوی دوربین بگیر.',(id,e)=>{if(e.loaned)return 'در امانت است؛ اضافه نشد';if(handovers.some(r=>r.id===id))return 'قبلاً اضافه شده';const i=handovers.findIndex(r=>!r.id);i>=0?handovers[i].id=id:addRow({id});drawRows();return 'اضافه شد ✓ ('+(++k)+')'},closeX)};
+window.scanReturn=hid=>{const h=DB.handovers.find(x=>x.id===hid),pre=new Set();startScan('اسکن برای بازگشت','QR تجهیزاتی که برگشته را اسکن کن.',id=>{const i=h.items.findIndex(r=>r.id===id&&!r.returned);if(i<0)return 'در این رسید نیست یا قبلاً برگشته';pre.add(i);return 'علامت زده شد ✓'},()=>{window.__pre=[...pre];detail(hid)})};
+window.scanFindReturn=()=>{let hid='',pre=new Set();startScan('اسکن برای ثبت بازگشت','QR هر تجهیزی که برگشته را اسکن کن؛ رسیدش خودکار پیدا می‌شود.',id=>{const h=DB.handovers.find(x=>isOpen(x)&&x.items.some(r=>r.id===id&&!r.returned));if(!h)return 'در امانت نیست';if(hid&&h.id!==hid)return 'در رسید دیگری است ('+h.no+')؛ اول این بازگشت را ثبت کن';hid=h.id;pre.add(h.items.findIndex(r=>r.id===id));return 'رسید '+h.no+' ('+h.receiver+') ✓'},()=>{if(!hid)return closeX();window.__pre=[...pre];detail(hid)})};
+{const b=document.createElement('button');b.className='btn secondary';b.textContent='📷 اسکن QR';b.onclick=scanAdd;const add=[...$('handover').querySelectorAll('button')].find(x=>/افزودن تجهیز/.test(x.textContent));add?.after(b);
+ const r=document.createElement('button');r.className='btn secondary';r.id='scanRet';r.textContent='📷 اسکن برای بازگشت';r.onclick=scanFindReturn;$('records').querySelector('.head').append(r);
+ const d4=drawList;drawList=function(){d4();r.style.display=mode==='open'?'':'none'}}
+// ---- نمایش عکس از فضای فایل ----
+async function photoURL(path){const key=SB.URL+'/photo-cache/'+path,c=await caches.open('eq-photos');let r=await c.match(key);if(!r){const t=await SB.fresh(),x=await fetch(SB.URL+'/storage/v1/object/authenticated/equipment-docs/'+path,{headers:{apikey:SB.AK,Authorization:'Bearer '+t}});if(!x.ok)throw 0;await c.put(key,x.clone());r=x}return URL.createObjectURL(await r.blob())}
+{const it=item;item=function(id){it(id);const pp=DB.photoPath?.[id];if(pp&&!DB.photos?.[id])photoURL(pp).then(u=>{const p=document.querySelector('#xb .pic');if(p)p.innerHTML=`<img src="${u}" alt="">`}).catch(()=>{})}}
 $('receiptNo').value=nextNo();
 })();
 </script>
