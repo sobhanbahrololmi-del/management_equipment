@@ -133,6 +133,21 @@ th{background:#e4eeef;color:#0f4c5c}th,td{font-size:12px}td input,td select,.sea
 .sect .search{margin-bottom:8px;height:42px}.sect .btn,.wide{width:100%}.muted{color:#687481;font-size:12px;margin:0}
 #xm dl{font-size:12px;margin:0}#xm dt{color:#687481}}
 @media screen and (max-width:600px){.actions{grid-auto-flow:row;grid-template-columns:1fr 1fr;width:100%}.actions>:last-child:nth-child(odd){grid-column:1/-1}.nav button{font-size:11px;white-space:normal;line-height:1.5}#xm{padding:8px}}
+
+/* QR confirmation bottom sheet */
+#qrConfirm{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:#0000;pointer-events:none;transition:background .22s ease}
+#qrConfirm.show{background:#0008;pointer-events:auto}
+#qrConfirm .qrc-panel{width:min(560px,100%);box-sizing:border-box;background:var(--sf,#fff);color:var(--tx,#222);border-radius:24px 24px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0002;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#qrConfirm.show .qrc-panel{transform:translateY(0)}
+#qrConfirm .qrc-grip{width:42px;height:4px;border-radius:8px;background:#9997;margin:0 auto 18px}
+#qrConfirm .qrc-icon{width:48px;height:48px;border-radius:16px;background:#e8f2ed;color:#26734d;display:grid;place-items:center;font-size:24px;margin:0 auto 12px}
+#qrConfirm .qrc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+#qrConfirm .qrc-actions button{min-height:46px}
+#scanResults{margin-top:12px;border-top:1px solid var(--ln,#ddd);padding-top:10px;max-height:190px;overflow:auto;text-align:right}
+#scanResults .scan-result{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--sf2,#f5f5f5);margin:6px 0;font-size:12px}
+#scanResults .scan-result small{display:block;color:var(--mu,#777);margin-top:3px}
+#scanResults .scan-state{white-space:nowrap;font-weight:800;color:var(--ok,#26734d)}
+
 </style><style>
 #gate{position:fixed;inset:0;z-index:30;overflow:auto;display:flex;padding:20px;box-sizing:border-box;background:radial-gradient(circle at 80% 0,#1b7285,#0f4c5c 45%,#082c36)}
 #gate .gc{margin:auto;width:min(380px,100%);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 20px 50px #0006}
@@ -681,6 +696,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeP
 render();addRow();setDT();
 </script>
 <div id="xm" class="modal"><div class="box"><div class="mhead"><h3 id="xt"></h3><button class="close" onclick="closeX()">✕</button></div><div class="mbody" id="xb"></div></div></div>
+<div id="qrConfirm" aria-hidden="true"><div class="qrc-panel" role="dialog" aria-modal="true" aria-labelledby="qrcTitle"><div class="qrc-grip"></div><div class="qrc-icon">▦</div><h3 id="qrcTitle" style="text-align:center;margin:0 0 8px">تأیید باز کردن پرونده</h3><p id="qrcInfo" style="text-align:center;margin:0;color:var(--mu)"></p><div class="qrc-actions"><button class="btn secondary" id="qrcCancel">انصراف</button><button class="btn primary" id="qrcOpen">باز کردن پرونده</button></div></div></div>
 <script>
 const RKEY=KEY+'_records';
 let DB={handovers:[],repairs:[],photos:{}};
@@ -2195,6 +2211,25 @@ function svg(text){
  const q=new QR(-1,QRLevel.M);q.addData(text);q.make();const n=q.getModuleCount();let d='';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x)){let w=1;while(x+w<n&&q.isDark(y,x+w))w++;d+=`M${x+4} ${y+4}h${w}v1h-${w}z`;x+=w-1}
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" style="-webkit-print-color-adjust:exact;print-color-adjust:exact"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="${d}"/></svg>`}
+// Create a compact, vector-only PDF (30 mm square) so the QR stays sharp at small label sizes.
+window.downloadQRpdf=function(id){
+ const e=equipment.find(x=>x.id===id);if(!e)return;
+ if(!site())return alert('برای ساخت QR، سامانه را از آدرس اینترنتی سایت (https) باز کنید.');
+ ensure([id]);
+ const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();const n=q.getModuleCount(),quiet=4,modules=n+quiet*2,page=85.04,unit=page/modules;
+ let content='q 1 1 1 rg 0 0 '+page+' '+page+' re f Q\n0 0 0 rg\n';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))content+=((quiet+x)*unit).toFixed(3)+' '+(page-(quiet+y+1)*unit).toFixed(3)+' '+unit.toFixed(3)+' '+unit.toFixed(3)+' re f\n';
+ const enc=new TextEncoder(),stream=enc.encode(content);let objs=[];
+ objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+ objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+page+' '+page+'] /Resources << >> /Contents 4 0 R >>';
+ objs[4]='<< /Length '+stream.length+' >>\nstream\n'+content+'endstream';
+ let pdf='%PDF-1.4\n%âãÏÓ\n',offsets=[0];
+ for(let i=1;i<objs.length;i++){offsets[i]=enc.encode(pdf).length;pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+ const xref=enc.encode(pdf).length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+ for(let i=1;i<objs.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([enc.encode(pdf)],{type:'application/pdf'}));a.href=url;a.download=(e.code||'equipment')+'-QR.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
 window.showLabels=()=>{
  if(!site())return alert('برای ساخت QR، سامانه را از آدرس اینترنتی سایت (https) باز کنید.');
  if(location.protocol==='https:'&&DB.base!==site()){DB.base=site();saveDB()}
@@ -2247,13 +2282,17 @@ window.showLabels=()=>{
 };
 const item0=item;item=function(id){
  item0(id);ensure([id]);
- $('xb').insertAdjacentHTML('beforeend',`<div class="sect" style="text-align:center"><h4>QR اختصاصی</h4><div style="width:170px;margin:auto">${site()?svg(link(id)):'QR فقط در آدرس اینترنتی ساخته می‌شود.'}</div></div><div class="sect"><h4>گزارش خرابی</h4><div id="reps"></div><input id="fm" class="search" placeholder="شرح مشکل"><button class="btn secondary" id="fs">ثبت خرابی</button></div>`);
+ $('xb').insertAdjacentHTML('beforeend',`<div class="sect" style="text-align:center"><h4>QR اختصاصی تجهیز</h4><div style="width:170px;height:170px;margin:8px auto;display:grid;place-items:center;background:#fff;padding:8px;border-radius:12px;box-sizing:border-box">${site()?svg(link(id)):'QR فقط در آدرس اینترنتی ساخته می‌شود.'}</div><p class="muted" style="font-size:11px">فایل PDF فقط شامل QR است و برای چاپ برچسب مناسب است.</p><button class="btn primary wide" onclick="downloadQRpdf('${id}')">⬇ دریافت PDF کد QR</button></div><div class="sect"><h4>گزارش خرابی</h4><div id="reps"></div><input id="fm" class="search" placeholder="شرح مشکل"><button class="btn secondary" id="fs">ثبت خرابی</button></div>`);
  $('fs').onclick=()=>{const t=val('fm');if(!t)return;DB.repairs.push({eq:id,text:'خرابی: '+t,cost:'',date:new Date().toLocaleDateString('fa-IR')});const e=equipment.find(x=>x.id===id);e.status='نیازمند بررسی';saveDB();persist();render();item(id)};
  if(SB.token())rest('equipment_reports?done=eq.false&equipment_id=eq.'+encodeURIComponent(id)+'&order=id.desc').then(L=>{const box=$('reps');if(!box)return;box.innerHTML=L.map(r=>`<div class="row">${esc(r.message)} <small>${esc(r.reporter||'')} ${fmt(r.created_at)}</small> <button class="btn secondary" data-r="${+r.id}">رسیدگی شد</button></div>`).join('');box.onclick=async ev=>{const n=ev.target.dataset.r;if(!n)return;await rest('equipment_reports?id=eq.'+n,{method:'PATCH',body:'{"done":true}'});ev.target.closest('.row').remove()}}).catch(()=>{});
 };
 let stream;
 function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null}
-function find(v){v=v.trim();const t=(v.match(/q=([0-9a-f]{24})/)||[])[1]||v;const id=Object.keys(DB.qr||{}).find(k=>DB.qr[k]===t),e=equipment.find(x=>x.id===id||x.code.toLowerCase()===v.toLowerCase());if(!e)return false;stop();item(e.id);return true}
+let pendingQrItem=null;
+function showQrConfirm(e){pendingQrItem=e.id;const box=$('qrConfirm');$('qrcInfo').innerHTML=`آیا می‌خواهی پرونده این تجهیز را باز کنی؟<br><b>${esc(e.name)}</b><br><small dir="ltr">${esc(e.code)}</small>`;box.classList.add('show');box.setAttribute('aria-hidden','false')}
+function hideQrConfirm(){const box=$('qrConfirm');box.classList.remove('show');box.setAttribute('aria-hidden','true');pendingQrItem=null}
+$('qrcCancel').onclick=hideQrConfirm;$('qrcOpen').onclick=()=>{const id=pendingQrItem;hideQrConfirm();if(id)item(id)};
+function find(v,ask=false){v=v.trim();const t=(v.match(/q=([0-9a-f]{24})/)||[])[1]||v;const id=Object.keys(DB.qr||{}).find(k=>DB.qr[k]===t),e=equipment.find(x=>x.id===id||x.code.toLowerCase()===v.toLowerCase());if(!e)return false;stop();if(ask)showQrConfirm(e);else item(e.id);return true}
 window.scan=()=>{
  openX('اسکن یا کد تجهیز',`<input id="sc" class="search" dir="ltr" placeholder="M001"><p><button class="btn primary wide" id="sg">باز کردن پرونده</button></p><button class="btn secondary wide" id="scam">اسکن با دوربین</button><video id="sv" playsinline muted style="width:100%;margin-top:8px"></video>`);
  const go=()=>find(val('sc'))||alert('تجهیزی پیدا نشد.');$('sg').onclick=go;$('sc').onkeydown=e=>{if(e.key==='Enter')go()};
@@ -2266,7 +2305,7 @@ window.scan=()=>{
    (async function loop(){if(!stream)return;if(!$('xm').classList.contains('show')||!v.isConnected)return stop();let t='';
     if(native){try{t=(await native.detect(v).catch(()=>[]))[0]?.rawValue||''}catch(e){}}
     if(!t&&window.jsQR&&v.videoWidth){const k=Math.min(1,960/v.videoWidth);c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);x.drawImage(v,0,0,c.width,c.height);try{t=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{ inversionAttempts:'attemptBoth' })?.data||''}catch(e){}}
-    if(t&&find(t))return;setTimeout(loop,250)})();
+    if(t&&find(t,true))return;setTimeout(loop,250)})();
   }catch(e){stop();alert(e.name==='NotAllowedError'?'اجازه دوربین داده نشده؛ از تنظیمات مرورگر فعالش کنید.':'دوربین در دسترس نیست.')}};
 };
 const bar=document.querySelector('#equipment .actions');
@@ -2462,8 +2501,9 @@ window.viewSnap=i=>open_(DB.audit[i].snap.html,'رسید حذف‌شده '+(DB.a
 let cam;const stopCam=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};{const cx=closeX;closeX=function(){stopCam();cx()}}
 const idOf=v=>{v=String(v).trim();const t=(v.match(/q=([0-9a-f]{24})/)||[])[1]||v;return Object.keys(DB.qr||{}).find(k=>DB.qr[k]===t)||equipment.find(e=>e.code.toLowerCase()===v.toLowerCase())?.id};
 async function startScan(title,hint,onId,onDone){
- openX(title,`<video id="sv2" playsinline muted style="width:100%;border-radius:14px;background:#000;min-height:160px"></video><p id="sm" class="muted" style="text-align:center;min-height:40px">${hint}</p><div class="fg" style="margin:6px 0"><input id="sc2" dir="ltr" placeholder="یا کد تجهیز (M001)" aria-label="کد تجهیز" class="search" style="margin:0"><button class="btn primary" id="sd">افزودن</button></div><button class="btn secondary wide" id="sx">پایان</button>`);
- let last='',lt=0;const msg=t=>{$('sm').textContent=t;navigator.vibrate?.(40)},handle=raw=>{const id=idOf(raw);if(!id)return msg('تجهیز شناخته نشد');if(id===last&&Date.now()-lt<2000)return;last=id;lt=Date.now();const e=equipment.find(x=>x.id===id);msg(e.code+' — '+e.name+': '+onId(id,e))};
+ openX(title,`<video id="sv2" playsinline muted style="width:100%;border-radius:14px;background:#000;min-height:160px"></video><p id="sm" class="muted" style="text-align:center;min-height:36px">${hint}</p><div class="fg" style="margin:6px 0"><input id="sc2" dir="ltr" placeholder="یا کد تجهیز (M001)" aria-label="کد تجهیز" class="search" style="margin:0"><button class="btn primary" id="sd">افزودن</button></div><div id="scanResults"><b style="font-size:12px">موارد اسکن‌شده <span id="scanCount">(۰)</span></b><div id="scanResultList"><p class="muted" style="font-size:11px">هنوز موردی اسکن نشده است.</p></div></div><button class="btn secondary wide" id="sx" style="margin-top:10px">پایان اسکن</button>`);
+ let last='',lt=0;const scanned=[];const msg=t=>{$('sm').textContent=t;navigator.vibrate?.(40)},renderScanned=()=>{const box=$('scanResultList'),count=$('scanCount');if(!box||!count)return;count.textContent='('+scanned.length+')';box.innerHTML=scanned.length?scanned.slice().reverse().map(r=>`<div class="scan-result"><div><b>${esc(r.code)} — ${esc(r.name)}</b><small>${esc(r.result)}</small></div><span class="scan-state">${r.ok?'✓':'!'}</span></div>`).join(''):'<p class="muted" style="font-size:11px">هنوز موردی اسکن نشده است.</p>'};
+ let handle=raw=>{const id=idOf(raw);if(!id)return msg('تجهیز شناخته نشد');if(id===last&&Date.now()-lt<2000)return;last=id;lt=Date.now();const e=equipment.find(x=>x.id===id);const result=onId(id,e)||'اسکن شد';const ok=/اضافه شد|علامت زده شد|رسید /.test(result);if(!scanned.some(r=>r.id===id)){scanned.push({id,code:e.code,name:e.name,result,ok});renderScanned()}msg(e.code+' — '+e.name+': '+result)};
  $('sd').onclick=()=>{handle($('sc2').value);$('sc2').value=''};$('sx').onclick=()=>{stopCam();onDone()};
  if(!navigator.mediaDevices?.getUserMedia){msg('دسترسی دوربین ممکن نیست؛ سایت باید با HTTPS باز شود. کد تجهیز را دستی وارد کن.');return}
  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});const v=$('sv2'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let nat=null;
@@ -2475,7 +2515,7 @@ async function startScan(title,hint,onId,onDone){
    if(!t&&window.jsQR&&v.videoWidth){const k=Math.min(1,960/v.videoWidth);c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);x.drawImage(v,0,0,c.width,c.height);try{t=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{ inversionAttempts:'attemptBoth' })?.data||''}catch(e){}}
    if(t)handle(t);setTimeout(loop,220)})()
  }catch(e){stopCam();msg(e.name==='NotAllowedError'?'اجازه دوربین داده نشده؛ دسترسی دوربین مرورگر را فعال کن.':e.name==='NotFoundError'?'دوربین پیدا نشد؛ کد تجهیز را دستی وارد کن.':'دوربین در دسترس نیست؛ کد تجهیز را دستی وارد کن.')}}
-window.scanAdd=()=>{let k=0;startScan('اسکن برای تحویل','QR تجهیزات را یکی‌یکی جلوی دوربین بگیر.',(id,e)=>{if(e.loaned)return 'در امانت است؛ اضافه نشد';if(handovers.some(r=>r.id===id))return 'قبلاً اضافه شده';const i=handovers.findIndex(r=>!r.id);i>=0?handovers[i].id=id:addRow({id});drawRows();return 'اضافه شد ✓ ('+(++k)+')'},closeX)};
+window.scanAdd=()=>{let k=0;startScan('اسکن برای تحویل','QR تجهیزات را یکی‌یکی جلوی دوربین بگیر.',(id,e)=>{if(e.loaned)return 'در امانت است؛ اضافه نشد';if(handovers.some(r=>r.id===id))return 'قبلاً اضافه شده';const i=handovers.findIndex(r=>!r.id);i>=0?handovers[i].id=id:addRow({id});drawRows();return 'اضافه شد ✓ ('+(++k)+')'},()=>{drawRows();closeX()})};
 window.scanReturn=hid=>{const h=DB.handovers.find(x=>x.id===hid),pre=new Set();startScan('اسکن برای بازگشت','QR تجهیزاتی که برگشته را اسکن کن.',id=>{const i=h.items.findIndex(r=>r.id===id&&!r.returned);if(i<0)return 'در این رسید نیست یا قبلاً برگشته';pre.add(i);return 'علامت زده شد ✓'},()=>{window.__pre=[...pre];detail(hid)})};
 window.scanFindReturn=()=>{let hid='',pre=new Set();startScan('اسکن برای ثبت بازگشت','QR هر تجهیزی که برگشته را اسکن کن؛ رسیدش خودکار پیدا می‌شود.',id=>{const h=DB.handovers.find(x=>isOpen(x)&&x.items.some(r=>r.id===id&&!r.returned));if(!h)return 'در امانت نیست';if(hid&&h.id!==hid)return 'در رسید دیگری است ('+h.no+')؛ اول این بازگشت را ثبت کن';hid=h.id;pre.add(h.items.findIndex(r=>r.id===id));return 'رسید '+h.no+' ('+h.receiver+') ✓'},()=>{if(!hid)return closeX();window.__pre=[...pre];detail(hid)})};
 {const b=document.createElement('button');b.className='btn secondary';b.textContent='📷 اسکن QR';b.onclick=scanAdd;const add=[...$('handover').querySelectorAll('button')].find(x=>/افزودن تجهیز/.test(x.textContent));add?.after(b);
