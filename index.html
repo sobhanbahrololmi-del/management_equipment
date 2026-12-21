@@ -247,6 +247,33 @@ body{background:var(--bg)!important;color:var(--tx)}
 #gb{background:var(--ac);color:#fff}
 #gate .pw button{background:var(--sf);color:var(--tx)}
 #pub{max-width:430px;margin:20px auto;padding:20px;animation:fadeUp .3s ease}
+/* Public QR equipment page: the page root is itself .card, so theme it directly. */
+#pub.card{
+  background:var(--sf)!important;color:var(--tx)!important;
+  border:1px solid var(--ln)!important;border-radius:18px!important;
+  box-shadow:var(--shadow)!important;
+  transition:background-color .32s ease,color .32s ease,border-color .32s ease,box-shadow .32s ease;
+}
+#pub h2,#pub h3,#pub h4,#pub b,#pub strong{color:var(--tx)!important}
+#pub p,#pub small,#pub label,#pub .muted{color:var(--mu)!important}
+#pub .search,#pub input,#pub textarea{
+  display:block;width:100%;box-sizing:border-box;
+  background:var(--sf2)!important;color:var(--tx)!important;
+  border:1px solid var(--ln)!important;border-radius:11px!important;
+  padding:11px 12px;caret-color:var(--ac);
+}
+#pub input::placeholder,#pub textarea::placeholder{color:var(--mu)!important;opacity:.78}
+#pub #ps{min-height:44px}
+#pub .pub-found{background:var(--sf2)!important;border-color:var(--ln)!important}
+#pub .staff-link{color:var(--mu)!important}
+#pub .staff-link:hover{color:var(--tx)!important}
+html[data-theme=dark] #pub.card{background:#1c1b19!important;color:#ebe6dc!important;border-color:#34312c!important}
+html[data-theme=dark] #pub :is(h2,h3,h4,b,strong){color:#ebe6dc!important}
+html[data-theme=dark] #pub :is(p,small,label,.muted){color:#aaa397!important}
+html[data-theme=dark] #pub :is(input,textarea){background:#252421!important;color:#f0ece4!important;border-color:#403c35!important}
+html[data-theme=dark] #pub :is(input,textarea)::placeholder{color:#aaa397!important}
+html[data-theme=dark] #pub .pub-found{background:#242320!important;border-color:#403c35!important}
+html[data-theme=dark] #pub .staff-link{color:#b7b0a5!important}
 #pub .pub-actions{margin-top:18px;padding-top:14px;border-top:1px solid var(--ln);display:grid;gap:12px}
 #pub .pub-found{background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:14px}
 #pub .pub-found h4{margin:0 0 8px;font-size:14px;color:var(--tx)}
@@ -510,6 +537,51 @@ body:has(.app[style*="none"]) :is(#hdr,#tabs,#nv,#sheet,#sbk2){display:none!impo
  #equipment tr.child-row{border-right:3px solid var(--ac)}
 }
 </style>
+
+<style id="refined-interactions-v3">
+:root{--ui-motion:cubic-bezier(.22,.8,.25,1)}
+/* Equipment cards: quiet outline by default, burgundy focus only on hover/selection */
+@media(max-width:760px){
+ #equipment tbody{gap:9px!important}
+ #equipment tr{border:1px solid color-mix(in srgb,var(--ln) 76%,transparent)!important;border-right:1px solid color-mix(in srgb,var(--ln) 76%,transparent)!important;background:var(--sf)!important;box-shadow:0 2px 8px #00000008;transition:border-color .32s var(--ui-motion),box-shadow .32s var(--ui-motion),background .32s var(--ui-motion),transform .32s var(--ui-motion)!important;cursor:pointer}
+ #equipment tr.child-row{border-right:1px solid color-mix(in srgb,var(--ln) 76%,transparent)!important}
+ #equipment tr:hover,#equipment tr.is-selected{border-color:var(--ac)!important;box-shadow:inset -3px 0 0 var(--ac),0 8px 22px #00000010;background:color-mix(in srgb,var(--ac) 4%,var(--sf))!important}
+ #equipment tr:active{transform:scale(.993)}
+ #equipment tr.is-selected td[data-l="تجهیز والد"]{border-top-color:color-mix(in srgb,var(--ac) 35%,var(--ln))!important}
+ #equipment td[data-l="توضیحات"]{display:none!important}
+ #equipment td[data-l="تجهیز والد"]{grid-column:1/-1;min-height:30px!important;padding-top:5px!important;border-top:0!important}
+ #equipment td[data-l="تجهیز والد"] .parent-info{display:block;max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #equipment td[data-l="تجهیز والد"] .parent-info span{display:none}
+}
+.scan-intro{display:flex;align-items:center;gap:12px;padding:13px;margin:0 0 16px;border:1px solid var(--ln);border-radius:16px;background:var(--sf2)}
+.scan-intro-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--ac) 12%,var(--sf));color:var(--ac);font-size:25px;flex:none}
+.scan-intro>div:last-child{display:flex;flex-direction:column;gap:4px}.scan-intro b{font-size:13px}.scan-intro small{font-size:11px;color:var(--mu);line-height:1.7}
+.scan-code-label{display:block;font-size:11px;color:var(--mu);margin:0 2px 6px}.scan-code-input{margin:0 0 10px!important;text-align:center;font-size:16px!important;letter-spacing:1px}
+.scan-separator{display:flex;align-items:center;gap:10px;margin:15px 0;color:var(--mu);font-size:11px}.scan-separator:before,.scan-separator:after{content:"";height:1px;background:var(--ln);flex:1}
+.scan-camera-trigger{display:flex!important;align-items:center;justify-content:center;gap:8px}.scan-camera-trigger span{font-size:17px}
+.camera-reveal{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-8px);transition:grid-template-rows .42s var(--ui-motion),opacity .35s ease,transform .42s var(--ui-motion);overflow:hidden}
+.camera-reveal.visible{grid-template-rows:1fr;opacity:1;transform:none;margin-top:13px}.camera-reveal>*{min-height:0}
+.camera-stage{position:relative;width:100%;aspect-ratio:1/1;max-height: min(66vw,360px);margin:0 auto;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 50% 45%,#252a31,#090b0e 75%);isolation:isolate}
+.camera-stage video{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit;min-height:0!important;margin:0!important;background:transparent!important}
+.camera-frame{position:absolute;inset:15%;pointer-events:none;border-radius:20px;box-shadow:0 0 0 999px #05070a66;z-index:2}
+.camera-frame i{position:absolute;width:27px;height:27px;border-color:#fff;border-style:solid;filter:drop-shadow(0 1px 3px #000);opacity:.95}
+.camera-frame i:nth-child(1){top:0;right:0;border-width:3px 3px 0 0;border-radius:0 9px 0 0}.camera-frame i:nth-child(2){top:0;left:0;border-width:3px 0 0 3px;border-radius:9px 0 0}.camera-frame i:nth-child(3){bottom:0;right:0;border-width:0 3px 3px 0;border-radius:0 0 9px}.camera-frame i:nth-child(4){bottom:0;left:0;border-width:0 0 3px 3px;border-radius:0 0 0 9px}
+.camera-caption{position:absolute;z-index:3;bottom:12px;left:10px;right:10px;text-align:center;color:white;font-size:11px;text-shadow:0 1px 5px #000;background:#0007;border-radius:9px;padding:7px}
+.camera-status{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;color:var(--mu);font-size:11px}.camera-status i{width:7px;height:7px;border-radius:50%;background:#18a66a;box-shadow:0 0 0 4px #18a66a20}
+.transaction-camera{max-width:360px;max-height:360px;margin:0 auto 12px;aspect-ratio:1/1}
+#sm{line-height:1.8;padding:8px 10px;border-radius:12px;background:var(--sf2);font-size:11px!important}
+.qr-preview-name{display:flex;flex-direction:column;align-items:center;gap:4px;margin:5px 0 14px}.qr-preview-name b{font-size:15px;color:var(--tx)}.qr-preview-name small{font-size:11px;color:var(--mu)}
+.qr-preview-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;text-align:center}
+.qr-preview-fields>div{display:flex;flex-direction:column;gap:7px;min-width:0;padding:11px 7px;border:1px solid var(--ln);border-radius:12px;background:var(--sf2)}
+.qr-preview-fields small{font-size:10px;color:var(--mu)}.qr-preview-fields b{font-size:11px;overflow-wrap:anywhere}
+#qrConfirm .qrc-panel{transition:transform .42s var(--ui-motion),opacity .35s ease}
+@media(min-width:761px){#equipment tbody tr{transition:background-color .28s var(--ui-motion),box-shadow .28s var(--ui-motion)}#equipment tbody tr:hover{background:color-mix(in srgb,var(--ac) 5%,var(--sf));box-shadow:inset -3px 0 0 var(--ac)} }
+/* Theme changes: animate surfaces and controls together, without delaying content */
+body,.app,.card,.stat,.rec,.modal .box,#sheet,#nv,#hdr,#tabs,.qb,.kpi,.hc,.account-status,.account-field,.scan-intro,.qr-preview-fields>div{transition:background-color .38s var(--ui-motion),color .32s ease,border-color .38s var(--ui-motion),box-shadow .38s var(--ui-motion)!important}
+.btn,#tabs button,#nv button{transition:background-color .3s var(--ui-motion),color .3s ease,border-color .3s var(--ui-motion),transform .28s var(--ui-motion),box-shadow .3s var(--ui-motion)!important}
+@media(prefers-reduced-motion:reduce){.camera-reveal,.camera-stage,.camera-frame,.scan-intro,.qr-preview-fields>div{transition:none!important}}
+</style>
+
 </head>
 <body>
 <div id="splash" aria-label="در حال بارگذاری"><div class="em"><img src="icon-192.png" alt=""></div><h1>سامانه مدیریت تجهیزات بصائر</h1><p>واحد رسانه، مسجد بینایی</p><i></i></div>
@@ -2318,19 +2390,20 @@ const item0=item;item=function(id){
 let stream;
 function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null}
 let pendingQrItem=null;
-function showQrConfirm(e){pendingQrItem=e.id;const box=$('qrConfirm');$('qrcInfo').innerHTML=`آیا می‌خواهی پرونده این تجهیز را باز کنی؟<br><b>${esc(e.name)}</b><br><small dir="ltr">${esc(e.code)}</small>`;box.classList.add('show');box.setAttribute('aria-hidden','false')}
+function showQrConfirm(e){pendingQrItem=e.id;const box=$('qrConfirm');const parent=equipment.find(x=>x.id===e.parentId);$('qrcInfo').innerHTML=`<div class="qr-preview-name"><b>${esc(e.name)}</b><small dir="ltr">${esc(e.code)}</small></div><div class="qr-preview-fields"><div><small>تجهیز والد</small><b dir="ltr">${esc(parent?.code||'—')}</b></div><div><small>نوع تجهیز</small><b>${e.type==='main'?'اصلی':'فرعی'}</b></div><div><small>محل نگهداری</small><b>${esc(e.location||'—')}</b></div></div>`;box.classList.add('show');box.setAttribute('aria-hidden','false')}
 function hideQrConfirm(){const box=$('qrConfirm');box.classList.remove('show');box.setAttribute('aria-hidden','true');pendingQrItem=null}
 $('qrcCancel').onclick=hideQrConfirm;$('qrcOpen').onclick=()=>{const id=pendingQrItem;hideQrConfirm();if(id)item(id)};
 function find(v,ask=false){v=v.trim();const t=(v.match(/q=([0-9a-f]{24})/)||[])[1]||v;const id=Object.keys(DB.qr||{}).find(k=>DB.qr[k]===t),e=equipment.find(x=>x.id===id||x.code.toLowerCase()===v.toLowerCase());if(!e)return false;stop();if(ask)showQrConfirm(e);else item(e.id);return true}
 window.scan=()=>{
- openX('اسکن یا کد تجهیز',`<input id="sc" class="search" dir="ltr" placeholder="M001"><p><button class="btn primary wide" id="sg">باز کردن پرونده</button></p><button class="btn secondary wide" id="scam">اسکن با دوربین</button><video id="sv" playsinline muted style="width:100%;margin-top:8px"></video>`);
+ openX('باز کردن پرونده تجهیز',`<div class="scan-intro"><div class="scan-intro-icon">⌕</div><div><b>کد تجهیز را وارد یا اسکن کن</b><small>برای باز کردن سریع پرونده، کد روی برچسب QR را مقابل دوربین بگیر.</small></div></div><label class="scan-code-label">کد تجهیز</label><input id="sc" class="search scan-code-input" dir="ltr" placeholder="مثلاً M001"><button class="btn primary wide" id="sg">باز کردن پرونده</button><div class="scan-separator"><span>یا</span></div><button class="btn secondary wide scan-camera-trigger" id="scam"><span>▦</span> باز کردن دوربین</button><div class="camera-reveal" id="cameraReveal"><div class="camera-stage"><video id="sv" playsinline muted></video><div class="camera-frame"><i></i><i></i><i></i><i></i></div><div class="camera-caption">کد QR را داخل کادر قرار بده</div></div><div class="camera-status"><i></i> دوربین آماده اسکن است</div></div>`);
  const go=()=>find(val('sc'))||alert('تجهیزی پیدا نشد.');$('sg').onclick=go;$('sc').onkeydown=e=>{if(e.key==='Enter')go()};
  $('scam').onclick=async()=>{
+  $('cameraReveal').classList.add('visible');$('scam').classList.add('is-active');$('scam').innerHTML='<span>◉</span> دوربین در حال آماده‌سازی';
   if(!navigator.mediaDevices?.getUserMedia)return alert('دوربین فقط از آدرس https کار می‌کند.');
   try{stop();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});const v=$('sv'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let native=null;
    try{if('BarcodeDetector' in window)native=new BarcodeDetector({formats:['qr_code']})}catch(e){}
    if(!native&&!window.jsQR){stop();return alert('موتور اسکن QR بارگیری نشده؛ اینترنت را وصل کنید و صفحه را تازه کنید.')}
-   v.srcObject=stream;await v.play();
+   v.srcObject=stream;await v.play();$('scam').innerHTML='<span>◉</span> دوربین فعال است';
    (async function loop(){if(!stream)return;if(!$('xm').classList.contains('show')||!v.isConnected)return stop();let t='';
     if(native){try{t=(await native.detect(v).catch(()=>[]))[0]?.rawValue||''}catch(e){}}
     if(!t&&window.jsQR&&v.videoWidth){const k=Math.min(1,960/v.videoWidth);c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);x.drawImage(v,0,0,c.width,c.height);try{t=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{ inversionAttempts:'attemptBoth' })?.data||''}catch(e){}}
@@ -2363,7 +2436,7 @@ addEventListener('hashchange',route);setInterval(()=>{if(!location.hash)gate()},
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script>
 (()=>{const d=document.documentElement,b=document.createElement('button');b.id='themeBtn';b.className='btn secondary';
-const show=()=>b.textContent=d.dataset.theme==='dark'?'☀ تم روشن':'☾ تم تیره';
+const show=()=>{b.textContent=d.dataset.theme==='dark'?'☀ تم روشن':'☾ تم تیره';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d.dataset.theme==='dark'?'#141311':'#f3f0ea'};
 b.onclick=()=>{d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('eq_theme',d.dataset.theme)}catch(e){}show()};
 show();document.querySelector('.topbar .actions').append(b)})();
 </script>
@@ -2530,7 +2603,7 @@ window.viewSnap=i=>open_(DB.audit[i].snap.html,'رسید حذف‌شده '+(DB.a
 let cam;const stopCam=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};{const cx=closeX;closeX=function(){stopCam();cx()}}
 const idOf=v=>{v=String(v).trim();const t=(v.match(/q=([0-9a-f]{24})/)||[])[1]||v;return Object.keys(DB.qr||{}).find(k=>DB.qr[k]===t)||equipment.find(e=>e.code.toLowerCase()===v.toLowerCase())?.id};
 async function startScan(title,hint,onId,onDone){
- openX(title,`<video id="sv2" playsinline muted style="width:100%;border-radius:14px;background:#000;min-height:160px"></video><p id="sm" class="muted" style="text-align:center;min-height:36px">${hint}</p><div class="fg" style="margin:6px 0"><input id="sc2" dir="ltr" placeholder="یا کد تجهیز (M001)" aria-label="کد تجهیز" class="search" style="margin:0"><button class="btn primary" id="sd">افزودن</button></div><div id="scanResults"><b style="font-size:12px">موارد اسکن‌شده <span id="scanCount">(۰)</span></b><div id="scanResultList"><p class="muted" style="font-size:11px">هنوز موردی اسکن نشده است.</p></div></div><button class="btn secondary wide" id="sx" style="margin-top:10px">پایان اسکن</button>`);
+ openX(title,`<div class="camera-stage transaction-camera"><video id="sv2" playsinline muted></video><div class="camera-frame"><i></i><i></i><i></i><i></i></div><div class="camera-caption">QR تجهیز را داخل کادر قرار بده</div></div><p id="sm" class="muted" style="text-align:center;min-height:36px">${hint}</p><div class="fg" style="margin:6px 0"><input id="sc2" dir="ltr" placeholder="یا کد تجهیز (M001)" aria-label="کد تجهیز" class="search" style="margin:0"><button class="btn primary" id="sd">افزودن</button></div><div id="scanResults"><b style="font-size:12px">موارد اسکن‌شده <span id="scanCount">(۰)</span></b><div id="scanResultList"><p class="muted" style="font-size:11px">هنوز موردی اسکن نشده است.</p></div></div><button class="btn secondary wide" id="sx" style="margin-top:10px">پایان اسکن</button>`);
  let last='',lt=0;const scanned=[];const msg=t=>{$('sm').textContent=t;navigator.vibrate?.(40)},renderScanned=()=>{const box=$('scanResultList'),count=$('scanCount');if(!box||!count)return;count.textContent='('+scanned.length+')';box.innerHTML=scanned.length?scanned.slice().reverse().map(r=>`<div class="scan-result"><div><b>${esc(r.code)} — ${esc(r.name)}</b><small>${esc(r.result)}</small></div><span class="scan-state">${r.ok?'✓':'!'}</span></div>`).join(''):'<p class="muted" style="font-size:11px">هنوز موردی اسکن نشده است.</p>'};
  let handle=raw=>{const id=idOf(raw);if(!id)return msg('تجهیز شناخته نشد');if(id===last&&Date.now()-lt<2000)return;last=id;lt=Date.now();const e=equipment.find(x=>x.id===id);const result=onId(id,e)||'اسکن شد';const ok=/اضافه شد|علامت زده شد|رسید /.test(result);if(!scanned.some(r=>r.id===id)){scanned.push({id,code:e.code,name:e.name,result,ok});renderScanned()}msg(e.code+' — '+e.name+': '+result)};
  $('sd').onclick=()=>{handle($('sc2').value);$('sc2').value=''};$('sx').onclick=()=>{stopCam();onDone()};
@@ -2558,7 +2631,7 @@ $('receiptNo').value=nextNo();
 </script>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),A=document.querySelector('.app'),IC={home:'<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/>',handover:'<path d="M7 17 17 7M9 7h8v8"/><rect x="3" y="3" width="18" height="18" rx="5"/>',open:'<path d="M17 7 7 17M15 17H7V9"/><rect x="3" y="3" width="18" height="18" rx="5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',equipment:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9z"/>',theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+const $=i=>document.getElementById(i),A=document.querySelector('.app'),IC={home:'<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/>',handover:'<path d="M7 17 17 7M9 7h8v8"/><rect x="3" y="3" width="18" height="18" rx="5"/>',open:'<path d="M17 7 7 17M15 17H7V9"/><rect x="3" y="3" width="18" height="18" rx="5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',equipment:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',logout:'<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9z"/>',theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`,T={home:'خانه',handover:'تحویل جدید',open:'بازگشت تجهیزات',archive:'آرشیو',audit:'سوابق',equipment:'مدیریت تجهیزات'};
 // ---- صفحه خانه ----
 A.insertAdjacentHTML('beforeend',`<section id="home" class="page"><div class="hello"><h2>سامانه مدیریت تجهیزات</h2><div class="home-date" id="hDate"></div></div><div class="qa"><button class="qb pri" onclick="go('handover')">${ic('handover')}<b>تحویل جدید</b><small>ثبت رسید و خروج تجهیز</small></button><button class="qb" onclick="scanFindReturn()">${ic('open')}<b>ثبت بازگشت</b><small>اسکن QR تجهیز</small></button><button class="qb" onclick="scan()">${ic('scan')}<b>اسکن / جستجوی کد</b><small>باز کردن پرونده</small></button></div><div class="kpis" id="hStats"></div><div class="hgrid"><div class="card"><h3>نیازمند توجه</h3><div id="hAttn"></div></div><div class="card"><h3>در دست تحویل‌گیرندگان</h3><div id="hOpen"></div></div></div><div class="card" style="margin-top:14px"><h3>آخرین فعالیت‌ها</h3><div id="hAct"></div></div></section>`);
@@ -2602,6 +2675,7 @@ new MutationObserver(stat).observe(cb,{childList:true,characterData:true,subtree
 // ---- جدول تجهیزات: برچسب‌ها برای نمای کارتی ----
 const lab=()=>{const H=[...document.querySelectorAll('#equipment thead th')].map(t=>t.textContent.trim());document.querySelectorAll('#equipmentBody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=H[i]||''))};
 const r0=render;render=function(){r0();lab();if($('home').classList.contains('active'))drawHome();mark()};lab();
+document.getElementById('equipmentBody').addEventListener('click',e=>{if(e.target.closest('button'))return;const tr=e.target.closest('tr');if(!tr||!tr.querySelector('td[data-l=\"نام\"]'))return;tr.classList.toggle('is-selected')});
 {const d0=drawList;drawList=function(){d0();mark()}}
 addEventListener('resize',mark);try{if(localStorage.getItem('eq_rail')==='1')document.body.classList.add('rail')}catch(e){}
 $('nv').querySelector('.br').onclick=()=>{document.body.classList.toggle('rail');try{localStorage.setItem('eq_rail',document.body.classList.contains('rail')?'1':'0')}catch(e){}setTimeout(mark,420)};$('nv').querySelector('.br').style.cursor='pointer';$('nv').querySelector('.br').title='جمع/باز کردن منو';
