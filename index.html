@@ -437,7 +437,7 @@ body{padding:0!important}.topbar,#side,#sbk,.nav,#mainNav{display:none!important
  #nv .bd{top:50%;right:auto;left:12px;transform:translateY(-50%)}body.rail #nv .bd{top:6px;left:8px;transform:none}
 }
 /* ---- خانه ---- */
-#home .hello h2{margin:0;font-size:22px}#home .hello p{margin:4px 0 14px;color:var(--mu);font-size:13px}
+#home .hello h2{margin:0;font-size:22px}#home .home-date{display:inline-flex;align-items:center;margin:9px 0 14px;padding:8px 12px;border:1px solid var(--gl);border-radius:11px;background:var(--sf);color:var(--tx);font-size:12px;font-weight:800;line-height:1.6}
 .qa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .qb{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:14px;border-radius:18px;border:1px solid var(--gl);background:var(--sf);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--tx);font:inherit;text-align:right;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s;min-height:96px}
 .qb b{font-size:14px}.qb small{color:var(--mu);font-size:11px;line-height:1.5}.qb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto}
@@ -480,6 +480,35 @@ html,body{transition:background-color .35s ease,color .35s ease}
 }
 @media print{#hdr,#tabs,#nv,#sheet,#sbk2{display:none!important}}
 body:has(.app[style*="none"]) :is(#hdr,#tabs,#nv,#sheet,#sbk2){display:none!important}
+</style>
+
+<style id="ui-polish-v2">
+.account-panel{display:flex;flex-direction:column;gap:12px;padding:2px 0}
+.account-status{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--ln);border-radius:14px;background:var(--sf2)}
+.account-status>div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.account-status b{font-size:13px}.account-status small{font-size:11px;color:var(--mu)}
+.account-dot{width:10px;height:10px;border-radius:50%;flex:none}.account-dot.online{background:#15945a;box-shadow:0 0 0 4px #15945a20}.account-dot.offline{background:#89919b;box-shadow:0 0 0 4px #89919b20}
+.account-chip{font-size:10px;font-weight:800;padding:5px 9px;border-radius:999px;white-space:nowrap}.online-chip{background:#e3f5eb;color:#167348}.offline-chip{background:#eceff2;color:#5d6670}
+.account-field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--ln);font-size:12px}.account-field span{color:var(--mu);flex:none}.account-field b{font-size:12px;text-align:left;overflow-wrap:anywhere}
+.account-note{line-height:1.8;margin:0 0 2px}.account-label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700}.account-label .search{width:100%;box-sizing:border-box;margin:0}.account-logout{margin-top:2px}
+.qr-download{text-align:center}.qr-download h4{margin-bottom:12px}.qr-preview{width:164px;height:164px;margin:0 auto 14px;display:grid;place-items:center;background:#fff;padding:9px;border:1px solid #e6e9eb;border-radius:14px;box-sizing:border-box}.qr-preview svg{width:100%;height:100%;display:block}.qr-help{line-height:1.9;margin:0 0 16px!important}.qr-download-btn{margin-top:2px}
+@media(max-width:760px){
+ #equipment tbody{gap:10px}
+ #equipment tr{box-sizing:border-box;min-height:190px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(28px,auto);align-content:start;align-items:center;gap:9px 14px;padding:14px 15px;border-radius:16px}
+ #equipment td{min-width:0;align-items:center;line-height:1.55}
+ #equipment td[data-l="نام"]{min-height:28px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+ #equipment td[data-l="کد"]{min-height:28px}
+ #equipment td[data-l="تجهیز والد"]{grid-column:1/-1;display:flex;align-items:center;min-height:40px;padding-top:7px!important;border-top:1px solid var(--ln)!important}
+ #equipment td[data-l="تجهیز والد"]::before{align-self:flex-start;padding-top:2px}
+ .parent-info{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.35;text-align:left;max-width:72%}
+ .parent-info b{font-size:11px;color:var(--ac);font-weight:800;direction:ltr;text-align:right}
+ .parent-info span{font-size:11px;color:var(--tx);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+ .parent-none{font-size:12px;color:var(--mu)}
+ #equipment td[data-l="وضعیت"],#equipment td[data-l="محل نگهداری"]{min-height:32px}
+ #equipment td[data-l="توضیحات"]{grid-column:1/-1;min-height:24px;overflow-wrap:anywhere}
+ #equipment td:last-child{margin-top:auto;padding-top:8px!important;border-top:1px solid var(--ln)!important}
+ #equipment tr.child-row{border-right:3px solid var(--ac)}
+}
 </style>
 </head>
 <body>
@@ -592,7 +621,7 @@ function del(id){let x=equipment.find(e=>e.id===id);if(!x)return;if(!confirm(`ح
 function childrenOf(parentId){return equipment.filter(e=>e.type==="sub"&&e.parentId===parentId).sort((a,b)=>num(a.code)-num(b.code))}
 function orderedEquipment(){let mains=equipment.filter(e=>e.type==="main").sort((a,b)=>num(a.code)-num(b.code));let out=[];mains.forEach(m=>{out.push(m);childrenOf(m.id).forEach(c=>out.push(c))});return out.concat(equipment.filter(e=>e.type==="sub"&&!e.parentId).sort((a,b)=>num(a.code)-num(b.code)))}
 function equipmentOptions(selected=""){let html='<option value="">انتخاب تجهیز</option>';equipment.filter(e=>e.type==="main").sort((a,b)=>num(a.code)-num(b.code)).forEach(m=>{html+=`<option value="${esc(m.id)}" ${m.id===selected?"selected":""}>${esc(m.code)} — ${esc(m.name)}</option>`;let cs=childrenOf(m.id);cs.forEach(c=>{html+=`<option value="${esc(c.id)}" ${c.id===selected?"selected":""}>↳ ${esc(c.code)} — ${esc(c.name)}</option>`})});return html}
-function render(){const $=id=>document.getElementById(id); let q=($("search").value||"").toLowerCase(),tf=$("typeFilter").value,sf=$("statusFilter").value;let a=orderedEquipment().filter(e=>(!q||e.code.toLowerCase().includes(q)||e.name.toLowerCase().includes(q)||(e.note||"").toLowerCase().includes(q))&&(tf==="all"||e.type===tf)&&(sf==="all"||(sf==="امانت داده شده"?e.loaned:e.status===sf)));equipmentBody.innerHTML=a.length?a.map((e,i)=>{let p=e.parentId?equipment.find(z=>z.id===e.parentId):null;return `<tr class="${e.type==='sub'?'child-row':''}"><td>${i+1}</td><td><span class="code">${esc(e.code)}</span></td><td>${e.type==="main"?'<span class="badge bl">اصلی</span>':'<span class="badge sub-badge">فرعی</span>'}</td><td><b>${e.type==="sub"?'↳ ':''}${esc(e.name)}</b></td><td>${p?esc(p.code+" — "+p.name):'—'}</td><td>${badge(e.status,e.loaned)}</td><td>${esc(e.location||"—")}</td><td>${esc(e.note||"—")}</td><td><button class="btn secondary" onclick="openModal('${e.type}','${esc(e.id)}')">ویرایش</button> <button class="btn danger" onclick="del('${esc(e.id)}')">حذف</button></td></tr>`}).join(""):'<tr><td colspan="9"><div class="empty">موردی پیدا نشد.</div></td></tr>';sm.textContent=equipment.filter(e=>e.type==="main").length;ss.textContent=equipment.filter(e=>e.type==="sub").length;sh.textContent=equipment.filter(e=>e.status==="سالم").length;sp.textContent=equipment.filter(e=>["نیازمند بررسی","نیازمند تعمیر","خراب"].includes(e.status)).length;sl.textContent=equipment.filter(e=>e.loaned).length;st.textContent=equipment.length}
+function render(){const $=id=>document.getElementById(id); let q=($("search").value||"").toLowerCase(),tf=$("typeFilter").value,sf=$("statusFilter").value;let a=orderedEquipment().filter(e=>(!q||e.code.toLowerCase().includes(q)||e.name.toLowerCase().includes(q)||(e.note||"").toLowerCase().includes(q))&&(tf==="all"||e.type===tf)&&(sf==="all"||(sf==="امانت داده شده"?e.loaned:e.status===sf)));equipmentBody.innerHTML=a.length?a.map((e,i)=>{let p=e.parentId?equipment.find(z=>z.id===e.parentId):null;return `<tr class="${e.type==='sub'?'child-row':''}"><td>${i+1}</td><td><span class="code">${esc(e.code)}</span></td><td>${e.type==="main"?'<span class="badge bl">اصلی</span>':'<span class="badge sub-badge">فرعی</span>'}</td><td><b>${e.type==="sub"?'↳ ':''}${esc(e.name)}</b></td><td>${p?`<span class="parent-info"><b>${esc(p.code)}</b><span>${esc(p.name)}</span></span>`:'<span class="parent-none">—</span>'}</td><td>${badge(e.status,e.loaned)}</td><td>${esc(e.location||"—")}</td><td>${esc(e.note||"—")}</td><td><button class="btn secondary" onclick="openModal('${e.type}','${esc(e.id)}')">ویرایش</button> <button class="btn danger" onclick="del('${esc(e.id)}')">حذف</button></td></tr>`}).join(""):'<tr><td colspan="9"><div class="empty">موردی پیدا نشد.</div></td></tr>';sm.textContent=equipment.filter(e=>e.type==="main").length;ss.textContent=equipment.filter(e=>e.type==="sub").length;sh.textContent=equipment.filter(e=>e.status==="سالم").length;sp.textContent=equipment.filter(e=>["نیازمند بررسی","نیازمند تعمیر","خراب"].includes(e.status)).length;sl.textContent=equipment.filter(e=>e.loaned).length;st.textContent=equipment.length}
 function badge(s,loaned=false){let c={سالم:"g","نیازمند بررسی":"y","نیازمند تعمیر":"y",خراب:"r",مفقود:"gr"}[s]||"bl";return `<span class="badge ${c}">${esc(s)}</span>${loaned?'<span class="badge bl" style="margin-right:4px">امانت داده شده</span>':''}`}
 function addRow(d={}){handovers.push({id:d.id||"",qty:d.qty||1,condition:d.condition||"سالم",accessories:d.accessories||""});drawRows()}
 function drawRows(){rows.innerHTML=handovers.length?handovers.map((r,i)=>`<tr><td>${i+1}</td><td><select onchange="choose(${i},this.value)">${equipmentOptions(r.id)}</select></td><td>${esc((equipment.find(e=>e.id===r.id)||{}).name||"—")}</td><td><input type="number" min="1" value="${esc(r.qty)}" oninput="handovers[${i}].qty=this.value"></td><td><select onchange="handovers[${i}].condition=this.value"><option ${r.condition==="سالم"?"selected":""}>سالم</option><option ${r.condition==="نیازمند بررسی"?"selected":""}>نیازمند بررسی</option><option ${r.condition==="دارای ایراد"?"selected":""}>دارای ایراد</option></select></td><td><input value="${esc(r.accessories)}" oninput="handovers[${i}].accessories=this.value"></td><td><button class="remove" onclick="handovers.splice(${i},1);drawRows()">حذف</button></td></tr>`).join(""):'<tr><td colspan="7"><div class="empty">هنوز تجهیزی انتخاب نشده است.</div></td></tr>'}
@@ -911,11 +940,11 @@ function changed(){n++;if(S)later()}
 setInterval(()=>{if(S&&!document.hidden)sync()},60000);
 const p0=persist;persist=function(){p0();changed()};
 const s0=saveDB;saveDB=function(){const ok=s0();if(ok)changed();return ok};
-btn.onclick=()=>openX('دیتابیس',S?`<p class="muted">${esc(btn.title||'اطلاعات خودکار ذخیره می‌شود.')}</p><p><button class="btn primary wide" id="cs">همگام‌سازی الان</button></p><button class="btn secondary wide" id="co">خروج</button>`:`<input id="em" type="email" class="search" placeholder="ایمیل"><br><br><input id="pw" type="password" class="search" placeholder="رمز"><p><button class="btn primary wide" id="cl">ورود</button></p>`);
+btn.onclick=()=>openX('حساب کاربری',S?`<div class="account-panel"><div class="account-status"><span class="account-dot online"></span><div><b>وضعیت ورود</b><small>حساب کاربری وارد شده است</small></div><span class="account-chip online-chip">وارد شده</span></div><div class="account-field"><span>حساب کاربری</span><b dir="ltr">${esc(SB.email()||'ایمیل ثبت‌شده')}</b></div><div class="account-field"><span>وضعیت همگام‌سازی</span><b>${esc(btn.textContent.replace(/^☁\s*/,''))}</b></div><p class="muted account-note">${esc(btn.title||'اطلاعات به‌صورت خودکار همگام‌سازی می‌شود.')}</p><button class="btn primary wide" id="cs">همگام‌سازی الان</button><button class="btn danger wide account-logout" id="co">خروج از حساب کاربری</button></div>`:`<div class="account-panel"><div class="account-status"><span class="account-dot offline"></span><div><b>وضعیت ورود</b><small>برای همگام‌سازی وارد حساب شوید</small></div><span class="account-chip offline-chip">بدون ورود</span></div><div class="account-field"><span>حساب کاربری</span><b>حساب کاربری وارد نشده</b></div><label class="account-label">ایمیل<input id="em" type="email" class="search" placeholder="ایمیل" dir="ltr" autocomplete="username"></label><label class="account-label">رمز عبور<input id="pw" type="password" class="search" placeholder="رمز عبور" dir="ltr" autocomplete="current-password"></label><button class="btn primary wide" id="cl">ورود به حساب کاربری</button></div>`);
 document.getElementById('xb').addEventListener('click',async e=>{
  if(e.target.id==='cs'){closeX();sync()}
- if(e.target.id==='co'){S=null;localStorage.removeItem(SK);show('اتصال به دیتابیس');closeX()}
- if(e.target.id==='cl')try{await auth('password',{email:val('em'),password:val('pw')});closeX();sync()}catch(x){alert(x.message)}
+ if(e.target.id==='co'){if(!confirm('از حساب کاربری خارج می‌شوید. برای ورود دوباره باید ایمیل و رمز عبور را وارد کنید.'))return;S=null;localStorage.removeItem(SK);localStorage.setItem(KEY+'_require_login','1');show('بدون ورود');closeX();location.reload()}
+ if(e.target.id==='cl')try{await auth('password',{email:val('em'),password:val('pw')});localStorage.removeItem(KEY+'_require_login');closeX();sync()}catch(x){alert(x.message)}
 });
 setInterval(()=>{if(S&&Date.now()>S.exp-120000)SB.fresh().catch(()=>{})},60000);addEventListener('online',sync);addEventListener('focus',sync);
 show(S?'متصل':'اتصال به دیتابیس');sync();
@@ -2275,23 +2304,6 @@ window.showLabels=()=>{
 .paper.labels .lb .qr,.paper.labels .lb .qr svg{width:31mm!important;height:31mm!important}
 .paper.labels .lb b{font-size:7.5pt!important;line-height:1.25!important;-webkit-line-clamp:1!important;flex:0 0 auto}
 .paper.labels .lb span{font-size:7pt!important;font-weight:700;letter-spacing:.3mm;border-top:.5mm solid #b8453c;padding:.3mm 2mm 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-
-/* Dashboard polish, camera framing, clearer equipment cards */
-#home .hello h2{font-size:21px;font-weight:850;letter-spacing:-.3px}
-#home .hello p#hDate{display:inline-flex;align-items:center;gap:8px;margin:9px 0 16px;padding:9px 14px;border:1px solid #cbdcda;border-radius:12px;background:var(--sf,#fff);font-size:13px;font-weight:800;color:var(--tx,#17383c);box-shadow:0 3px 12px #102e3010}
-#home .hello p#hDate:before{content:'◷';font-size:15px;color:var(--ac,#0f766e)}
-#home .qa{grid-template-columns:repeat(3,minmax(0,1fr))}
-#equipment tbody tr{border:1.5px solid #c7d6d5!important;box-shadow:0 3px 12px #17383c0c;background:var(--sf,#fff)!important}
-#equipment tbody tr+tr{margin-top:3px}
-#equipment td{min-width:0}
-#sv,#sv2{display:block;width:min(100%,360px)!important;aspect-ratio:1/1!important;height:auto!important;min-height:0!important;max-height:360px;object-fit:cover;background:#101719;border:4px solid #e0e9e8;border-radius:18px;box-shadow:0 8px 24px #0002;margin:12px auto!important}
-#scanResults{border:1px solid var(--ln,#dce5e5);border-radius:14px;padding:10px;margin-top:12px}
-#tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-#tabs button[data-k=home]{transform:translateY(-4px);background:var(--sf2);border:1px solid var(--ln);border-radius:14px;font-weight:900}
-#tabs button[data-k=home] svg{width:24px;height:24px}
-#hActMore{width:100%;margin-top:4px}
-#settingsPanel .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}
-@media(max-width:600px){#equipment tbody tr{padding:13px!important;gap:9px 12px!important;border-radius:15px!important}#sv,#sv2{width:min(100%,300px)!important;max-height:300px}}
 </style>${h}</div>`;
  overlay.classList.add('show');
  /* fit preview without shifting RTL content */
@@ -2299,7 +2311,7 @@ window.showLabels=()=>{
 };
 const item0=item;item=function(id){
  item0(id);ensure([id]);
- $('xb').insertAdjacentHTML('beforeend',`<div class="sect" style="text-align:center"><h4>QR اختصاصی تجهیز</h4><div style="width:170px;height:170px;margin:8px auto;display:grid;place-items:center;background:#fff;padding:8px;border-radius:12px;box-sizing:border-box">${site()?svg(link(id)):'QR فقط در آدرس اینترنتی ساخته می‌شود.'}</div><p class="muted" style="font-size:11px">فایل PDF فقط شامل QR است و برای چاپ برچسب مناسب است.</p><button class="btn primary wide" onclick="downloadQRpdf('${id}')">⬇ دریافت PDF کد QR</button></div><div class="sect"><h4>گزارش خرابی</h4><div id="reps"></div><input id="fm" class="search" placeholder="شرح مشکل"><button class="btn secondary" id="fs">ثبت خرابی</button></div>`);
+ $('xb').insertAdjacentHTML('beforeend',`<div class="sect qr-download"><h4>کد QR اختصاصی تجهیز</h4><div class="qr-preview">${site()?svg(link(id)):'QR فقط در آدرس اینترنتی ساخته می‌شود.'}</div><p class="muted qr-help">فایل PDF مستقل و برداری است؛ فقط کد QR را شامل می‌شود و برای چاپ در اندازه‌های مختلف مناسب است.</p><button class="btn primary wide qr-download-btn" onclick="downloadQRpdf('${id}')">دریافت فایل PDF کد QR</button></div><div class="sect"><h4>گزارش خرابی</h4><div id="reps"></div><input id="fm" class="search" placeholder="شرح مشکل"><button class="btn secondary" id="fs">ثبت خرابی</button></div>`);
  $('fs').onclick=()=>{const t=val('fm');if(!t)return;DB.repairs.push({eq:id,text:'خرابی: '+t,cost:'',date:new Date().toLocaleDateString('fa-IR')});const e=equipment.find(x=>x.id===id);e.status='نیازمند بررسی';saveDB();persist();render();item(id)};
  if(SB.token())rest('equipment_reports?done=eq.false&equipment_id=eq.'+encodeURIComponent(id)+'&order=id.desc').then(L=>{const box=$('reps');if(!box)return;box.innerHTML=L.map(r=>`<div class="row">${esc(r.message)} <small>${esc(r.reporter||'')} ${fmt(r.created_at)}</small> <button class="btn secondary" data-r="${+r.id}">رسیدگی شد</button></div>`).join('');box.onclick=async ev=>{const n=ev.target.dataset.r;if(!n)return;await rest('equipment_reports?id=eq.'+n,{method:'PATCH',body:'{"done":true}'});ev.target.closest('.row').remove()}}).catch(()=>{});
 };
@@ -2311,7 +2323,7 @@ function hideQrConfirm(){const box=$('qrConfirm');box.classList.remove('show');b
 $('qrcCancel').onclick=hideQrConfirm;$('qrcOpen').onclick=()=>{const id=pendingQrItem;hideQrConfirm();if(id)item(id)};
 function find(v,ask=false){v=v.trim();const t=(v.match(/q=([0-9a-f]{24})/)||[])[1]||v;const id=Object.keys(DB.qr||{}).find(k=>DB.qr[k]===t),e=equipment.find(x=>x.id===id||x.code.toLowerCase()===v.toLowerCase());if(!e)return false;stop();if(ask)showQrConfirm(e);else item(e.id);return true}
 window.scan=()=>{
- openX('اسکن یا کد تجهیز',`<input id="sc" class="search" dir="ltr" placeholder="M001"><p><button class="btn primary wide" id="sg">باز کردن پرونده</button></p><button class="btn secondary wide" id="scam">اسکن با دوربین</button><video id="sv" playsinline muted style="width:min(100%,360px);aspect-ratio:1;height:auto;object-fit:cover;margin:12px auto;border:4px solid #dce7e5;border-radius:18px;background:#111"></video>`);
+ openX('اسکن یا کد تجهیز',`<input id="sc" class="search" dir="ltr" placeholder="M001"><p><button class="btn primary wide" id="sg">باز کردن پرونده</button></p><button class="btn secondary wide" id="scam">اسکن با دوربین</button><video id="sv" playsinline muted style="width:100%;margin-top:8px"></video>`);
  const go=()=>find(val('sc'))||alert('تجهیزی پیدا نشد.');$('sg').onclick=go;$('sc').onkeydown=e=>{if(e.key==='Enter')go()};
  $('scam').onclick=async()=>{
   if(!navigator.mediaDevices?.getUserMedia)return alert('دوربین فقط از آدرس https کار می‌کند.');
@@ -2338,10 +2350,10 @@ async function pub(t){
  }catch(x){box.textContent='ارتباط برقرار نشد. اینترنت را بررسی کنید.'}
 }
 function gate(){
- const need=!!localStorage.getItem('eq_force_login')||(!SB.token()&&!SB.hasReal());let g=$('gate');
+ const need=!SB.token()&&(localStorage.getItem(KEY+'_require_login')==='1'||!SB.hasReal());let g=$('gate');
  if(need&&!g){g=document.createElement('div');g.id='gate';g.innerHTML=`<div class="gc"><div class="gh"><div class="gl">ب</div><h1>سامانه مدیریت تجهیزات</h1><p>واحد رسانه، مجموعه بصائر، مسجد بینایی</p></div><form><label>ایمیل<input id="ge" type="email" dir="ltr" autocomplete="username" required></label><label>رمز عبور<span class="pw"><input id="gp" type="password" dir="ltr" autocomplete="current-password" required><button type="button" id="gs">نمایش</button></span></label><div id="gm" role="alert"></div><button id="gb">ورود به سامانه</button></form></div>`;document.body.prepend(g);
   $('gs').onclick=()=>{const i=$('gp'),h=i.type==='password';i.type=h?'text':'password';$('gs').textContent=h?'پنهان':'نمایش'};
-  g.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const b=$('gb');b.disabled=true;b.textContent='در حال ورود…';$('gm').textContent='';try{await SB.login($('ge').value.trim(),$('gp').value);localStorage.removeItem('eq_force_login');gate()}catch(x){$('gm').textContent='ورود ناموفق بود. ایمیل، رمز و اینترنت را بررسی کنید.';b.disabled=false;b.textContent='ورود به سامانه'}}}
+  g.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const b=$('gb');b.disabled=true;b.textContent='در حال ورود…';$('gm').textContent='';try{await SB.login($('ge').value.trim(),$('gp').value);localStorage.removeItem(KEY+'_require_login');gate()}catch(x){$('gm').textContent='ورود ناموفق بود. ایمیل، رمز و اینترنت را بررسی کنید.';b.disabled=false;b.textContent='ورود به سامانه'}}}
  app.style.display=need?'none':'';if(!need)g?.remove();
 }
 const route=()=>{const m=location.hash.match(/^#q=([0-9a-f]{24})$/);if(!m){$('pub')?.remove();gate();return}if(SB.token()&&find(m[1]))return;pub(m[1])};
@@ -2518,7 +2530,7 @@ window.viewSnap=i=>open_(DB.audit[i].snap.html,'رسید حذف‌شده '+(DB.a
 let cam;const stopCam=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};{const cx=closeX;closeX=function(){stopCam();cx()}}
 const idOf=v=>{v=String(v).trim();const t=(v.match(/q=([0-9a-f]{24})/)||[])[1]||v;return Object.keys(DB.qr||{}).find(k=>DB.qr[k]===t)||equipment.find(e=>e.code.toLowerCase()===v.toLowerCase())?.id};
 async function startScan(title,hint,onId,onDone){
- openX(title,`<video id="sv2" playsinline muted style="width:min(100%,360px);aspect-ratio:1;height:auto;object-fit:cover;border:4px solid #dce7e5;border-radius:18px;background:#000;margin:12px auto"></video><p id="sm" class="muted" style="text-align:center;min-height:36px">${hint}</p><div class="fg" style="margin:6px 0"><input id="sc2" dir="ltr" placeholder="یا کد تجهیز (M001)" aria-label="کد تجهیز" class="search" style="margin:0"><button class="btn primary" id="sd">افزودن</button></div><div id="scanResults"><b style="font-size:12px">موارد اسکن‌شده <span id="scanCount">(۰)</span></b><div id="scanResultList"><p class="muted" style="font-size:11px">هنوز موردی اسکن نشده است.</p></div></div><button class="btn secondary wide" id="sx" style="margin-top:10px">پایان اسکن</button>`);
+ openX(title,`<video id="sv2" playsinline muted style="width:100%;border-radius:14px;background:#000;min-height:160px"></video><p id="sm" class="muted" style="text-align:center;min-height:36px">${hint}</p><div class="fg" style="margin:6px 0"><input id="sc2" dir="ltr" placeholder="یا کد تجهیز (M001)" aria-label="کد تجهیز" class="search" style="margin:0"><button class="btn primary" id="sd">افزودن</button></div><div id="scanResults"><b style="font-size:12px">موارد اسکن‌شده <span id="scanCount">(۰)</span></b><div id="scanResultList"><p class="muted" style="font-size:11px">هنوز موردی اسکن نشده است.</p></div></div><button class="btn secondary wide" id="sx" style="margin-top:10px">پایان اسکن</button>`);
  let last='',lt=0;const scanned=[];const msg=t=>{$('sm').textContent=t;navigator.vibrate?.(40)},renderScanned=()=>{const box=$('scanResultList'),count=$('scanCount');if(!box||!count)return;count.textContent='('+scanned.length+')';box.innerHTML=scanned.length?scanned.slice().reverse().map(r=>`<div class="scan-result"><div><b>${esc(r.code)} — ${esc(r.name)}</b><small>${esc(r.result)}</small></div><span class="scan-state">${r.ok?'✓':'!'}</span></div>`).join(''):'<p class="muted" style="font-size:11px">هنوز موردی اسکن نشده است.</p>'};
  let handle=raw=>{const id=idOf(raw);if(!id)return msg('تجهیز شناخته نشد');if(id===last&&Date.now()-lt<2000)return;last=id;lt=Date.now();const e=equipment.find(x=>x.id===id);const result=onId(id,e)||'اسکن شد';const ok=/اضافه شد|علامت زده شد|رسید /.test(result);if(!scanned.some(r=>r.id===id)){scanned.push({id,code:e.code,name:e.name,result,ok});renderScanned()}msg(e.code+' — '+e.name+': '+result)};
  $('sd').onclick=()=>{handle($('sc2').value);$('sc2').value=''};$('sx').onclick=()=>{stopCam();onDone()};
@@ -2533,8 +2545,8 @@ async function startScan(title,hint,onId,onDone){
    if(t)handle(t);setTimeout(loop,220)})()
  }catch(e){stopCam();msg(e.name==='NotAllowedError'?'اجازه دوربین داده نشده؛ دسترسی دوربین مرورگر را فعال کن.':e.name==='NotFoundError'?'دوربین پیدا نشد؛ کد تجهیز را دستی وارد کن.':'دوربین در دسترس نیست؛ کد تجهیز را دستی وارد کن.')}}
 window.scanAdd=()=>{let k=0;startScan('اسکن برای تحویل','QR تجهیزات را یکی‌یکی جلوی دوربین بگیر.',(id,e)=>{if(e.loaned)return 'در امانت است؛ اضافه نشد';if(handovers.some(r=>r.id===id))return 'قبلاً اضافه شده';const i=handovers.findIndex(r=>!r.id);i>=0?handovers[i].id=id:addRow({id});drawRows();return 'اضافه شد ✓ ('+(++k)+')'},()=>{drawRows();closeX()})};
-window.scanReturn=hid=>{const h=DB.handovers.find(x=>x.id===hid),pre=new Set();startScan('اسکن برای بازگشت','QR تجهیزاتی که برگشته را اسکن کن.',id=>{const i=h.items.findIndex(r=>r.id===id&&!r.returned);if(i<0)return 'در این رسید نیست یا قبلاً برگشته';const e=equipment.find(x=>x.id===id),yes=confirm('تجهیز «'+(e?.name||h.items[i].name)+'» اسکن شد. به فهرست بازگشت اضافه شود؟');if(!yes)return 'لغو شد؛ به فهرست اضافه نشد';pre.add(i);return 'به فهرست بازگشت اضافه شد ✓'},()=>{window.__pre=[...pre];detail(hid)})};
-window.scanFindReturn=()=>{let hid='',pre=new Set();startScan('اسکن برای ثبت بازگشت','QR هر تجهیزی که برگشته را اسکن کن؛ رسیدش خودکار پیدا می‌شود.',id=>{const h=DB.handovers.find(x=>isOpen(x)&&x.items.some(r=>r.id===id&&!r.returned));if(!h)return 'در امانت نیست';if(hid&&h.id!==hid)return 'در رسید دیگری است ('+h.no+')؛ اول این بازگشت را ثبت کن';const e=equipment.find(x=>x.id===id);if(!confirm('تجهیز «'+(e?.name||'')+'» اسکن شد. به فهرست بازگشت اضافه شود؟'))return 'لغو شد؛ به فهرست اضافه نشد';hid=h.id;pre.add(h.items.findIndex(r=>r.id===id));return 'رسید '+h.no+' ('+h.receiver+') به فهرست اضافه شد ✓'},()=>{if(!hid)return closeX();window.__pre=[...pre];detail(hid)})};
+window.scanReturn=hid=>{const h=DB.handovers.find(x=>x.id===hid),pre=new Set();startScan('اسکن برای بازگشت','QR تجهیزاتی که برگشته را اسکن کن.',id=>{const i=h.items.findIndex(r=>r.id===id&&!r.returned);if(i<0)return 'در این رسید نیست یا قبلاً برگشته';pre.add(i);return 'علامت زده شد ✓'},()=>{window.__pre=[...pre];detail(hid)})};
+window.scanFindReturn=()=>{let hid='',pre=new Set();startScan('اسکن برای ثبت بازگشت','QR هر تجهیزی که برگشته را اسکن کن؛ رسیدش خودکار پیدا می‌شود.',id=>{const h=DB.handovers.find(x=>isOpen(x)&&x.items.some(r=>r.id===id&&!r.returned));if(!h)return 'در امانت نیست';if(hid&&h.id!==hid)return 'در رسید دیگری است ('+h.no+')؛ اول این بازگشت را ثبت کن';hid=h.id;pre.add(h.items.findIndex(r=>r.id===id));return 'رسید '+h.no+' ('+h.receiver+') ✓'},()=>{if(!hid)return closeX();window.__pre=[...pre];detail(hid)})};
 {const b=document.createElement('button');b.className='btn secondary';b.textContent='📷 اسکن QR';b.onclick=scanAdd;const add=[...$('handover').querySelectorAll('button')].find(x=>/افزودن تجهیز/.test(x.textContent));add?.after(b);
  const r=document.createElement('button');r.className='btn secondary';r.id='scanRet';r.textContent='📷 اسکن برای بازگشت';r.onclick=scanFindReturn;$('records').querySelector('.head').append(r);
  const d4=drawList;drawList=function(){d4();r.style.display=mode==='open'?'':'none'}}
@@ -2546,10 +2558,12 @@ $('receiptNo').value=nextNo();
 </script>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),A=document.querySelector('.app'),IC={home:'<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/>',handover:'<path d="M7 17 17 7M9 7h8v8"/><rect x="3" y="3" width="18" height="18" rx="5"/>',open:'<path d="M17 7 7 17M15 17H7V9"/><rect x="3" y="3" width="18" height="18" rx="5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',equipment:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.6-1.5L13.7 2h-3.4l-.4 3a7 7 0 0 0-2.6 1.5L5 5.6 3 9l2 1.5a7 7 0 0 0 0 3L3 15l2 3.4 2.3-.9a7 7 0 0 0 2.6 1.5l.4 3h3.4l.4-3a7 7 0 0 0 2.6-1.5l2.3.9 2-3.4z"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9z"/>',theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+const $=i=>document.getElementById(i),A=document.querySelector('.app'),IC={home:'<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/>',handover:'<path d="M7 17 17 7M9 7h8v8"/><rect x="3" y="3" width="18" height="18" rx="5"/>',open:'<path d="M17 7 7 17M15 17H7V9"/><rect x="3" y="3" width="18" height="18" rx="5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',equipment:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9z"/>',theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`,T={home:'خانه',handover:'تحویل جدید',open:'بازگشت تجهیزات',archive:'آرشیو',audit:'سوابق',equipment:'مدیریت تجهیزات'};
 // ---- صفحه خانه ----
-A.insertAdjacentHTML('beforeend',`<section id="home" class="page"><div class="hello"><h2>سامانه مدیریت تجهیزات</h2><p id="hDate"></p></div><div class="qa"><button class="qb pri" onclick="go('handover')">${ic('handover')}<b>تحویل جدید</b><small>ثبت رسید و خروج تجهیز</small></button><button class="qb" onclick="scanFindReturn()">${ic('open')}<b>ثبت بازگشت</b><small>اسکن QR تجهیز</small></button><button class="qb" onclick="scan()">${ic('scan')}<b>اسکن / جستجوی کد</b><small>باز کردن پرونده</small></button></div><div class="kpis" id="hStats"></div><div class="hgrid"><div class="card"><h3>نیازمند توجه</h3><div id="hAttn"></div></div><div class="card"><h3>در دست تحویل‌گیرندگان</h3><div id="hOpen"></div></div></div><div class="card" style="margin-top:14px"><h3>آخرین فعالیت‌ها</h3><div id="hAct"></div></div></section>`);
+A.insertAdjacentHTML('beforeend',`<section id="home" class="page"><div class="hello"><h2>سامانه مدیریت تجهیزات</h2><div class="home-date" id="hDate"></div></div><div class="qa"><button class="qb pri" onclick="go('handover')">${ic('handover')}<b>تحویل جدید</b><small>ثبت رسید و خروج تجهیز</small></button><button class="qb" onclick="scanFindReturn()">${ic('open')}<b>ثبت بازگشت</b><small>اسکن QR تجهیز</small></button><button class="qb" onclick="scan()">${ic('scan')}<b>اسکن / جستجوی کد</b><small>باز کردن پرونده</small></button></div><div class="kpis" id="hStats"></div><div class="hgrid"><div class="card"><h3>نیازمند توجه</h3><div id="hAttn"></div></div><div class="card"><h3>در دست تحویل‌گیرندگان</h3><div id="hOpen"></div></div></div><div class="card" style="margin-top:14px"><h3>آخرین فعالیت‌ها</h3><div id="hAct"></div></div></section>`);
+let showAllActivities=false;
+window.toggleActivities=()=>{showAllActivities=!showAllActivities;drawHome()};
 function drawHome(){
  const E=equipment.filter(e=>e.type==='main'||!e.parentId),H=DB.handovers,open=H.filter(isOpen),late=H.filter(isLate),cs=(DB.cases||[]).filter(c=>!['مختومه','جبران شد','بدون تقصیر'].includes(c.status)),bad=equipment.filter(e=>['خراب','نیازمند تعمیر','نیازمند بررسی','مفقود'].includes(e.status));
  $('hDate').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
@@ -2559,7 +2573,7 @@ function drawHome(){
  $('hAttn').innerHTML=late.map(h=>R(h,'late')).join('')+cs.slice(0,3).map(c=>`<button class="rec late" onclick="detail('${c.hid}')"><b>${esc(c.no)}، ${esc(c.code)} ${esc(c.name)}</b><span>${c.type==='lost'?'مفقودی':'خسارت'} · ${esc(c.status)}</span></button>`).join('')||'<div class="empty">موردی نیاز به توجه ندارد ✓</div>';
  if(!$('hAttn').innerHTML)$('hAttn').innerHTML='<div class="empty">موردی نیاز به توجه ندارد ✓</div>';
  $('hOpen').innerHTML=open.slice(-6).reverse().map(h=>R(h,'open')).join('')||'<div class="empty">هیچ تجهیزی بیرون نیست.</div>';
- const acts=(DB.audit||[]).slice().reverse(),renderActs=(all=false)=>{const rows=all?acts:acts.slice(0,3);$('hAct').innerHTML=rows.map(a=>`<div class="rec" style="cursor:default"><b>${esc(a.action)} ${esc(a.no||'')}</b><span>${esc(a.detail||'')}</span><small style="width:100%;color:var(--mu)">${fmt(a.at)}${a.by?' · '+esc(a.by):''}</small></div>`).join('')||'<div class="empty">هنوز فعالیتی ثبت نشده.</div>';if(acts.length>3)$('hAct').insertAdjacentHTML('beforeend',`<button class="btn secondary wide" id="hActMore">${all?'نمایش کمتر':'موارد بیشتر ('+ (acts.length-3) +')'}</button>`);const b=$('hActMore');if(b)b.onclick=()=>renderActs(!all)};renderActs()}
+ const acts=(DB.audit||[]).slice().reverse(),shown=showAllActivities?acts:acts.slice(0,3);$('hAct').innerHTML=(shown.map(a=>`<div class="rec" style="cursor:default"><b>${esc(a.action)} ${esc(a.no||'')}</b><span>${esc(a.detail||'')}</span><small style="width:100%;color:var(--mu)">${fmt(a.at)}${a.by?' · '+esc(a.by):''}</small></div>`).join('')||'<div class="empty">هنوز فعالیتی ثبت نشده.</div>')+(acts.length>3?`<button class="btn secondary wide" style="margin-top:6px" onclick="toggleActivities()">${showAllActivities?'نمایش کمتر':'نمایش همه فعالیت‌ها'}</button>`:'')}
 // ---- مسیریابی ----
 const cur=()=>A.style.display==='none'?'':$('home').classList.contains('active')?'home':$('handover').classList.contains('active')?'handover':$('equipment').classList.contains('active')?'equipment':$('s4')?.classList.contains('on')?'audit':$('s3')?.classList.contains('on')?'archive':'open';
 const pg=page;page=function(p,fs){if(fs)return;pg(p);mark()};const dg=window.deskGo;window.deskGo=function(){dg.apply(this,arguments);mark()};
@@ -2568,12 +2582,12 @@ window.go=k=>{const sec=k==='home'?'home':k==='handover'?'handover':k==='equipme
  if(k==='home')drawHome();else if(k==='handover')pg('handover');else if(k==='equipment'){pg('equipment');render()}else deskGo(k);
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===sec));mark();scrollTo({top:0})};
 // ---- ساخت منوها ----
-const tabs=[['handover','تحویل'],['home','خانه'],['open','بازگشت'],['equipment','تجهیزات']];
+const tabs=[['open','بازگشت'],['handover','تحویل'],['home','خانه'],['equipment','تجهیزات']];
 document.body.insertAdjacentHTML('afterbegin',`<header id="hdr"><img src="icon-192.png" alt=""><h1 id="hT">خانه</h1><button class="st" id="hSt" aria-label="وضعیت اتصال"><i></i></button></header>`);
 document.body.insertAdjacentHTML('beforeend',`<nav id="tabs" aria-label="منوی اصلی"><span class="pill" id="tp"></span>${tabs.map(([k,t])=>`<button data-k="${k}">${ic(k)}<span>${t}</span><i class="bd" hidden></i></button>`).join('')}<button data-k="more">${ic('more')}<span>بیشتر</span></button></nav><div id="sbk2"></div><div id="sheet" role="dialog" aria-label="بیشتر"><div class="grab"></div></div>
-<aside id="nv" aria-label="منوی اصلی"><div class="br"><img src="icon-192.png" alt=""><b>مدیریت تجهیزات<br><small style="font-weight:500;color:var(--mu)">مجموعه بصائر</small></b></div>${['handover','home','open','archive','audit','equipment'].map(k=>`<button data-k="${k}">${ic(k)}<span>${T[k]}</span><i class="bd" hidden></i></button>`).join('')}<div class="sp"></div><hr></aside>`);
+<aside id="nv" aria-label="منوی اصلی"><div class="br"><img src="icon-192.png" alt=""><b>مدیریت تجهیزات<br><small style="font-weight:500;color:var(--mu)">مجموعه بصائر</small></b></div>${['home','handover','open','archive','audit','equipment'].map(k=>`<button data-k="${k}">${ic(k)}<span>${T[k]}</span><i class="bd" hidden></i></button>`).join('')}<div class="sp"></div><hr></aside>`);
 const cb=$('cloudBtn'),th=$('themeBtn'),U=(k,l,f)=>{const b=document.createElement('button');b.dataset.u=k;b.innerHTML=ic(k)+'<span>'+l+'</span>';b.onclick=f;return b};
-const util=()=>[U('settings','تنظیمات',()=>{closeSheet();window.openEquipmentSettings()}),U('cloud','',()=>{closeSheet();cb.click()}),U('theme','',()=>th.click()),U('down','پشتیبان JSON',()=>{closeSheet();backup()}),U('up','بازیابی JSON',()=>{closeSheet();$('fileInput').click()})];
+const util=()=>[U('logout','خروج از حساب کاربری',()=>{closeSheet();cb.click()}),U('theme','',()=>th.click()),U('down','پشتیبان JSON',()=>{closeSheet();backup()}),U('up','بازیابی JSON',()=>{closeSheet();$('fileInput').click()})];
 const sh=$('sheet');[['archive','آرشیو'],['audit','سوابق']].forEach(([k,t])=>{const b=document.createElement('button');b.dataset.k=k;b.innerHTML=ic(k)+'<span>'+t+'</span>';sh.append(b)});sh.append(document.createElement('hr'),...util());$('nv').append(...util());
 const openSheet=()=>{sh.classList.add('show');$('sbk2').classList.add('show')},closeSheet=()=>{sh.classList.remove('show');$('sbk2').classList.remove('show')};$('sbk2').onclick=closeSheet;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!b.closest('#tabs,#sheet,#nv'))return;if(b.dataset.k==='more')return openSheet();closeSheet();go(b.dataset.k)});
@@ -2583,7 +2597,7 @@ function mark(){const k=cur();if(!k)return;document.body.dataset.cur=k;$('hT').t
  document.querySelectorAll('#tabs [data-k],#nv [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k||(b.dataset.k==='more'&&(k==='archive'||k==='audit'))));
  const t=document.querySelector('#tabs .on'),p=$('tp');if(t&&p){p.style.width=t.offsetWidth+'px';p.style.transform=`translateX(${t.offsetLeft}px)`}
  const op=DB.handovers.filter(isOpen).length,lt=DB.handovers.filter(isLate).length;document.querySelectorAll('[data-k=open] .bd').forEach(b=>{b.textContent=lt||op;b.hidden=!(lt||op);b.style.background=lt?'var(--ac)':'#8a8f98'})}
-const stat=()=>{const c=cb.textContent.replace(/^[^\p{L}]+/u,'').trim(),s=/نشد/.test(c)?'bad':/در حال/.test(c)?'busy':/متصل|همگام شد/.test(c)?'ok':'';$('hSt').dataset.s=s;document.querySelectorAll('#sheet [data-u=cloud],#nv [data-u=cloud]').forEach(b=>{b.querySelector('span').textContent=c;b.dataset.s=s});const d=document.documentElement.dataset.theme==='dark';document.querySelectorAll('[data-u=theme] span').forEach(x=>x.textContent=d?'تم روشن':'تم تیره')};
+const stat=()=>{const c=cb.textContent.replace(/^[^\p{L}]+/u,'').trim(),s=/نشد/.test(c)?'bad':/در حال/.test(c)?'busy':/متصل|همگام شد/.test(c)?'ok':'';$('hSt').dataset.s=s;const d=document.documentElement.dataset.theme==='dark';document.querySelectorAll('[data-u=theme] span').forEach(x=>x.textContent=d?'تم روشن':'تم تیره')};
 new MutationObserver(stat).observe(cb,{childList:true,characterData:true,subtree:true});new MutationObserver(stat).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});stat();
 // ---- جدول تجهیزات: برچسب‌ها برای نمای کارتی ----
 const lab=()=>{const H=[...document.querySelectorAll('#equipment thead th')].map(t=>t.textContent.trim());document.querySelectorAll('#equipmentBody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=H[i]||''))};
@@ -2592,35 +2606,6 @@ const r0=render;render=function(){r0();lab();if($('home').classList.contains('ac
 addEventListener('resize',mark);try{if(localStorage.getItem('eq_rail')==='1')document.body.classList.add('rail')}catch(e){}
 $('nv').querySelector('.br').onclick=()=>{document.body.classList.toggle('rail');try{localStorage.setItem('eq_rail',document.body.classList.contains('rail')?'1':'0')}catch(e){}setTimeout(mark,420)};$('nv').querySelector('.br').style.cursor='pointer';$('nv').querySelector('.br').title='جمع/باز کردن منو';
 go('home');
-})();
-</script>
-
-<script>
-(()=>{
- const $=id=>document.getElementById(id);
- window.logoutEquipment=()=>{
-   if(!confirm('از سامانه خارج می‌شوید؟ برای ورود بعدی باید ایمیل و رمز عبور را دوباره وارد کنید.'))return;
-   try{localStorage.setItem('eq_force_login','1');localStorage.removeItem('basair_equipment_v8_session_basaeer')}catch(e){}
-   location.hash='';location.reload();
- };
- window.openEquipmentSettings=()=>{
-   const email=window.SB?.email?.()||'حساب کاربری وارد نشده';
-   if(typeof window.openX==='function'){
-     openX('تنظیمات',`<div id="settingsPanel"><div class="setting-row"><span>حساب کاربری</span><b dir="ltr" style="font-size:12px">${email}</b></div><div class="setting-row"><span>وضعیت ورود</span><b>${window.SB?.token?.()?'متصل':'بدون ورود'}</b></div><p class="muted" style="margin:12px 0">با خروج از حساب، نشست فعلی پاک می‌شود و ورود بعدی به ایمیل و رمز عبور نیاز دارد.</p><button class="btn secondary wide" onclick="SB.open()">تنظیم اتصال و همگام‌سازی</button><button class="btn primary wide" style="margin-top:10px" onclick="logoutEquipment()">خروج از حساب کاربری</button></div>`);
-   }else alert('تنظیمات در دسترس نیست.');
- };
- // The application already renders its screens in one document. Persist navigation
- // in the URL/history so back/forward works without a document reload (SPA routing).
- const routeKeys=new Set(['home','handover','open','equipment','archive','audit']);
- const routeFromHash=()=>{const m=location.hash.match(/^#app=(home|handover|open|equipment|archive|audit)$/);return m?.[1]||null};
- let restoring=false;
- const pushRoute=k=>{if(!routeKeys.has(k)||location.hash.startsWith('#q='))return;const h='#app='+k;if(location.hash!==h)history.pushState({appRoute:k},'',location.pathname+location.search+h)};
- const originalGo=window.go;
- if(typeof originalGo==='function')window.go=function(k){if(!restoring)pushRoute(k);return originalGo(k)};
- document.addEventListener('click',ev=>{const b=ev.target.closest('#tabs [data-k],#sheet [data-k],#nv [data-k]');if(!b)return;const k=b.dataset.k;if(k==='more')return;pushRoute(k)},true);
- const restore=()=>{const k=routeFromHash();if(!k||typeof window.go!=='function')return;restoring=true;try{window.go(k)}finally{restoring=false}};
- addEventListener('popstate',restore);addEventListener('hashchange',()=>{if(routeFromHash())restore()});
- if(routeFromHash())restore();else if(!location.hash)history.replaceState({appRoute:'home'},'',location.pathname+location.search+'#app=home');
 })();
 </script>
 </body>
