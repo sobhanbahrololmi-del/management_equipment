@@ -245,7 +245,7 @@ body{background:var(--bg)!important;color:var(--tx)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-  .app .page.active,.modal .box,#gate .gc,#pub,.rec,.btn,.stat{animation:none!important;transition:none!important}
+  
 }
 }
 
@@ -303,8 +303,8 @@ body,.app .card,.app .stat,.app .nav,.app .rec,.app .sect,
   body,.app .card,.app .stat,.app .nav,.app .rec,.btn,input,select,textarea,.topbar,.modal .box{
     transition:none!important;
   }
-  .nav .nav-pill{ transition:none!important; }
-  .page.active.page-in-right,.page.active.page-in-left{ animation:none!important; }
+  
+  
 }
 #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;background:#262729;color:#f4f2ee;transition:opacity .6s,visibility .6s}
 #splash.hide{opacity:0;visibility:hidden}#splash .em{position:relative;width:128px;height:128px;animation:rise .8s ease both}
@@ -384,44 +384,88 @@ html[data-theme=dark] .btn.dng{color:#ff8a80!important;border-color:#ff8a80!impo
 .hc-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hc-g .wide{grid-column:1/-1}.hc .fl input,.hc .fl select{height:42px;width:100%;box-sizing:border-box;margin:0}
 .jf{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}.jf input{height:42px;width:100%;box-sizing:border-box;margin:0}
 .subnav button{font-size:11px}#scanRet{margin-inline-start:auto}}@media(max-width:520px){.hc-g{grid-template-columns:1fr 1fr}}</style>
-<style id="glass">
-:root{--sf:rgba(255,255,255,.58);--sf2:rgba(255,255,255,.42);--ln:rgba(30,30,40,.09);--gl:rgba(255,255,255,.6)}
-html[data-theme=dark]{--sf:rgba(34,35,41,.55);--sf2:rgba(255,255,255,.06);--ln:rgba(255,255,255,.1);--gl:rgba(30,31,36,.6)}
+<style id="shell">
+:root{--ease:cubic-bezier(.22,.9,.25,1)}
 @media screen{
-html{background:#ece9e3 fixed}body{background:radial-gradient(60vw 50vh at 90% 0,#f2c9c0aa,transparent 70%),radial-gradient(55vw 55vh at 5% 25%,#b9dde0aa,transparent 70%),radial-gradient(60vw 50vh at 60% 100%,#e8d9b8aa,transparent 70%),#efece6 fixed!important}
-html[data-theme=dark]{background:#0d0e11 fixed}html[data-theme=dark] body{background:radial-gradient(60vw 50vh at 90% 0,#7a2f2a66,transparent 70%),radial-gradient(55vw 55vh at 5% 30%,#1c5a6666,transparent 70%),radial-gradient(60vw 50vh at 60% 100%,#4a3d2266,transparent 70%),#0f1013 fixed!important}
-body{padding-right:84px;min-height:100vh}
-:is(.app,.modal,#pub) :is(.card,.stat,.dc,.hc,.rec,.sect,.ri,.att){background:var(--sf)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--gl)!important;box-shadow:0 8px 30px #0000000f,inset 0 1px 0 #ffffff55!important}
-.topbar{background:linear-gradient(140deg,rgba(45,46,52,.82),rgba(20,20,24,.78))!important;-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid #ffffff1f!important}
-:is(.app,.modal,#pub) :is(input,select,textarea){background:var(--sf2)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.modal{background:#0a0b0e55!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.modal .box{background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid #fff9!important;box-shadow:0 24px 70px #0003!important}
-html[data-theme=dark] .modal .box{background:rgba(28,29,34,.78)!important;border-color:#ffffff1c!important}
-.dc,.hc,.ri{background:var(--sf2)!important}
-.nav,#mainNav,.subnav{display:none!important}
-/* ---- سایدبار ---- */
-#side{position:fixed;top:12px;bottom:12px;right:12px;width:60px;z-index:30;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:22px;background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid #ffffff66;box-shadow:0 14px 40px #0000001f,inset 0 1px 0 #ffffff66;transition:width .28s cubic-bezier(.4,0,.2,1);overflow:hidden}
-html[data-theme=dark] #side{border-color:#ffffff1a}
-#side.open{width:216px}
-#side button{display:flex;align-items:center;gap:12px;height:46px;min-height:46px;padding:0 12px;border:0;border-radius:14px;background:transparent;color:var(--tx);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;position:relative;transition:background .2s}
-#side button:hover{background:var(--sf2)}#side button svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#side button span{opacity:0;transition:opacity .2s}#side.open button span{opacity:1}
-#side button.on{background:var(--ink);color:var(--on);box-shadow:0 6px 16px #0003}
-#side .bd{position:absolute;top:6px;right:6px;min-width:17px;height:17px;border-radius:9px;background:var(--ac);color:#fff;font-size:10px;line-height:17px;text-align:center;padding:0 4px;font-style:normal}
-#side.open .bd{position:static;margin-inline-start:auto}
-#side .sp{flex:1}#sbk{position:fixed;inset:0;z-index:29;background:#0003;display:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}#sbk.show{display:block}
-body:has(#gate) #side,body:has(#pub) #side{display:none}body:has(#gate),body:has(#pub){padding-right:0}
+body{padding:0!important}.topbar,#side,#sbk,.nav,#mainNav{display:none!important}.qb.pri b,.qb.pri small,.qb.pri svg{color:var(--on)!important}
+.app{max-width:none!important;padding:12px 14px calc(92px + env(safe-area-inset-bottom))!important}
+.app>section{max-width:1100px;margin-inline:auto}
+/* ---- هدر موبایل ---- */
+#hdr{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-bottom:1px solid var(--ln)}
+#hdr img{width:34px;height:34px;border-radius:10px}#hdr h1{font-size:16px;margin:0;flex:1;font-weight:800;color:var(--tx)}
+#hdr .st{width:38px;height:38px;border-radius:12px;border:1px solid var(--ln);background:var(--sf2);display:grid;place-items:center;color:var(--mu);cursor:pointer}
+#hdr .st i{width:10px;height:10px;border-radius:50%;background:#aaa;display:block;transition:background .3s}#hdr .st[data-s=ok] i{background:#2e9b5f}#hdr .st[data-s=bad] i{background:#d9645a}#hdr .st[data-s=busy] i{background:#e0b25a;animation:pulse 1s ease-in-out infinite}
+/* ---- نوار پایین ---- */
+#tabs{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:66px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:24px;background:var(--gl);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border:1px solid var(--gl);box-shadow:0 12px 40px #0000002b}
+#tabs .pill{position:absolute;top:6px;bottom:6px;left:0;border-radius:18px;background:var(--ink);transition:transform .38s var(--ease),width .38s var(--ease);box-shadow:0 8px 20px #0003}
+#tabs button{position:relative;z-index:1;border:0;background:none;color:var(--mu);font:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:18px;transition:color .3s;-webkit-tap-highlight-color:transparent}
+#tabs button.on{color:var(--on)}#tabs svg,#nv svg,#sheet svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#tabs .bd,#nv .bd{position:absolute;top:4px;right:calc(50% - 20px);min-width:16px;height:16px;border-radius:8px;background:var(--ac);color:#fff;font-size:9.5px;line-height:16px;padding:0 4px;font-style:normal}
+#tabs .bd[hidden],#nv .bd[hidden]{display:none}
+/* ---- برگه «بیشتر» ---- */
+#sbk2{position:fixed;inset:0;z-index:40;background:#0a0b0e55;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}#sbk2.show{opacity:1;visibility:visible}
+#sheet{position:fixed;z-index:41;left:0;right:0;bottom:0;padding:10px 14px calc(16px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:var(--gl);-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7);border:1px solid var(--gl);transform:translateY(105%);transition:transform .42s var(--ease);box-shadow:0 -20px 60px #0003}#sheet.show{transform:none}
+#sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:2px auto 12px}
+#sheet button,#nv button{display:flex;align-items:center;gap:14px;width:100%;height:50px;padding:0 14px;border:0;border-radius:14px;background:transparent;color:var(--tx);font:inherit;font-size:14px;font-weight:700;cursor:pointer;position:relative;transition:background .25s,color .25s,transform .15s}
+#sheet button:active,#nv button:active{transform:scale(.98)}#sheet button:hover,#nv button:hover{background:var(--sf2)}#sheet hr,#nv hr{border:0;border-top:1px solid var(--ln);margin:8px 4px}
+#sheet [data-s=ok] svg,#nv [data-s=ok] svg{color:#2e9b5f}#sheet [data-s=bad] svg,#nv [data-s=bad] svg{color:#d9645a}
+/* ---- منوی کناری دسکتاپ ---- */
+#nv{display:none}
+@media (min-width:900px){
+ #hdr,#tabs,#sheet,#sbk2{display:none!important}
+ :root{--nw:232px}body.rail{--nw:68px}
+ #nv{display:flex;flex-direction:column;gap:3px;position:fixed;z-index:30;top:14px;bottom:14px;right:14px;width:var(--nw);padding:12px 10px;border-radius:26px;background:var(--gl);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border:1px solid var(--gl);box-shadow:0 12px 40px #0000001f;overflow:hidden;transition:width .4s var(--ease)}
+ .app{margin-right:calc(var(--nw) + 28px)!important;padding:30px 36px 48px!important;transition:margin .4s var(--ease)}
+ #nv .br{display:flex;align-items:center;gap:12px;padding:4px 6px 12px;white-space:nowrap}#nv .br img{width:40px;height:40px;border-radius:12px;flex:none}#nv .br b{font-size:14px;line-height:1.4}
+ #nv button span,#nv .br b{transition:opacity .25s;white-space:nowrap}body.rail #nv button span,body.rail #nv .br b{opacity:0}
+ #nv button.on{background:var(--ink);color:var(--on);box-shadow:0 8px 20px #0003}#nv .sp{flex:1}#nv [data-u]{font-size:13px;font-weight:600;color:var(--mu)}
+ #nv .bd{top:50%;right:auto;left:12px;transform:translateY(-50%)}body.rail #nv .bd{top:6px;left:8px;transform:none}
 }
-@media screen and (max-width:600px){body{padding-right:72px}#side{width:52px;right:8px;top:8px;bottom:8px;padding:6px;border-radius:18px}#side button{height:44px;padding:0 11px}#side.open{width:200px}}
+/* ---- خانه ---- */
+#home .hello h2{margin:0;font-size:22px}#home .hello p{margin:4px 0 14px;color:var(--mu);font-size:13px}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.qb{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:14px;border-radius:18px;border:1px solid var(--gl);background:var(--sf);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--tx);font:inherit;text-align:right;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s;min-height:96px}
+.qb b{font-size:14px}.qb small{color:var(--mu);font-size:11px;line-height:1.5}.qb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto}
+.qb.pri{background:var(--ink);color:var(--on)}.qb.pri small{color:inherit;opacity:.75}.qb:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}.qb:active{transform:scale(.97)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{padding:14px;border-radius:18px;border:1px solid var(--gl);background:var(--sf);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);cursor:pointer;transition:transform .2s var(--ease);text-align:right;font:inherit;color:var(--tx)}
+.kpi:hover{transform:translateY(-2px)}.kpi b{display:block;font-size:26px;line-height:1.2}.kpi span{font-size:12px;color:var(--mu)}.kpi.warn b{color:var(--ac)}
+#home .card h3{margin:0 0 10px;font-size:14px}#home .rec{margin-bottom:8px}#home .empty{color:var(--mu);font-size:13px;padding:6px 0}
+@media (min-width:900px){.kpis{grid-template-columns:repeat(6,1fr)}.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hgrid .card{margin:0}}
+/* ---- زیرمنوی صفحات بازگشت/آرشیو/سوابق ---- */
+.subnav{display:none!important}body[data-cur=open] .subnav,body[data-cur=archive] .subnav,body[data-cur=audit] .subnav{display:grid!important;grid-template-columns:repeat(3,1fr)!important;margin:0 0 14px}#s1{display:none!important}
+/* ---- جدول تجهیزات = کارت در موبایل ---- */
+@media (max-width:760px){
+ #equipment .table-wrap{overflow:visible;border:0;background:none;box-shadow:none;padding:0}#equipment table{display:block;min-width:0!important;width:100%}#equipment thead{display:none}
+ #equipment tbody{display:grid;gap:10px}#equipment tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px;border:1px solid var(--gl);border-radius:18px;background:var(--sf);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+ #equipment td{display:flex;justify-content:space-between;gap:8px;border:0!important;padding:0!important;font-size:12px;background:none!important;min-width:0}#equipment td::before{content:attr(data-l);color:var(--mu);font-size:11px;flex:none}
+ #equipment td[data-l="ردیف"],#equipment td[data-l="توضیحات"]:empty{display:none}
+ #equipment td[data-l="نام"]{grid-column:1/-1;order:-2;font-size:15px;font-weight:800}#equipment td[data-l="نام"]::before,#equipment td[data-l="کد"]::before{display:none}#equipment td[data-l="کد"]{order:-1}
+ #equipment td:last-child{grid-column:1/-1;justify-content:stretch;gap:6px;margin-top:4px}#equipment td:last-child::before{display:none}#equipment td:last-child button{flex:1;width:auto!important}
+ #equipment tr.child-row{border-right:4px solid var(--ac)}
+}
+@media (max-width:520px){.qa{grid-template-columns:1fr 1fr}.qa .qb:first-child{grid-column:1/-1;min-height:84px}.kpis{grid-template-columns:1fr 1fr 1fr}.kpi b{font-size:22px}}
+/* ---- پنجره جزئیات = برگه پایین در موبایل ---- */
+@media (max-width:700px){#xm.show{align-items:flex-end!important;justify-content:center!important;place-items:end center!important;padding:0!important}#xm .box{align-self:flex-end!important;margin:auto 0 0!important}#xm .box{width:100%!important;max-width:none!important;max-height:92vh!important;border-radius:26px 26px 0 0!important;animation:sheetUp .42s var(--ease)!important}}
+/* ---- انیمیشن‌ها ---- */
+@keyframes pgIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(60%);opacity:.4}to{transform:none;opacity:1}}
+@keyframes boxIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes pulse{50%{opacity:.35}}
+.app .page.active{animation:pgIn .45s var(--ease)}
+.page.active>.card,.page.active>.stat,.page.active .stats>*,.page.active .kpis>*,.page.active .qa>*,.page.active .hgrid>*,.page.active #equipmentBody>tr:nth-child(-n+10),.page.active #hl>*:nth-child(-n+10),.page.active #hcards>*{animation:cardIn .55s var(--ease) both}
+.page.active>*:nth-child(2){animation-delay:.04s}.page.active>*:nth-child(3){animation-delay:.08s}.page.active>*:nth-child(4){animation-delay:.12s}.page.active>*:nth-child(5){animation-delay:.16s}.page.active>*:nth-child(n+6){animation-delay:.2s}
+.kpis>*:nth-child(2),.qa>*:nth-child(2),#hl>*:nth-child(2){animation-delay:.05s!important}.kpis>*:nth-child(3),.qa>*:nth-child(3),#hl>*:nth-child(3){animation-delay:.1s!important}.kpis>*:nth-child(4),#hl>*:nth-child(4){animation-delay:.15s!important}.kpis>*:nth-child(5),#hl>*:nth-child(5){animation-delay:.2s!important}.kpis>*:nth-child(n+6),#hl>*:nth-child(n+6){animation-delay:.25s!important}
+.modal.show{animation:fadeIn .3s ease}.modal.show .box{animation:boxIn .42s var(--ease)}
+.btn,.rec,.qb,.kpi,.card,.stat,#tabs button,#nv button{transition:transform .2s var(--ease),box-shadow .25s,background .25s,color .25s,border-color .25s,filter .2s}
+.btn:active,.rec:active{transform:scale(.97)}.rec:hover{transform:translateY(-1px)}
+html,body{transition:background-color .35s ease,color .35s ease}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+}
+@media print{#hdr,#tabs,#nv,#sheet,#sbk2{display:none!important}}
+body:has(.app[style*="none"]) :is(#hdr,#tabs,#nv,#sheet,#sbk2){display:none!important}
 </style>
-<style>@media screen{
-.topbar .actions{display:none!important}
-.topbar{padding:10px 14px!important;margin-bottom:12px!important;border-radius:18px!important}
-.topbar .logo{width:38px!important;height:38px!important;border-radius:11px!important}.topbar h1{font-size:15px!important;margin:0!important;line-height:1.5}.topbar p{font-size:11px!important;margin:1px 0 0!important}
-#side{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}#side::-webkit-scrollbar{display:none}
-#side .sp{min-height:8px;border-top:1px solid var(--ln);margin:6px 4px 2px}#side [data-u]{font-size:12px;font-weight:600;color:var(--mu)}
-#side [data-s=ok] svg{color:#2e9b5f}#side [data-s=bad] svg{color:#d9645a}}
-@media screen and (max-width:600px){.topbar p{display:none}}</style>
 </head>
 <body>
 <div id="splash" aria-label="در حال بارگذاری"><div class="em"><img src="icon-192.png" alt=""></div><h1>سامانه مدیریت تجهیزات بصائر</h1><p>واحد رسانه، مسجد بینایی</p><i></i></div>
@@ -2436,32 +2480,55 @@ async function photoURL(path){const key=SB.URL+'/photo-cache/'+path,c=await cach
 $('receiptNo').value=nextNo();
 })();
 </script>
-<aside id="side" aria-label="منوی اصلی"></aside><div id="sbk"></div>
 <script>
 (()=>{
-const I={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',handover:'<path d="M7 17 17 7M9 7h8v8"/><rect x="3" y="3" width="18" height="18" rx="5"/>',open:'<path d="M17 7 7 17M15 17H7V9"/><rect x="3" y="3" width="18" height="18" rx="5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',equipment:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'};
-const items=[['handover','تحویل',()=>page('handover')],['open','بازگشت',()=>deskGo('open')],['archive','آرشیو',()=>deskGo('archive')],['audit','سوابق',()=>deskGo('audit')],['equipment','مدیریت تجهیزات',()=>page('equipment')]];
-const side=document.getElementById('side'),bk=document.getElementById('sbk'),ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
-side.innerHTML=`<button id="smb" aria-label="باز و بسته کردن منو" aria-expanded="false">${ic('menu')}<span>منو</span></button>`+items.map(([k,t])=>`<button data-k="${k}" aria-label="${t}">${ic(k)}<span>${t}</span><em class="bd" hidden></em></button>`).join('')+'<div class="sp"></div>';
-const toggle=o=>{side.classList.toggle('open',o);bk.classList.toggle('show',o);document.getElementById('smb').setAttribute('aria-expanded',o)};
-document.getElementById('smb').onclick=()=>toggle(!side.classList.contains('open'));bk.onclick=()=>toggle(false);
-items.forEach(([k,,f])=>side.querySelector(`[data-k=${k}]`).onclick=()=>{f();toggle(false)});
-function syncSide(){const E=document.getElementById('equipment').classList.contains('active'),H=document.getElementById('handover').classList.contains('active'),on=E?'equipment':H?'handover':document.getElementById('s4')?.classList.contains('on')?'audit':document.getElementById('s3')?.classList.contains('on')?'archive':'open';
- side.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===on));
- const n=id=>(document.getElementById(id)?.textContent.match(/\((\d+)\)/)||[])[1]|0;[['open',n('s2')],['archive',0]].forEach(([k,v])=>{const b=side.querySelector(`[data-k=${k}] .bd`);b.textContent=v;b.hidden=!v})}
-const p9=window.page;window.page=function(){p9.apply(this,arguments);syncSide()};const d9=window.deskGo;window.deskGo=function(){d9.apply(this,arguments);syncSide()};
-const dl=drawList;drawList=function(){dl();syncSide()};syncSide();
+const $=i=>document.getElementById(i),A=document.querySelector('.app'),IC={home:'<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/>',handover:'<path d="M7 17 17 7M9 7h8v8"/><rect x="3" y="3" width="18" height="18" rx="5"/>',open:'<path d="M17 7 7 17M15 17H7V9"/><rect x="3" y="3" width="18" height="18" rx="5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',equipment:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9z"/>',theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`,T={home:'خانه',handover:'تحویل جدید',open:'بازگشت تجهیزات',archive:'آرشیو',audit:'سوابق',equipment:'مدیریت تجهیزات'};
+// ---- صفحه خانه ----
+A.insertAdjacentHTML('beforeend',`<section id="home" class="page"><div class="hello"><h2>سلام 👋</h2><p id="hDate"></p></div><div class="qa"><button class="qb pri" onclick="go('handover')">${ic('handover')}<b>تحویل جدید</b><small>ثبت رسید و خروج تجهیز</small></button><button class="qb" onclick="scanFindReturn()">${ic('open')}<b>ثبت بازگشت</b><small>اسکن QR تجهیز</small></button><button class="qb" onclick="scan()">${ic('scan')}<b>اسکن / جستجوی کد</b><small>باز کردن پرونده</small></button></div><div class="kpis" id="hStats"></div><div class="hgrid"><div class="card"><h3>نیازمند توجه</h3><div id="hAttn"></div></div><div class="card"><h3>در دست تحویل‌گیرندگان</h3><div id="hOpen"></div></div></div><div class="card" style="margin-top:14px"><h3>آخرین فعالیت‌ها</h3><div id="hAct"></div></div></section>`);
+function drawHome(){
+ const E=equipment.filter(e=>e.type==='main'||!e.parentId),H=DB.handovers,open=H.filter(isOpen),late=H.filter(isLate),cs=(DB.cases||[]).filter(c=>!['مختومه','جبران شد','بدون تقصیر'].includes(c.status)),bad=equipment.filter(e=>['خراب','نیازمند تعمیر','نیازمند بررسی','مفقود'].includes(e.status));
+ $('hDate').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ const K=(n,l,go_,w)=>`<button class="kpi ${w&&n?'warn':''}" onclick="go('${go_}')"><b>${n}</b><span>${l}</span></button>`;
+ $('hStats').innerHTML=K(E.length,'تجهیز اصلی','equipment')+K(equipment.filter(e=>!e.loaned).length,'موجود','equipment')+K(equipment.filter(e=>e.loaned).length,'امانت','open')+K(late.length,'دیرکرد','open',1)+K(bad.length,'نیازمند بررسی','equipment',1)+K(cs.length,'پرونده باز','open',1);
+ const R=(h,x)=>`<button class="rec ${x||''}" onclick="detail('${h.id}')"><b>${esc(h.no)}، ${esc(h.receiver)}</b><span>${esc(h.date)}، ${h.items.length} قلم</span></button>`;
+ $('hAttn').innerHTML=late.map(h=>R(h,'late')).join('')+cs.slice(0,3).map(c=>`<button class="rec late" onclick="detail('${c.hid}')"><b>${esc(c.no)}، ${esc(c.code)} ${esc(c.name)}</b><span>${c.type==='lost'?'مفقودی':'خسارت'} · ${esc(c.status)}</span></button>`).join('')||'<div class="empty">موردی نیاز به توجه ندارد ✓</div>';
+ if(!$('hAttn').innerHTML)$('hAttn').innerHTML='<div class="empty">موردی نیاز به توجه ندارد ✓</div>';
+ $('hOpen').innerHTML=open.slice(-6).reverse().map(h=>R(h,'open')).join('')||'<div class="empty">هیچ تجهیزی بیرون نیست.</div>';
+ $('hAct').innerHTML=(DB.audit||[]).slice(-6).reverse().map(a=>`<div class="rec" style="cursor:default"><b>${esc(a.action)} ${esc(a.no||'')}</b><span>${esc(a.detail||'')}</span><small style="width:100%;color:var(--mu)">${fmt(a.at)}${a.by?' · '+esc(a.by):''}</small></div>`).join('')||'<div class="empty">هنوز فعالیتی ثبت نشده.</div>'}
+// ---- مسیریابی ----
+const cur=()=>A.style.display==='none'?'':$('home').classList.contains('active')?'home':$('handover').classList.contains('active')?'handover':$('equipment').classList.contains('active')?'equipment':$('s4')?.classList.contains('on')?'audit':$('s3')?.classList.contains('on')?'archive':'open';
+const pg=page;page=function(p,fs){if(fs)return;pg(p);mark()};const dg=window.deskGo;window.deskGo=function(){dg.apply(this,arguments);mark()};
+window.go=k=>{const sec=k==='home'?'home':k==='handover'?'handover':k==='equipment'?'equipment':'records';
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===sec));
+ if(k==='home')drawHome();else if(k==='handover')pg('handover');else if(k==='equipment'){pg('equipment');render()}else deskGo(k);
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===sec));mark();scrollTo({top:0})};
+// ---- ساخت منوها ----
+const tabs=[['home','خانه'],['handover','تحویل'],['open','بازگشت'],['equipment','تجهیزات']];
+document.body.insertAdjacentHTML('afterbegin',`<header id="hdr"><img src="icon-192.png" alt=""><h1 id="hT">خانه</h1><button class="st" id="hSt" aria-label="وضعیت اتصال"><i></i></button></header>`);
+document.body.insertAdjacentHTML('beforeend',`<nav id="tabs" aria-label="منوی اصلی"><span class="pill" id="tp"></span>${tabs.map(([k,t])=>`<button data-k="${k}">${ic(k)}<span>${t}</span><i class="bd" hidden></i></button>`).join('')}<button data-k="more">${ic('more')}<span>بیشتر</span></button></nav><div id="sbk2"></div><div id="sheet" role="dialog" aria-label="بیشتر"><div class="grab"></div></div>
+<aside id="nv" aria-label="منوی اصلی"><div class="br"><img src="icon-192.png" alt=""><b>مدیریت تجهیزات<br><small style="font-weight:500;color:var(--mu)">مجموعه بصائر</small></b></div>${['home','handover','open','archive','audit','equipment'].map(k=>`<button data-k="${k}">${ic(k)}<span>${T[k]}</span><i class="bd" hidden></i></button>`).join('')}<div class="sp"></div><hr></aside>`);
+const cb=$('cloudBtn'),th=$('themeBtn'),U=(k,l,f)=>{const b=document.createElement('button');b.dataset.u=k;b.innerHTML=ic(k)+'<span>'+l+'</span>';b.onclick=f;return b};
+const util=()=>[U('cloud','',()=>{closeSheet();cb.click()}),U('theme','',()=>th.click()),U('down','پشتیبان JSON',()=>{closeSheet();backup()}),U('up','بازیابی JSON',()=>{closeSheet();$('fileInput').click()})];
+const sh=$('sheet');[['archive','آرشیو'],['audit','سوابق']].forEach(([k,t])=>{const b=document.createElement('button');b.dataset.k=k;b.innerHTML=ic(k)+'<span>'+t+'</span>';sh.append(b)});sh.append(document.createElement('hr'),...util());$('nv').append(...util());
+const openSheet=()=>{sh.classList.add('show');$('sbk2').classList.add('show')},closeSheet=()=>{sh.classList.remove('show');$('sbk2').classList.remove('show')};$('sbk2').onclick=closeSheet;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!b.closest('#tabs,#sheet,#nv'))return;if(b.dataset.k==='more')return openSheet();closeSheet();go(b.dataset.k)});
+$('hSt').onclick=()=>cb.click();
+// ---- هماهنگی وضعیت ----
+function mark(){const k=cur();if(!k)return;document.body.dataset.cur=k;$('hT').textContent=T[k];
+ document.querySelectorAll('#tabs [data-k],#nv [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k||(b.dataset.k==='more'&&(k==='archive'||k==='audit'))));
+ const t=document.querySelector('#tabs .on'),p=$('tp');if(t&&p){p.style.width=t.offsetWidth+'px';p.style.transform=`translateX(${t.offsetLeft}px)`}
+ const op=DB.handovers.filter(isOpen).length,lt=DB.handovers.filter(isLate).length;document.querySelectorAll('[data-k=open] .bd').forEach(b=>{b.textContent=lt||op;b.hidden=!(lt||op);b.style.background=lt?'var(--ac)':'#8a8f98'})}
+const stat=()=>{const c=cb.textContent.replace(/^[^\p{L}]+/u,'').trim(),s=/نشد/.test(c)?'bad':/در حال/.test(c)?'busy':/متصل|همگام شد/.test(c)?'ok':'';$('hSt').dataset.s=s;document.querySelectorAll('#sheet [data-u=cloud],#nv [data-u=cloud]').forEach(b=>{b.querySelector('span').textContent=c;b.dataset.s=s});const d=document.documentElement.dataset.theme==='dark';document.querySelectorAll('[data-u=theme] span').forEach(x=>x.textContent=d?'تم روشن':'تم تیره')};
+new MutationObserver(stat).observe(cb,{childList:true,characterData:true,subtree:true});new MutationObserver(stat).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});stat();
+// ---- جدول تجهیزات: برچسب‌ها برای نمای کارتی ----
+const lab=()=>{const H=[...document.querySelectorAll('#equipment thead th')].map(t=>t.textContent.trim());document.querySelectorAll('#equipmentBody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=H[i]||''))};
+const r0=render;render=function(){r0();lab();if($('home').classList.contains('active'))drawHome();mark()};lab();
+{const d0=drawList;drawList=function(){d0();mark()}}
+addEventListener('resize',mark);try{if(localStorage.getItem('eq_rail')==='1')document.body.classList.add('rail')}catch(e){}
+$('nv').querySelector('.br').onclick=()=>{document.body.classList.toggle('rail');try{localStorage.setItem('eq_rail',document.body.classList.contains('rail')?'1':'0')}catch(e){}setTimeout(mark,420)};$('nv').querySelector('.br').style.cursor='pointer';$('nv').querySelector('.br').title='جمع/باز کردن منو';
+go('home');
 })();
-</script>
-<script>
-(()=>{const side=document.getElementById('side'),ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const P={cloud:'<path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9z"/>',theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>'};
-const mk=(k,l,f)=>{const b=document.createElement('button');b.dataset.u=k;b.innerHTML=ic(P[k])+'<span>'+l+'</span>';b.onclick=f;return b};
-const sp=document.createElement('div');sp.className='sp';const cb=document.getElementById('cloudBtn');
-const cl=mk('cloud','',()=>cb.click()),th=mk('theme','',()=>document.getElementById('themeBtn').click());
-side.append(sp,cl,th,mk('down','پشتیبان JSON',()=>backup()),mk('up','بازیابی JSON',()=>document.getElementById('fileInput').click()));
-const up=()=>{const c=cb.textContent.replace(/^[^\p{L}]+/u,'').trim();cl.querySelector('span').textContent=c;cl.dataset.s=/نشد/.test(c)?'bad':/متصل|همگام شد/.test(c)?'ok':'';th.querySelector('span').textContent=document.documentElement.dataset.theme==='dark'?'تم روشن':'تم تیره'};
-new MutationObserver(up).observe(cb,{childList:true,characterData:true,subtree:true});new MutationObserver(up).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});up()})();
 </script>
 </body>
 </html>
