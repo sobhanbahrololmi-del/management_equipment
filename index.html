@@ -2259,12 +2259,13 @@ window.scan=()=>{
  const go=()=>find(val('sc'))||alert('تجهیزی پیدا نشد.');$('sg').onclick=go;$('sc').onkeydown=e=>{if(e.key==='Enter')go()};
  $('scam').onclick=async()=>{
   if(!navigator.mediaDevices?.getUserMedia)return alert('دوربین فقط از آدرس https کار می‌کند.');
-  const native='BarcodeDetector' in window?new BarcodeDetector({formats:['qr_code']}):null;
-  if(!native&&!window.jsQR)return alert('کتابخانه اسکن بارگیری نشده؛ یک بار با اینترنت صفحه را تازه کنید.');
-  try{stop();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});const v=$('sv'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});v.srcObject=stream;await v.play();
+  try{stop();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});const v=$('sv'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let native=null;
+   try{if('BarcodeDetector' in window)native=new BarcodeDetector({formats:['qr_code']})}catch(e){}
+   if(!native&&!window.jsQR){stop();return alert('موتور اسکن QR بارگیری نشده؛ اینترنت را وصل کنید و صفحه را تازه کنید.')}
+   v.srcObject=stream;await v.play();
    (async function loop(){if(!stream)return;if(!$('xm').classList.contains('show')||!v.isConnected)return stop();let t='';
-    if(native)t=(await native.detect(v).catch(()=>[]))[0]?.rawValue||'';
-    else if(v.videoWidth){const k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);t=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data||''}
+    if(native){try{t=(await native.detect(v).catch(()=>[]))[0]?.rawValue||''}catch(e){}}
+    if(!t&&window.jsQR&&v.videoWidth){const k=Math.min(1,960/v.videoWidth);c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);x.drawImage(v,0,0,c.width,c.height);try{t=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{ inversionAttempts:'attemptBoth' })?.data||''}catch(e){}}
     if(t&&find(t))return;setTimeout(loop,250)})();
   }catch(e){stop();alert(e.name==='NotAllowedError'?'اجازه دوربین داده نشده؛ از تنظیمات مرورگر فعالش کنید.':'دوربین در دسترس نیست.')}};
 };
@@ -2464,10 +2465,16 @@ async function startScan(title,hint,onId,onDone){
  openX(title,`<video id="sv2" playsinline muted style="width:100%;border-radius:14px;background:#000;min-height:160px"></video><p id="sm" class="muted" style="text-align:center;min-height:40px">${hint}</p><div class="fg" style="margin:6px 0"><input id="sc2" dir="ltr" placeholder="یا کد تجهیز (M001)" aria-label="کد تجهیز" class="search" style="margin:0"><button class="btn primary" id="sd">افزودن</button></div><button class="btn secondary wide" id="sx">پایان</button>`);
  let last='',lt=0;const msg=t=>{$('sm').textContent=t;navigator.vibrate?.(40)},handle=raw=>{const id=idOf(raw);if(!id)return msg('تجهیز شناخته نشد');if(id===last&&Date.now()-lt<2000)return;last=id;lt=Date.now();const e=equipment.find(x=>x.id===id);msg(e.code+' — '+e.name+': '+onId(id,e))};
  $('sd').onclick=()=>{handle($('sc2').value);$('sc2').value=''};$('sx').onclick=()=>{stopCam();onDone()};
- if(!navigator.mediaDevices?.getUserMedia)return;const nat='BarcodeDetector' in window?new BarcodeDetector({formats:['qr_code']}):null;
- try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});const v=$('sv2'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});v.srcObject=cam;await v.play();
-  (async function loop(){if(!cam)return;if(!v.isConnected)return stopCam();let t='';if(nat)t=(await nat.detect(v).catch(()=>[]))[0]?.rawValue||'';else if(window.jsQR&&v.videoWidth){const k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);t=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data||''}
-   if(t)handle(t);setTimeout(loop,220)})()}catch(e){msg('دوربین در دسترس نیست؛ کد را بنویس.')}}
+ if(!navigator.mediaDevices?.getUserMedia){msg('دسترسی دوربین ممکن نیست؛ سایت باید با HTTPS باز شود. کد تجهیز را دستی وارد کن.');return}
+ try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});const v=$('sv2'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let nat=null;
+  try{if('BarcodeDetector' in window)nat=new BarcodeDetector({formats:['qr_code']})}catch(e){}
+  if(!nat&&!window.jsQR){stopCam();msg('موتور اسکن QR بارگیری نشده؛ اینترنت را وصل و صفحه را تازه کن.');return}
+  v.srcObject=cam;await v.play();
+  (async function loop(){if(!cam)return;if(!v.isConnected)return stopCam();let t='';
+   if(nat){try{t=(await nat.detect(v).catch(()=>[]))[0]?.rawValue||''}catch(e){}}
+   if(!t&&window.jsQR&&v.videoWidth){const k=Math.min(1,960/v.videoWidth);c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);x.drawImage(v,0,0,c.width,c.height);try{t=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{ inversionAttempts:'attemptBoth' })?.data||''}catch(e){}}
+   if(t)handle(t);setTimeout(loop,220)})()
+ }catch(e){stopCam();msg(e.name==='NotAllowedError'?'اجازه دوربین داده نشده؛ دسترسی دوربین مرورگر را فعال کن.':e.name==='NotFoundError'?'دوربین پیدا نشد؛ کد تجهیز را دستی وارد کن.':'دوربین در دسترس نیست؛ کد تجهیز را دستی وارد کن.')}}
 window.scanAdd=()=>{let k=0;startScan('اسکن برای تحویل','QR تجهیزات را یکی‌یکی جلوی دوربین بگیر.',(id,e)=>{if(e.loaned)return 'در امانت است؛ اضافه نشد';if(handovers.some(r=>r.id===id))return 'قبلاً اضافه شده';const i=handovers.findIndex(r=>!r.id);i>=0?handovers[i].id=id:addRow({id});drawRows();return 'اضافه شد ✓ ('+(++k)+')'},closeX)};
 window.scanReturn=hid=>{const h=DB.handovers.find(x=>x.id===hid),pre=new Set();startScan('اسکن برای بازگشت','QR تجهیزاتی که برگشته را اسکن کن.',id=>{const i=h.items.findIndex(r=>r.id===id&&!r.returned);if(i<0)return 'در این رسید نیست یا قبلاً برگشته';pre.add(i);return 'علامت زده شد ✓'},()=>{window.__pre=[...pre];detail(hid)})};
 window.scanFindReturn=()=>{let hid='',pre=new Set();startScan('اسکن برای ثبت بازگشت','QR هر تجهیزی که برگشته را اسکن کن؛ رسیدش خودکار پیدا می‌شود.',id=>{const h=DB.handovers.find(x=>isOpen(x)&&x.items.some(r=>r.id===id&&!r.returned));if(!h)return 'در امانت نیست';if(hid&&h.id!==hid)return 'در رسید دیگری است ('+h.no+')؛ اول این بازگشت را ثبت کن';hid=h.id;pre.add(h.items.findIndex(r=>r.id===id));return 'رسید '+h.no+' ('+h.receiver+') ✓'},()=>{if(!hid)return closeX();window.__pre=[...pre];detail(hid)})};
