@@ -384,6 +384,44 @@ html[data-theme=dark] .btn.dng{color:#ff8a80!important;border-color:#ff8a80!impo
 .hc-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hc-g .wide{grid-column:1/-1}.hc .fl input,.hc .fl select{height:42px;width:100%;box-sizing:border-box;margin:0}
 .jf{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}.jf input{height:42px;width:100%;box-sizing:border-box;margin:0}
 .subnav button{font-size:11px}#scanRet{margin-inline-start:auto}}@media(max-width:520px){.hc-g{grid-template-columns:1fr 1fr}}</style>
+<style id="glass">
+:root{--sf:rgba(255,255,255,.58);--sf2:rgba(255,255,255,.42);--ln:rgba(30,30,40,.09);--gl:rgba(255,255,255,.6)}
+html[data-theme=dark]{--sf:rgba(34,35,41,.55);--sf2:rgba(255,255,255,.06);--ln:rgba(255,255,255,.1);--gl:rgba(30,31,36,.6)}
+@media screen{
+html{background:#ece9e3 fixed}body{background:radial-gradient(60vw 50vh at 90% 0,#f2c9c0aa,transparent 70%),radial-gradient(55vw 55vh at 5% 25%,#b9dde0aa,transparent 70%),radial-gradient(60vw 50vh at 60% 100%,#e8d9b8aa,transparent 70%),#efece6 fixed!important}
+html[data-theme=dark]{background:#0d0e11 fixed}html[data-theme=dark] body{background:radial-gradient(60vw 50vh at 90% 0,#7a2f2a66,transparent 70%),radial-gradient(55vw 55vh at 5% 30%,#1c5a6666,transparent 70%),radial-gradient(60vw 50vh at 60% 100%,#4a3d2266,transparent 70%),#0f1013 fixed!important}
+body{padding-right:84px;min-height:100vh}
+:is(.app,.modal,#pub) :is(.card,.stat,.dc,.hc,.rec,.sect,.ri,.att){background:var(--sf)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--gl)!important;box-shadow:0 8px 30px #0000000f,inset 0 1px 0 #ffffff55!important}
+.topbar{background:linear-gradient(140deg,rgba(45,46,52,.82),rgba(20,20,24,.78))!important;-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid #ffffff1f!important}
+:is(.app,.modal,#pub) :is(input,select,textarea){background:var(--sf2)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal{background:#0a0b0e55!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.modal .box{background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid #fff9!important;box-shadow:0 24px 70px #0003!important}
+html[data-theme=dark] .modal .box{background:rgba(28,29,34,.78)!important;border-color:#ffffff1c!important}
+.dc,.hc,.ri{background:var(--sf2)!important}
+.nav,#mainNav,.subnav{display:none!important}
+/* ---- سایدبار ---- */
+#side{position:fixed;top:12px;bottom:12px;right:12px;width:60px;z-index:30;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:22px;background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid #ffffff66;box-shadow:0 14px 40px #0000001f,inset 0 1px 0 #ffffff66;transition:width .28s cubic-bezier(.4,0,.2,1);overflow:hidden}
+html[data-theme=dark] #side{border-color:#ffffff1a}
+#side.open{width:216px}
+#side button{display:flex;align-items:center;gap:12px;height:46px;min-height:46px;padding:0 12px;border:0;border-radius:14px;background:transparent;color:var(--tx);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;position:relative;transition:background .2s}
+#side button:hover{background:var(--sf2)}#side button svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#side button span{opacity:0;transition:opacity .2s}#side.open button span{opacity:1}
+#side button.on{background:var(--ink);color:var(--on);box-shadow:0 6px 16px #0003}
+#side .bd{position:absolute;top:6px;right:6px;min-width:17px;height:17px;border-radius:9px;background:var(--ac);color:#fff;font-size:10px;line-height:17px;text-align:center;padding:0 4px;font-style:normal}
+#side.open .bd{position:static;margin-inline-start:auto}
+#side .sp{flex:1}#sbk{position:fixed;inset:0;z-index:29;background:#0003;display:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}#sbk.show{display:block}
+body:has(#gate) #side,body:has(#pub) #side{display:none}body:has(#gate),body:has(#pub){padding-right:0}
+}
+@media screen and (max-width:600px){body{padding-right:72px}#side{width:52px;right:8px;top:8px;bottom:8px;padding:6px;border-radius:18px}#side button{height:44px;padding:0 11px}#side.open{width:200px}}
+</style>
+<style>@media screen{
+.topbar .actions{display:none!important}
+.topbar{padding:10px 14px!important;margin-bottom:12px!important;border-radius:18px!important}
+.topbar .logo{width:38px!important;height:38px!important;border-radius:11px!important}.topbar h1{font-size:15px!important;margin:0!important;line-height:1.5}.topbar p{font-size:11px!important;margin:1px 0 0!important}
+#side{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}#side::-webkit-scrollbar{display:none}
+#side .sp{min-height:8px;border-top:1px solid var(--ln);margin:6px 4px 2px}#side [data-u]{font-size:12px;font-weight:600;color:var(--mu)}
+#side [data-s=ok] svg{color:#2e9b5f}#side [data-s=bad] svg{color:#d9645a}}
+@media screen and (max-width:600px){.topbar p{display:none}}</style>
 </head>
 <body>
 <div id="splash" aria-label="در حال بارگذاری"><div class="em"><img src="icon-192.png" alt=""></div><h1>سامانه مدیریت تجهیزات بصائر</h1><p>واحد رسانه، مسجد بینایی</p><i></i></div>
@@ -2397,6 +2435,33 @@ async function photoURL(path){const key=SB.URL+'/photo-cache/'+path,c=await cach
 {const it=item;item=function(id){it(id);const pp=DB.photoPath?.[id];if(pp&&!DB.photos?.[id])photoURL(pp).then(u=>{const p=document.querySelector('#xb .pic');if(p)p.innerHTML=`<img src="${u}" alt="">`}).catch(()=>{})}}
 $('receiptNo').value=nextNo();
 })();
+</script>
+<aside id="side" aria-label="منوی اصلی"></aside><div id="sbk"></div>
+<script>
+(()=>{
+const I={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',handover:'<path d="M7 17 17 7M9 7h8v8"/><rect x="3" y="3" width="18" height="18" rx="5"/>',open:'<path d="M17 7 7 17M15 17H7V9"/><rect x="3" y="3" width="18" height="18" rx="5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',audit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',equipment:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'};
+const items=[['handover','تحویل',()=>page('handover')],['open','بازگشت',()=>deskGo('open')],['archive','آرشیو',()=>deskGo('archive')],['audit','سوابق',()=>deskGo('audit')],['equipment','مدیریت تجهیزات',()=>page('equipment')]];
+const side=document.getElementById('side'),bk=document.getElementById('sbk'),ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+side.innerHTML=`<button id="smb" aria-label="باز و بسته کردن منو" aria-expanded="false">${ic('menu')}<span>منو</span></button>`+items.map(([k,t])=>`<button data-k="${k}" aria-label="${t}">${ic(k)}<span>${t}</span><em class="bd" hidden></em></button>`).join('')+'<div class="sp"></div>';
+const toggle=o=>{side.classList.toggle('open',o);bk.classList.toggle('show',o);document.getElementById('smb').setAttribute('aria-expanded',o)};
+document.getElementById('smb').onclick=()=>toggle(!side.classList.contains('open'));bk.onclick=()=>toggle(false);
+items.forEach(([k,,f])=>side.querySelector(`[data-k=${k}]`).onclick=()=>{f();toggle(false)});
+function syncSide(){const E=document.getElementById('equipment').classList.contains('active'),H=document.getElementById('handover').classList.contains('active'),on=E?'equipment':H?'handover':document.getElementById('s4')?.classList.contains('on')?'audit':document.getElementById('s3')?.classList.contains('on')?'archive':'open';
+ side.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===on));
+ const n=id=>(document.getElementById(id)?.textContent.match(/\((\d+)\)/)||[])[1]|0;[['open',n('s2')],['archive',0]].forEach(([k,v])=>{const b=side.querySelector(`[data-k=${k}] .bd`);b.textContent=v;b.hidden=!v})}
+const p9=window.page;window.page=function(){p9.apply(this,arguments);syncSide()};const d9=window.deskGo;window.deskGo=function(){d9.apply(this,arguments);syncSide()};
+const dl=drawList;drawList=function(){dl();syncSide()};syncSide();
+})();
+</script>
+<script>
+(()=>{const side=document.getElementById('side'),ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const P={cloud:'<path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9z"/>',theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>'};
+const mk=(k,l,f)=>{const b=document.createElement('button');b.dataset.u=k;b.innerHTML=ic(P[k])+'<span>'+l+'</span>';b.onclick=f;return b};
+const sp=document.createElement('div');sp.className='sp';const cb=document.getElementById('cloudBtn');
+const cl=mk('cloud','',()=>cb.click()),th=mk('theme','',()=>document.getElementById('themeBtn').click());
+side.append(sp,cl,th,mk('down','پشتیبان JSON',()=>backup()),mk('up','بازیابی JSON',()=>document.getElementById('fileInput').click()));
+const up=()=>{const c=cb.textContent.replace(/^[^\p{L}]+/u,'').trim();cl.querySelector('span').textContent=c;cl.dataset.s=/نشد/.test(c)?'bad':/متصل|همگام شد/.test(c)?'ok':'';th.querySelector('span').textContent=document.documentElement.dataset.theme==='dark'?'تم روشن':'تم تیره'};
+new MutationObserver(up).observe(cb,{childList:true,characterData:true,subtree:true});new MutationObserver(up).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});up()})();
 </script>
 </body>
 </html>
