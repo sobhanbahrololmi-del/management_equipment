@@ -540,7 +540,8 @@ body:has(.app[style*="none"]) :is(#hdr,#tabs,#nv,#sheet,#sbk2){display:none!impo
 
 <style id="refined-interactions-v3">
 :root{--ui-motion:cubic-bezier(.22,.8,.25,1)}
-/* Equipment cards: quiet outline by default, burgundy focus only on hover/selection */
+/* Equipment cards: one exclusive selected card, with a soft burgundy transition */
+#equipment tbody tr{transition:border-color .38s cubic-bezier(.22,.8,.25,1),box-shadow .38s cubic-bezier(.22,.8,.25,1),background-color .38s cubic-bezier(.22,.8,.25,1),transform .38s cubic-bezier(.22,.8,.25,1)}
 @media(max-width:760px){
  #equipment tbody{gap:9px!important}
  #equipment tr{border:1px solid color-mix(in srgb,var(--ln) 76%,transparent)!important;border-right:1px solid color-mix(in srgb,var(--ln) 76%,transparent)!important;background:var(--sf)!important;box-shadow:0 2px 8px #00000008;transition:border-color .32s var(--ui-motion),box-shadow .32s var(--ui-motion),background .32s var(--ui-motion),transform .32s var(--ui-motion)!important;cursor:pointer}
@@ -2675,7 +2676,7 @@ new MutationObserver(stat).observe(cb,{childList:true,characterData:true,subtree
 // ---- جدول تجهیزات: برچسب‌ها برای نمای کارتی ----
 const lab=()=>{const H=[...document.querySelectorAll('#equipment thead th')].map(t=>t.textContent.trim());document.querySelectorAll('#equipmentBody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=H[i]||''))};
 const r0=render;render=function(){r0();lab();if($('home').classList.contains('active'))drawHome();mark()};lab();
-document.getElementById('equipmentBody').addEventListener('click',e=>{if(e.target.closest('button'))return;const tr=e.target.closest('tr');if(!tr||!tr.querySelector('td[data-l=\"نام\"]'))return;tr.classList.toggle('is-selected')});
+document.getElementById('equipmentBody').addEventListener('click',e=>{if(e.target.closest('button'))return;const tr=e.target.closest('tr');if(!tr||!tr.querySelector('td[data-l=\"نام\"]'))return;const wasSelected=tr.classList.contains('is-selected');document.querySelectorAll('#equipmentBody tr.is-selected').forEach(row=>row.classList.remove('is-selected'));if(!wasSelected)tr.classList.add('is-selected')});
 {const d0=drawList;drawList=function(){d0();mark()}}
 addEventListener('resize',mark);try{if(localStorage.getItem('eq_rail')==='1')document.body.classList.add('rail')}catch(e){}
 $('nv').querySelector('.br').onclick=()=>{document.body.classList.toggle('rail');try{localStorage.setItem('eq_rail',document.body.classList.contains('rail')?'1':'0')}catch(e){}setTimeout(mark,420)};$('nv').querySelector('.br').style.cursor='pointer';$('nv').querySelector('.br').title='جمع/باز کردن منو';
