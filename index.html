@@ -583,6 +583,66 @@ body,.app,.card,.stat,.rec,.modal .box,#sheet,#nv,#hdr,#tabs,.qb,.kpi,.hc,.accou
 @media(prefers-reduced-motion:reduce){.camera-reveal,.camera-stage,.camera-frame,.scan-intro,.qr-preview-fields>div{transition:none!important}}
 </style>
 
+
+<style id="receipt-layout-polish-v26">
+/* رسیدها: کارت مستقل با ساختار اطلاعاتی روشن */
+#hl .receipt-rec{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main meta" "state state";
+ align-items:center;gap:10px 16px;width:100%;text-align:initial;
+ padding:17px 18px!important;margin:0 0 12px!important;min-height:0;
+ border:1px solid var(--ln)!important;border-right:4px solid var(--ln)!important;
+ border-radius:17px!important;background:var(--sf)!important;color:var(--tx)!important;
+ box-shadow:0 3px 12px rgba(40,30,20,.045);
+}
+#hl .receipt-rec.open{border-right-color:var(--ac)!important}
+#hl .receipt-rec.late{border-right-color:#b86b2e!important}
+#hl .receipt-rec-main{grid-area:main;display:flex;align-items:baseline;gap:9px;min-width:0;flex-wrap:wrap}
+#hl .receipt-rec-main b{font-size:16px;font-weight:850;direction:ltr;unicode-bidi:isolate}
+#hl .receipt-rec-main strong{font-size:15px;font-weight:700;min-width:0}
+#hl .receipt-rec-meta{grid-area:meta;display:flex;align-items:center;gap:9px;justify-content:flex-end;color:var(--mu);font-size:13px;white-space:nowrap}
+#hl .receipt-count{padding:4px 9px;border:1px solid var(--ln);border-radius:999px;background:var(--sf2);font-weight:650}
+#hl .receipt-state{grid-area:state;justify-self:start;font-style:normal;font-size:12px;font-weight:750;padding:5px 11px;border-radius:999px;background:var(--sf2);color:var(--mu)}
+#hl .receipt-rec.open .receipt-state{color:var(--ac)}
+#hl .receipt-rec.late .receipt-state{color:#b86b2e}
+#hl .receipt-rec small{grid-column:1/-1;width:auto!important;display:flex;align-items:center;gap:7px;margin-top:2px;padding-top:10px;border-top:1px solid var(--ln);font-size:12px!important;line-height:1.7;color:var(--mu)!important}
+#handover .head .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#editReceiptNotice{
+ display:flex!important;align-items:center;justify-content:space-between;gap:12px;flex:1 1 100%;
+ padding:12px 15px!important;border-radius:14px!important;line-height:1.8;
+ white-space:normal;min-width:0;overflow:hidden;max-height:110px;opacity:1;
+ transition:max-height .32s ease,opacity .25s ease,padding .32s ease,margin .32s ease,transform .32s ease!important;
+}
+#editReceiptNotice .mini{
+ flex:0 0 auto;border:1px solid currentColor!important;border-radius:10px!important;
+ background:transparent!important;color:inherit!important;padding:8px 13px!important;
+ min-height:38px;font:inherit;cursor:pointer;transition:background .2s ease,transform .2s ease;
+}
+#editReceiptNotice .mini:active{transform:scale(.96)}
+#editReceiptNotice.edit-notice-leaving{max-height:0!important;opacity:0!important;padding-top:0!important;padding-bottom:0!important;margin:0!important;transform:translateY(-7px)}
+.edit-cancel-toast{margin:0 0 12px;padding:11px 14px;border:1px solid #8db99e;border-radius:12px;background:#eaf5ee;color:#286347;font-size:13px;font-weight:650;opacity:1;transform:translateY(0);transition:opacity .25s ease,transform .25s ease}
+.edit-cancel-toast.out{opacity:0;transform:translateY(-5px)}
+#handover .head .actions>.btn{min-height:48px;border-radius:13px!important;padding:11px 17px!important;white-space:normal;line-height:1.55}
+#handover .head .actions>.btn.success{flex:1 1 190px}
+#handover .head .actions>.btn.primary{flex:1.35 1 240px}
+#handover .head .actions>.btn.secondary{flex:1 1 130px}
+html[data-theme=dark] .edit-cancel-toast{background:#20382b;color:#b9e4c8;border-color:#426e53}
+html[data-theme=dark] #hl .receipt-rec{box-shadow:0 3px 14px #0002}
+@media(max-width:650px){
+ #hl .receipt-rec{grid-template-columns:1fr;grid-template-areas:"main" "meta" "state";gap:9px;padding:15px!important}
+ #hl .receipt-rec-meta{justify-content:flex-start;flex-wrap:wrap}
+ #hl .receipt-rec-main b{font-size:15px}
+ #hl .receipt-rec-main strong{font-size:15px}
+ #editReceiptNotice{align-items:stretch;flex-direction:column;gap:8px}
+ #editReceiptNotice .mini{align-self:flex-start}
+ #handover .head .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+ #handover .head .actions>.btn{width:100%;min-width:0;font-size:13px;padding:10px!important}
+ #handover .head .actions>.btn.primary{grid-column:1/-1}
+ #handover .head .actions>.btn.success{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){
+ #editReceiptNotice,.edit-cancel-toast,#hl .receipt-rec{transition:none!important}
+}
+</style>
 </head>
 <body>
 <div id="splash" aria-label="در حال بارگذاری"><div class="em"><img src="icon-192.png" alt=""></div><h1>سامانه مدیریت تجهیزات بصائر</h1><p>واحد رسانه، مسجد بینایی</p><i></i></div>
@@ -852,7 +912,7 @@ function drawList(){
  const q=NORM(val('hq')),f=$i('hf').value,H=DB.handovers;
  $i('hs').innerHTML=[['امانت باز',H.filter(isOpen).length],['دیرکرد',H.filter(isLate).length],['تجهیز بیرون',equipment.filter(e=>e.loaned).length],['کل رسیدها',H.length]].map(([l,n])=>`<div class="stat"><div class="num">${n}</div><div class="lab">${l}</div></div>`).join('');
  const L=H.filter(h=>(f==='all'||(f==='open'&&isOpen(h))||(f==='late'&&isLate(h))||(f==='done'&&!isOpen(h)))&&NORM(searchText(h)).includes(q)).reverse();
- $i('hl').innerHTML=L.map(h=>`<button class="rec ${isLate(h)?'late':isOpen(h)?'open':''}" onclick="detail('${h.id}')"><b>${esc(h.no)}، ${esc(h.receiver)}</b><span>${esc(h.date)}، ${h.items.length} قلم</span><em>${isLate(h)?'دیرکرد':isOpen(h)?'امانت':'برگشت کامل'}</em></button>`).join('')||'<div class="empty">هنوز رسیدی نیست. از فرم تحویل شروع کنید.</div>';
+ $i('hl').innerHTML=L.map(h=>`<button class="rec receipt-rec ${isLate(h)?'late':isOpen(h)?'open':''}" onclick="detail('${h.id}')"><span class="receipt-rec-main"><b>${esc(h.no)}</b><strong>${esc(h.receiver)}</strong></span><span class="receipt-rec-meta"><span class="receipt-date">${esc(h.date)}</span><span class="receipt-count">${h.items.length} قلم</span></span><em class="receipt-state">${isLate(h)?'دیرکرد':isOpen(h)?'امانت':'برگشت کامل'}</em></button>`).join('')||'<div class="empty">هنوز رسیدی نیست. از فرم تحویل شروع کنید.</div>';
 }
 function item(id){
  const e=equipment.find(x=>x.id===id),H=DB.handovers.filter(h=>h.items.some(r=>r.id===id)).reverse(),R=DB.repairs.filter(r=>r.eq===id),open=H.some(h=>h.items.some(r=>r.id===id&&!r.returned));
@@ -2499,7 +2559,21 @@ window.editReceipt=function(id){
  if(b){const note=document.getElementById('editReceiptNotice');if(note)note.remove();b.insertAdjacentHTML('afterbegin','<span id="editReceiptNotice" class="badge bl">در حال ویرایش رسید '+esc(h.no)+'؛ شماره ثابت می‌ماند <button type="button" class="mini" onclick="cancelReceiptEdit()">لغو ویرایش</button></span>')}
 };
 function finishReceiptEdit(){const n=document.getElementById('editReceiptNotice');if(n)n.remove();editingReceiptId=null}
-window.cancelReceiptEdit=function(){if(!editingReceiptId)return;finishReceiptEdit();F.forEach(k=>{const el=$(k);if(el)el.value=''});handovers=[];addRow();setDT();$('receiptNo').value=nextNo();drawRows();alert('ویرایش لغو شد؛ رسید قبلی بدون تغییر باقی ماند.')};
+window.cancelReceiptEdit=function(){
+ if(!editingReceiptId)return;
+ const n=document.getElementById('editReceiptNotice');
+ if(n){n.classList.add('edit-notice-leaving');n.setAttribute('aria-hidden','true')}
+ const reset=()=>{
+  finishReceiptEdit();
+  F.forEach(k=>{const el=$(k);if(el)el.value=''});
+  handovers=[];addRow();setDT();$('receiptNo').value=nextNo();drawRows();
+  const msg=document.createElement('div');msg.className='edit-cancel-toast';msg.textContent='ویرایش لغو شد؛ رسید قبلی بدون تغییر باقی ماند.';
+  document.querySelector('#handover .head')?.after(msg);
+  setTimeout(()=>{msg.classList.add('out');setTimeout(()=>msg.remove(),260)},2200);
+ };
+ if(n){n.addEventListener('transitionend',reset,{once:true});setTimeout(()=>{if(editingReceiptId)reset()},420)}
+ else reset();
+};
 // ---------- ثبت تحویل ----------
 commitHandover=async function(preview){
  const sel=handovers.filter(r=>r.id);
