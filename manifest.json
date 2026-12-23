@@ -1,25 +1,28 @@
 {
- "name": "تجهیزات بصائر",
- "short_name": "تجهیزات",
- "start_url": "./",
- "scope": "./",
- "display": "standalone",
- "dir": "rtl",
- "lang": "fa",
- "background_color": "#262729",
- "theme_color": "#262729",
- "icons": [
-  {
-   "src": "icon-192.png?v=6",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-512.png?v=6",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  }
- ]
+  "id": "./",
+  "name": "سامانه مدیریت تجهیزات بصائر",
+  "short_name": "مدیریت تجهیزات",
+  "description": "سامانه مدیریت تجهیزات رسانه، مجموعه بصائر",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f0ea",
+  "theme_color": "#262729",
+  "icons": [
+    {
+      "src": "./icon-192.png?v=31",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png?v=31",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
