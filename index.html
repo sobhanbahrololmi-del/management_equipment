@@ -941,7 +941,7 @@ function printCurrent(){
     .labels header{text-align:center}
     .labels h2{margin:0;font-size:12pt;line-height:1.2}
     .labels .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:2.2mm;width:100%}
-    .labels .lb{min-height:0;border:1px solid #111;border-radius:2.5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.8mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;break-inside:avoid}
+    .labels .lb{min-height:0;border:1px solid #111;border-radius:2.5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.35mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;break-inside:avoid}
     .labels .qr,.labels .qr svg{width:38mm;height:38mm;display:block}
     .labels b{font-size:9pt;line-height:1.2;padding:0 1mm}
     .labels span{font-size:8.5pt;font-family:monospace}
@@ -2510,9 +2510,10 @@ window.downloadQRpdf=function(id){
  const e=equipment.find(x=>x.id===id);if(!e)return;
  if(!site())return alert('برای ساخت QR، سامانه را از آدرس اینترنتی سایت (https) باز کنید.');
  ensure([id]);
- const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();const n=q.getModuleCount(),cv=document.createElement('canvas'),g=cv.getContext('2d'),u=600/(n+8);cv.width=600;cv.height=710;g.fillStyle='#fff';g.fillRect(0,0,600,710);g.fillStyle='#000';
- for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+4)*u,(y+4)*u,u+.5,u+.5);
- g.textAlign='center';[e.name,e.code,e.serial?'SN: '+e.serial:''].forEach((t,i)=>{g.font=['bold 46px','bold 42px','38px'][i]+' Tahoma,Arial';g.fillText(t,300,596+i*48,580)});
+ const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();const n=q.getModuleCount(),cv=document.createElement('canvas'),g=cv.getContext('2d'),u=500/(n+8);cv.width=600;cv.height=710;g.fillStyle='#fff';g.fillRect(0,0,600,710);g.fillStyle='#000';
+ if(e.serial){g.textAlign='center';g.font='bold 30px Tahoma,Arial';g.fillText('SN: '+e.serial,300,38,560)}
+ const qx=50,qy=65;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(qx+(x+4)*u,qy+(y+4)*u,u+.5,u+.5);
+ g.textAlign='center';g.direction='rtl';g.font='bold 34px Tahoma,Arial';g.fillText(e.name+'  |  '+e.code,300,625,570);
  const hex=[...atob(cv.toDataURL('image/jpeg',.95).split(',')[1])].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>',content='q 85.04 0 0 100.63 0 0 cm /I Do Q';
  const enc=new TextEncoder();let objs=[];
  objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
@@ -2532,7 +2533,7 @@ window.showLabels=()=>{
  const a=orderedEquipment();if(!a.length)return;ensure(a.map(e=>e.id));
  let h='';
  for(let i=0;i<a.length;i+=24){
-  const cells=a.slice(i,i+24).map(e=>`<div class="lb"><div class="qr">${svg(link(e.id))}</div><b>${esc(e.name)}</b><span dir="ltr">${esc(e.code)}</span>${e.serial?`<span dir="ltr">SN: ${esc(e.serial)}</span>`:''}</div>`).join('');
+  const cells=a.slice(i,i+24).map(e=>`<div class="lb">${e.serial?`<span class="lb-sn" dir="ltr">SN: ${esc(e.serial)}</span>`:''}<div class="qr">${svg(link(e.id))}</div><div class="lb-caption"><b>${esc(e.name)}</b><i>·</i><span dir="ltr">${esc(e.code)}</span></div></div>`).join('');
   h+=`<section class="sheet"><header><h2>برچسب تجهیزات بصائر (۲۴ تایی)</h2></header><div class="grid">${cells}</div></section>`;
  }
  previewTitle.textContent='فهرست نمایشی تجهیزات';
@@ -2555,13 +2556,16 @@ window.showLabels=()=>{
 .labels .lb{
   min-height:0;border:1px solid #111;border-radius:2.5mm;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:0.8mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;
+  gap:0.35mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;
   page-break-inside:avoid;break-inside:avoid;
 }
 .labels .qr{width:38mm;height:38mm;flex:0 0 auto;display:grid;place-items:center}
 .labels .qr svg{width:38mm;height:38mm;display:block}
-.labels b{font-size:9pt;line-height:1.2;padding:0 1mm;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.labels span{font-size:8.5pt;line-height:1.1;font-family:monospace}
+.labels .lb-sn{font-size:7pt;line-height:1.05;font-family:monospace;font-weight:700;min-height:2.2mm}
+.labels .lb-caption{width:100%;display:flex;align-items:center;justify-content:center;gap:1.2mm;white-space:nowrap;min-width:0;line-height:1.15}
+.labels .lb-caption b{font-size:8pt;line-height:1.15;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.labels .lb-caption i{font-style:normal;font-size:7pt;color:#555}
+.labels .lb-caption span{font-size:7.5pt;line-height:1.1;font-family:monospace;font-weight:700}
 @media print{
   .paper.labels{width:210mm!important;margin:0!important;box-shadow:none!important}
   .labels .sheet{width:210mm;height:297mm;margin:0;padding:7mm 8mm 6mm}
@@ -2569,8 +2573,10 @@ window.showLabels=()=>{
 .paper.labels .sheet .grid{grid-template-columns:repeat(4,45mm)!important;grid-template-rows:repeat(6,43.5mm)!important;gap:2mm 3mm!important;justify-content:center;align-content:start}
 .paper.labels .grid .lb{border:.25mm solid #999!important;border-radius:3mm!important;padding:1mm!important;gap:.3mm!important}
 .paper.labels .lb .qr,.paper.labels .lb .qr svg{width:31mm!important;height:31mm!important}
-.paper.labels .lb b{font-size:7.5pt!important;line-height:1.25!important;-webkit-line-clamp:1!important;flex:0 0 auto}
-.paper.labels .lb span{font-size:7pt!important;font-weight:700;letter-spacing:.3mm;border:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper.labels .lb-sn{font-size:6.2pt!important;min-height:2mm}
+.paper.labels .lb-caption{gap:1mm!important}
+.paper.labels .lb-caption b{font-size:7pt!important;max-width:64%!important;display:block!important}
+.paper.labels .lb-caption span{font-size:6.8pt!important;font-weight:700;letter-spacing:.15mm}
 </style>${h}</div>`;
  overlay.classList.add('show');
  /* fit preview without shifting RTL content */
@@ -2978,24 +2984,17 @@ const dlg=(m,input,val)=>new Promise(done=>{const w=document.createElement('div'
 const i=w.querySelector('input');if(i)i.value=val||'';const [y,n]=w.querySelectorAll('button'),end=v=>{w.remove();done(v)};y.onclick=()=>end(input?i.value:true);n.onclick=()=>end(input?null:false);(i||n).focus()});
 window.uiAsk=m=>dlg(m);window.uiAskText=(m,v)=>dlg(m,true,v);
 const G=[['giver','giverRole','giverNid','giverPhone'],['receiver',null,'receiverNid','phone']];
-const people=()=>{const P=new Map();[...DB.handovers].reverse().forEach(h=>G.forEach(k=>{const n=(h[k[0]]||'').trim();if(!n)return;const p=P.get(n)||{name:n,v:['','',''],list:[]};k.slice(1).forEach((f,i)=>p.v[i]||=f&&h[f]||'');if(!p.list.includes(h))p.list.push(h);P.set(n,p)}));return[...P.values()].filter(p=>{const o=DB.people?.[p.name];if(o?.gone&&!p.list.some(h=>+String(h.id).slice(1)>o.gone))return false;if(o?.v)p.v=o.v;return true})};
-const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='pbtn';b.textContent=t;b.onclick=f;return b};
-const modal=title=>{const w=document.createElement('div');w.className='askwrap';w.innerHTML='<div class="askbox" role="dialog" aria-modal="true" style="max-height:80vh;overflow:auto"><b></b><div class="plist" style="max-height:none;margin:10px 0"></div></div>';w.querySelector('b').textContent=title;const box=w.firstChild,l=box.querySelector('.plist'),close=()=>w.remove();box.append(btn('بستن',close));w.onclick=e=>{if(e.target===w)close()};addEventListener('hashchange',close,{once:true});document.body.append(w);return{l,close,box}};
-G.forEach(k=>{const inp=document.getElementById(k[0]);if(!inp)return;const w=document.createElement('div');w.className='pwrap';inp.before(w);
-w.append(inp,btn('▾',e=>{e.preventDefault();const m=modal('انتخاب شخص');const list=()=>{m.l.textContent='';const P=people();if(!P.length)m.l.textContent='هنوز شخصی ثبت نشده است';P.forEach(p=>{const row=document.createElement('div');row.className='pwrap';const pick=btn(p.name+(p.v[2]?' · '+p.v[2]:''),()=>{inp.value=p.name;k.slice(1).forEach((f,i)=>{const el=f&&document.getElementById(f);if(el)el.value=p.v[i]});m.close()});pick.style.flex=1;
-const ed=btn('',()=>{const d=modal('پرونده '+p.name),F=[['شماره تماس',2],['کد ملی',1],['سمت',0]].map(([t,i])=>{const l=document.createElement('label'),x=document.createElement('input');l.textContent=t;x.value=p.v[i]||'';l.append(x);d.l.append(l);return[i,x]});
-const info=document.createElement('small');info.textContent='تعداد رسیدها: '+p.list.length+' · امانت باز: '+p.list.filter(isOpen).length;d.l.prepend(info);
-d.l.append(btn('ذخیره تغییرات',()=>{const v=[...p.v];F.forEach(([i,x])=>v[i]=x.value.trim());(DB.people||={})[p.name]={...DB.people[p.name],v};saveDB();persist();d.close();list()}))});
-ed.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>';ed.title='پرونده و ویرایش';ed.setAttribute('aria-label',ed.title);
-row.append(pick,ed,btn('حذف',async()=>{if(!await uiAsk(p.name+' از فهرست افراد حذف شود؟ رسیدهای او باقی می‌ماند.'))return;(DB.people||={})[p.name]={...DB.people[p.name],gone:Date.now()};saveDB();persist();list()}));m.l.append(row)})};list()}))});
-const show=()=>{openX('افراد','<div class="plist" id="pp" style="max-height:none"></div>');const c=document.getElementById('pp');
-people().forEach(p=>{const mine=p.list.filter(h=>(h.receiver||'').trim()===p.name),late=mine.filter(isLate).length;
-c.append(btn(p.name+' · امانت باز: '+mine.filter(isOpen).length+(late?' · دیرکرد: '+late:''),()=>{openX(p.name,'<p></p><div class="plist" style="max-height:none"></div>');const x=document.getElementById('xb');x.querySelector('p').textContent=[p.v[2],p.v[1]].filter(Boolean).join(' · ');p.list.forEach(h=>x.querySelector('.plist').append(btn(h.no+' · '+(h.date||'')+' · '+((h.receiver||'').trim()===p.name?'گیرنده':'تحویل‌دهنده'),()=>detail(h.id))))}))});if(!c.children.length)c.textContent='هنوز شخصی ثبت نشده است'};
-const dr=drawRows;drawRows=function(){dr();document.querySelectorAll('#handover tbody td:nth-child(2) select').forEach(sel=>{sel.hidden=true;sel.style.display='none';const o=sel.selectedOptions[0];sel.after(btn(o&&o.value?o.textContent:'انتخاب تجهیز ▾',()=>{const m=modal('انتخاب تجهیز'),q=document.createElement('input');q.placeholder='جستجوی نام یا کد';m.l.before(q);const list=()=>{m.l.textContent='';[...sel.options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q.value.toLowerCase())).forEach(o=>{const b=btn(o.textContent,()=>{m.close();sel.value=o.value;sel.onchange()});b.disabled=o.disabled;m.l.append(b)})};q.oninput=list;list()}))})};drawRows();
+const people=()=>{const P=new Map();[...DB.handovers].reverse().forEach(h=>G.forEach(k=>{const n=(h[k[0]]||'').trim();if(!n)return;const p=P.get(n)||{name:n,v:['','',''],list:[]};k.slice(1).forEach((f,i)=>p.v[i]||=f&&h[f]||'');if(!p.list.includes(h))p.list.push(h);P.set(n,p)}));Object.entries(DB.people||{}).forEach(([name,o])=>{if(!o?.gone&&!P.has(name))P.set(name,{name,v:o?.v||['','',''],list:[]})});return[...P.values()].filter(p=>{const o=DB.people?.[p.name];if(o?.gone&&!p.list.some(h=>+String(h.id).slice(1)>o.gone))return false;if(o?.v)p.v=o.v;return true})};
+const btn=(t,f,cls='')=>{const b=document.createElement('button');b.type='button';b.className='pbtn '+cls;b.textContent=t;b.onclick=f;return b};
+const modal=title=>{const w=document.createElement('div');w.className='askwrap ux-modal';w.innerHTML='<div class="askbox ux-dialog" role="dialog" aria-modal="true"><div class="ux-modal-head"><b></b><button type="button" class="ux-close" aria-label="بستن">×</button></div><div class="plist ux-modal-body"></div></div>';w.querySelector('.ux-modal-head b').textContent=title;const box=w.firstChild,l=box.querySelector('.plist'),close=()=>w.remove();box.querySelector('.ux-close').onclick=close;w.onclick=e=>{if(e.target===w)close()};addEventListener('hashchange',close,{once:true});document.body.append(w);return{l,close,box}};
+const editPerson=(p,onSaved)=>{const d=modal('ویرایش اطلاعات فرد');d.l.innerHTML='';const fields=[['نام و نام خانوادگی',-1,p.name],['شماره تماس',2,p.v[2]],['کد ملی',1,p.v[1]],['سمت',0,p.v[0]]].map(([label,index,value])=>{const wrap=document.createElement('label');wrap.className='person-field';wrap.textContent=label;const input=document.createElement('input');input.value=value||'';input.placeholder=label;input.autocomplete='off';wrap.append(input);d.l.append(wrap);return{index,input}});const actions=document.createElement('div');actions.className='person-actions';actions.append(btn('انصراف',()=>d.close(),'person-cancel'),btn('ذخیره تغییرات',()=>{const name=fields[0].input.value.trim();if(!name){fields[0].input.focus();return}const v=[...p.v];fields.slice(1).forEach(f=>v[f.index]=f.input.value.trim());(DB.people||={})[name]={...(DB.people[p.name]||{}),v};if(name!==p.name)(DB.people[p.name]={...(DB.people[p.name]||{}),gone:Date.now()});saveDB();persist();d.close();onSaved?.()},'person-save'));d.l.append(actions)};
+G.forEach(k=>{const inp=document.getElementById(k[0]);if(!inp)return;const w=document.createElement('div');w.className='pwrap person-input-wrap';inp.before(w);w.append(inp,btn('⌄',e=>{e.preventDefault();const m=modal('انتخاب فرد');const list=()=>{m.l.textContent='';const P=people();if(!P.length){m.l.textContent='هنوز فردی ثبت نشده است';return}P.forEach(p=>{const row=document.createElement('div');row.className='person-row';const pick=btn(p.name,()=>{inp.value=p.name;k.slice(1).forEach((f,i)=>{const el=f&&document.getElementById(f);if(el)el.value=p.v[i]});m.close()},'person-name');const edit=btn('✎',()=>editPerson(p,list),'person-icon edit');edit.title='ویرایش';edit.setAttribute('aria-label','ویرایش '+p.name);const del=btn('×',async()=>{if(!await uiAsk('فرد «'+p.name+'» از فهرست حذف شود؟ رسیدهای قبلی باقی می‌مانند.'))return;(DB.people||={})[p.name]={...DB.people[p.name],gone:Date.now()};saveDB();persist();list()},'person-icon delete');del.title='حذف';del.setAttribute('aria-label','حذف '+p.name);row.append(pick,edit,del);m.l.append(row)})};list()} ,'person-dropdown'))});
+const show=()=>{openX('افراد','<div class="plist" id="pp" style="max-height:none"></div>');const c=document.getElementById('pp');people().forEach(p=>{const mine=p.list.filter(h=>(h.receiver||'').trim()===p.name);c.append(btn(p.name,()=>{openX(p.name,'<p></p><div class="plist" style="max-height:none"></div>');const x=document.getElementById('xb');x.querySelector('p').textContent=[p.v[2],p.v[1]].filter(Boolean).join(' · ');p.list.forEach(h=>x.querySelector('.plist').append(btn(h.no+' · '+(h.date||'')+' · '+((h.receiver||'').trim()===p.name?'گیرنده':'تحویل‌دهنده'),()=>detail(h.id))))}))});if(!c.children.length)c.textContent='هنوز شخصی ثبت نشده است'};
+const dr=drawRows;drawRows=function(){dr();document.querySelectorAll('#handover tbody td:nth-child(2) select').forEach(sel=>{if(sel.dataset.customPicker)return;sel.dataset.customPicker='1';sel.hidden=true;sel.style.display='none';const wrap=document.createElement('div');wrap.className='equipment-picker-wrap';const current=()=>sel.selectedOptions[0]?.textContent||'انتخاب تجهیز';const trigger=btn(current()+'  ▾',()=>{const m=modal('انتخاب تجهیز');const q=document.createElement('input');q.className='equipment-search';q.placeholder='جستجوی نام یا کد تجهیز';q.setAttribute('aria-label','جستجوی تجهیز');m.l.before(q);const list=()=>{m.l.textContent='';const options=[...sel.options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q.value.toLowerCase()));if(!options.length){m.l.textContent='تجهیزی با این مشخصات پیدا نشد';return}options.forEach(o=>{const b=btn(o.textContent,()=>{m.close();sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));trigger.textContent=current()+'  ▾'},'equipment-option');b.disabled=o.disabled;m.l.append(b)})};q.oninput=list;list();setTimeout(()=>q.focus(),80)},'equipment-picker-trigger');wrap.append(trigger);sel.after(wrap)})};drawRows();
 [...document.querySelectorAll('#handover button')].filter(b=>/اسکن QR/.test(b.textContent)).forEach(b=>b.style.margin='6px 8px');
 const themed=['status','parent'].map(id=>{const sel=document.getElementById(id);if(!sel)return;const b=btn('',e=>{e.preventDefault();const m=modal('انتخاب');[...sel.options].filter(o=>o.value).forEach(o=>m.l.append(btn(o.textContent,()=>{sel.value=o.value;sel.dispatchEvent(new Event('change'));sync();m.close()})))}),sync=()=>b.textContent=(sel.selectedOptions[0]?.textContent||'انتخاب')+' ▾';sel.style.display='none';sel.after(b);return sync});
 const om=openModal;openModal=function(t,id){om(t,id);themed.forEach(f=>f?.())};
-[...document.querySelectorAll('#handover button')].filter(b=>/افزودن تجهیز/.test(b.textContent)).forEach(b=>b.addEventListener('click',()=>{[...document.querySelectorAll('#handover tbody tr td:nth-child(2) button')].pop()?.click()}));
+[...document.querySelectorAll('#handover button')].filter(b=>/افزودن تجهیز/.test(b.textContent)).forEach(b=>b.addEventListener('click',()=>{[...document.querySelectorAll('#handover tbody tr td:nth-child(2) .equipment-picker-trigger')].pop()?.click()}));
 document.querySelector('#records .head')?.append(btn('👥 افراد',show))}
 </script>
 <style>
@@ -3007,6 +3006,40 @@ document.querySelector('#records .head')?.append(btn('👥 افراد',show))}
 .askbox label{display:grid;gap:4px}
 @media(max-width:600px){#modal.show{align-items:flex-end;padding:0}#modal .box{border-radius:22px 22px 0 0;margin:0}}
 </style>
-<div style="text-align:center;font-size:11px;opacity:.6;padding:8px 0 110px">نسخه ۳۸</div>
+<div style="text-align:center;font-size:11px;opacity:.6;padding:8px 0 110px">نسخه ۳۹</div>
+
+<style id="compact-labels-and-polished-pickers">
+/* Compact printable equipment labels */
+.labels .lb .qr{margin:0!important}
+/* Shared picker dialog */
+.ux-modal{z-index:360;backdrop-filter:blur(3px);padding:16px}
+.ux-dialog{width:min(520px,100%);max-height:min(82dvh,720px);overflow:hidden;display:flex;flex-direction:column;padding:0;border:1px solid var(--ln);border-radius:22px;background:var(--sf);color:var(--tx);box-shadow:0 24px 70px #0003}
+.ux-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--ln);font-size:16px}
+.ux-close{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:11px;background:var(--sf2);color:var(--mu);font:22px/1 sans-serif;cursor:pointer}
+.ux-modal-body{display:grid;gap:8px;overflow:auto;max-height:none;margin:0!important;padding:14px 16px 18px}
+.person-row{display:flex;align-items:center;gap:8px;padding:5px;border:1px solid var(--ln);border-radius:13px;background:var(--sf2)}
+.person-row .person-name{flex:1;min-width:0;text-align:right;justify-content:flex-start;border:0;background:transparent;font-weight:650}
+.person-icon{width:38px;min-width:38px;height:38px;padding:0;border-radius:11px;display:grid;place-items:center;font-size:20px}
+.person-icon.edit{color:var(--ac,var(--brand,#26734d));background:var(--sf);border-color:var(--ln)}
+.person-icon.delete{color:#c45c58;background:transparent;border-color:transparent;font-size:23px}
+.person-field{display:grid;gap:7px;color:var(--mu);font-size:12px;font-weight:650;margin-bottom:12px}
+.person-field input,.equipment-search{width:100%;min-height:46px;box-sizing:border-box;padding:10px 13px;border:1px solid var(--ln);border-radius:13px;background:var(--sf2);color:var(--tx);font:inherit;outline:none}
+.person-field input:focus,.equipment-search:focus{border-color:var(--brand,#26734d);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand,#26734d) 13%,transparent)}
+.person-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:9px;margin-top:8px}
+.person-actions .pbtn{min-height:46px;border-radius:13px;font-weight:700}
+.person-actions .person-save{background:var(--brand,#26734d);border-color:var(--brand,#26734d);color:white}
+.person-actions .person-cancel{background:var(--sf2);border-color:var(--ln);color:var(--tx)}
+.person-input-wrap{align-items:stretch}
+.person-input-wrap>input{flex:1;min-width:0}
+.person-dropdown{width:46px;min-width:46px;border-radius:12px;font-size:21px}
+.equipment-picker-wrap{min-width:0}
+.equipment-picker-trigger{width:100%;min-height:42px;text-align:right;white-space:normal;line-height:1.5;border-radius:12px;background:var(--sf2);border-color:var(--ln);color:var(--tx)}
+.equipment-search{margin:0 16px 4px;width:calc(100% - 32px);background:var(--sf2)}
+.equipment-option{display:block;width:100%;min-height:48px;text-align:right;white-space:normal;line-height:1.5;padding:11px 13px;border-radius:12px;background:var(--sf2);border:1px solid var(--ln);color:var(--tx)}
+.equipment-option:active,.person-name:active{background:var(--sf)}
+@media(max-width:600px){.ux-modal{align-items:flex-end;padding:0}.ux-dialog{width:100%;max-height:86dvh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.ux-modal-head{padding:15px 17px}.ux-modal-body{padding:12px 14px 18px}.person-row{gap:6px}.person-icon{width:36px;min-width:36px;height:36px}}
+html[data-theme="dark"] .person-icon.delete{color:#e18b85}
+</style>
+
 </body>
 </html>
