@@ -1168,7 +1168,8 @@ const kinds={
   put(d){const{qr,photo,...e}=d;DB.qr||={};DB.photoPath||={};if(qr)DB.qr[e.id]=qr;if(photo)DB.photoPath[e.id]=photo;up_(equipment,e)},del(id){equipment=equipment.filter(x=>x.id!==id)}},
  receipts:{tbl:'equipment_receipts',all:()=>DB.handovers,put:d=>up_(DB.handovers,d)},
  cases:{tbl:'equipment_cases',all:()=>DB.cases||(DB.cases=[]),put:d=>up_(DB.cases,d)},
- repairs:{tbl:'equipment_repairs',all:()=>DB.repairs,put:d=>up_(DB.repairs,d),del(id){DB.repairs=DB.repairs.filter(x=>x.id!==id)}}};
+ people:{tbl:'equipment_people',all:()=>Object.entries(DB.people||={}).map(([k,o])=>{o.id||=k;return o}),put:d=>{(DB.people||={})[d.id]=d}},
+repairs:{tbl:'equipment_repairs',all:()=>DB.repairs,put:d=>up_(DB.repairs,d),del(id){DB.repairs=DB.repairs.filter(x=>x.id!==id)}}};
 async function syncKind(k){
  const sp=kinds[k],st=ST(k),rows=await call(`${sp.tbl}?select=id,data,version,updated_at,deleted_at&updated_at=gt.${encodeURIComponent(st.cur||'1970-01-01T00:00:00Z')}&order=updated_at.asc&limit=2000`),cur=new Map(sp.all().map(x=>[x.id,x]));
  for(const r of rows){const l=cur.get(r.id),dirty=l&&st.h[r.id]!==undefined&&st.h[r.id]!==hs(l);if(r.updated_at>st.cur)st.cur=r.updated_at;
@@ -1192,7 +1193,7 @@ async function sync(){
  try{await SB.fresh();
   if(!ST('items').cur&&!hasReal())equipment=[];
   DB.repairs.forEach(r=>r.id||=rid());await flushPhotos();
-  for(const k of ['items','receipts','cases','repairs'])await syncKind(k);
+  for(const k of ['items','receipts','cases','repairs','people'])await syncKind(k);
   await syncAudit();put(KEY,equipment);put(RKEY,DB);put(MK,M);
   if(uiDirty){render();drawList();if(window.__refreshHome)window.__refreshHome()}
   show(conflicts.length?'همگام شد (تداخل)':'متصل');btn.title=conflicts.join('\n')
@@ -2509,15 +2510,15 @@ window.downloadQRpdf=function(id){
  const e=equipment.find(x=>x.id===id);if(!e)return;
  if(!site())return alert('برای ساخت QR، سامانه را از آدرس اینترنتی سایت (https) باز کنید.');
  ensure([id]);
- const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();const n=q.getModuleCount(),cv=document.createElement('canvas'),g=cv.getContext('2d'),u=600/(n+8);cv.width=600;cv.height=760;g.fillStyle='#fff';g.fillRect(0,0,600,760);g.fillStyle='#000';
+ const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();const n=q.getModuleCount(),cv=document.createElement('canvas'),g=cv.getContext('2d'),u=600/(n+8);cv.width=600;cv.height=710;g.fillStyle='#fff';g.fillRect(0,0,600,710);g.fillStyle='#000';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+4)*u,(y+4)*u,u+.5,u+.5);
- g.textAlign='center';[e.name,e.code,e.serial?'SN: '+e.serial:''].forEach((t,i)=>{g.font=(i?'34px':'bold 40px')+' Tahoma,Arial';g.fillText(t,300,630+i*50,560)});
- const hex=[...atob(cv.toDataURL('image/jpeg',.95).split(',')[1])].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>',content='q 85.04 0 0 107.72 0 0 cm /I Do Q';
+ g.textAlign='center';[e.name,e.code,e.serial?'SN: '+e.serial:''].forEach((t,i)=>{g.font=['bold 46px','bold 42px','38px'][i]+' Tahoma,Arial';g.fillText(t,300,596+i*48,580)});
+ const hex=[...atob(cv.toDataURL('image/jpeg',.95).split(',')[1])].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>',content='q 85.04 0 0 100.63 0 0 cm /I Do Q';
  const enc=new TextEncoder();let objs=[];
  objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
- objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 85.04 107.72] /Resources << /XObject << /I 5 0 R >> >> /Contents 4 0 R >>';
+ objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 85.04 100.63] /Resources << /XObject << /I 5 0 R >> >> /Contents 4 0 R >>';
  objs[4]='<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream';
- objs[5]='<< /Type /XObject /Subtype /Image /Width 600 /Height 760 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length '+hex.length+' >>\nstream\n'+hex+'\nendstream';
+ objs[5]='<< /Type /XObject /Subtype /Image /Width 600 /Height 710 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length '+hex.length+' >>\nstream\n'+hex+'\nendstream';
  let pdf='%PDF-1.4\n%âãÏÓ\n',offsets=[0];
  for(let i=1;i<objs.length;i++){offsets[i]=enc.encode(pdf).length;pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
  const xref=enc.encode(pdf).length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
@@ -2531,7 +2532,7 @@ window.showLabels=()=>{
  const a=orderedEquipment();if(!a.length)return;ensure(a.map(e=>e.id));
  let h='';
  for(let i=0;i<a.length;i+=24){
-  const cells=a.slice(i,i+24).map(e=>`<div class="lb"><div class="qr">${svg(link(e.id))}</div><b>${esc(e.name)}</b><span dir="ltr">${esc(e.code)}${e.serial?' · SN '+esc(e.serial):''}</span></div>`).join('');
+  const cells=a.slice(i,i+24).map(e=>`<div class="lb"><div class="qr">${svg(link(e.id))}</div><b>${esc(e.name)}</b><span dir="ltr">${esc(e.code)}</span>${e.serial?`<span dir="ltr">SN: ${esc(e.serial)}</span>`:''}</div>`).join('');
   h+=`<section class="sheet"><header><h2>برچسب تجهیزات بصائر (۲۴ تایی)</h2></header><div class="grid">${cells}</div></section>`;
  }
  previewTitle.textContent='فهرست نمایشی تجهیزات';
@@ -2569,7 +2570,7 @@ window.showLabels=()=>{
 .paper.labels .grid .lb{border:.25mm solid #999!important;border-radius:3mm!important;padding:1mm!important;gap:.3mm!important}
 .paper.labels .lb .qr,.paper.labels .lb .qr svg{width:31mm!important;height:31mm!important}
 .paper.labels .lb b{font-size:7.5pt!important;line-height:1.25!important;-webkit-line-clamp:1!important;flex:0 0 auto}
-.paper.labels .lb span{font-size:7pt!important;font-weight:700;letter-spacing:.3mm;border-top:.5mm solid #b8453c;padding:.3mm 2mm 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper.labels .lb span{font-size:7pt!important;font-weight:700;letter-spacing:.3mm;border:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>${h}</div>`;
  overlay.classList.add('show');
  /* fit preview without shifting RTL content */
@@ -2641,7 +2642,7 @@ addEventListener('hashchange',route);setInterval(()=>{if(!location.hash)gate()},
  });
  window.addEventListener('load',async()=>{
    try{
-     const registration = await navigator.serviceWorker.register('./sw.js?v=31',{updateViaCache:'none'});
+     const registration = await navigator.serviceWorker.register('./sw.js?v=38',{updateViaCache:'none'});
      await registration.update();
      if(registration.waiting) registration.waiting.postMessage({type:'SKIP_WAITING'});
    }catch(error){ console.warn('PWA update check failed',error); }
@@ -2982,13 +2983,30 @@ const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.cla
 const modal=title=>{const w=document.createElement('div');w.className='askwrap';w.innerHTML='<div class="askbox" role="dialog" aria-modal="true" style="max-height:80vh;overflow:auto"><b></b><div class="plist" style="max-height:none;margin:10px 0"></div></div>';w.querySelector('b').textContent=title;const box=w.firstChild,l=box.querySelector('.plist'),close=()=>w.remove();box.append(btn('بستن',close));w.onclick=e=>{if(e.target===w)close()};addEventListener('hashchange',close,{once:true});document.body.append(w);return{l,close,box}};
 G.forEach(k=>{const inp=document.getElementById(k[0]);if(!inp)return;const w=document.createElement('div');w.className='pwrap';inp.before(w);
 w.append(inp,btn('▾',e=>{e.preventDefault();const m=modal('انتخاب شخص');const list=()=>{m.l.textContent='';const P=people();if(!P.length)m.l.textContent='هنوز شخصی ثبت نشده است';P.forEach(p=>{const row=document.createElement('div');row.className='pwrap';const pick=btn(p.name+(p.v[2]?' · '+p.v[2]:''),()=>{inp.value=p.name;k.slice(1).forEach((f,i)=>{const el=f&&document.getElementById(f);if(el)el.value=p.v[i]});m.close()});pick.style.flex=1;
-row.append(pick,btn('✎',async()=>{const v=[...p.v];for(const [i,t] of [[2,'شماره تماس'],[1,'کد ملی'],[0,'سمت']]){const r=await uiAskText(t+' '+p.name,v[i]);if(r===null)return;v[i]=r.trim()}(DB.people||={})[p.name]={...DB.people[p.name],v};saveDB();list()}),btn('حذف',async()=>{if(!await uiAsk(p.name+' از فهرست افراد حذف شود؟ رسیدهای او باقی می‌ماند.'))return;(DB.people||={})[p.name]={...DB.people[p.name],gone:Date.now()};saveDB();list()}));m.l.append(row)})};list()}))});
+const ed=btn('',()=>{const d=modal('پرونده '+p.name),F=[['شماره تماس',2],['کد ملی',1],['سمت',0]].map(([t,i])=>{const l=document.createElement('label'),x=document.createElement('input');l.textContent=t;x.value=p.v[i]||'';l.append(x);d.l.append(l);return[i,x]});
+const info=document.createElement('small');info.textContent='تعداد رسیدها: '+p.list.length+' · امانت باز: '+p.list.filter(isOpen).length;d.l.prepend(info);
+d.l.append(btn('ذخیره تغییرات',()=>{const v=[...p.v];F.forEach(([i,x])=>v[i]=x.value.trim());(DB.people||={})[p.name]={...DB.people[p.name],v};saveDB();persist();d.close();list()}))});
+ed.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>';ed.title='پرونده و ویرایش';ed.setAttribute('aria-label',ed.title);
+row.append(pick,ed,btn('حذف',async()=>{if(!await uiAsk(p.name+' از فهرست افراد حذف شود؟ رسیدهای او باقی می‌ماند.'))return;(DB.people||={})[p.name]={...DB.people[p.name],gone:Date.now()};saveDB();persist();list()}));m.l.append(row)})};list()}))});
 const show=()=>{openX('افراد','<div class="plist" id="pp" style="max-height:none"></div>');const c=document.getElementById('pp');
 people().forEach(p=>{const mine=p.list.filter(h=>(h.receiver||'').trim()===p.name),late=mine.filter(isLate).length;
 c.append(btn(p.name+' · امانت باز: '+mine.filter(isOpen).length+(late?' · دیرکرد: '+late:''),()=>{openX(p.name,'<p></p><div class="plist" style="max-height:none"></div>');const x=document.getElementById('xb');x.querySelector('p').textContent=[p.v[2],p.v[1]].filter(Boolean).join(' · ');p.list.forEach(h=>x.querySelector('.plist').append(btn(h.no+' · '+(h.date||'')+' · '+((h.receiver||'').trim()===p.name?'گیرنده':'تحویل‌دهنده'),()=>detail(h.id))))}))});if(!c.children.length)c.textContent='هنوز شخصی ثبت نشده است'};
 const dr=drawRows;drawRows=function(){dr();document.querySelectorAll('#handover tbody td:nth-child(2) select').forEach(sel=>{sel.hidden=true;sel.style.display='none';const o=sel.selectedOptions[0];sel.after(btn(o&&o.value?o.textContent:'انتخاب تجهیز ▾',()=>{const m=modal('انتخاب تجهیز'),q=document.createElement('input');q.placeholder='جستجوی نام یا کد';m.l.before(q);const list=()=>{m.l.textContent='';[...sel.options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q.value.toLowerCase())).forEach(o=>{const b=btn(o.textContent,()=>{m.close();sel.value=o.value;sel.onchange()});b.disabled=o.disabled;m.l.append(b)})};q.oninput=list;list()}))})};drawRows();
 [...document.querySelectorAll('#handover button')].filter(b=>/اسکن QR/.test(b.textContent)).forEach(b=>b.style.margin='6px 8px');
+const themed=['status','parent'].map(id=>{const sel=document.getElementById(id);if(!sel)return;const b=btn('',e=>{e.preventDefault();const m=modal('انتخاب');[...sel.options].filter(o=>o.value).forEach(o=>m.l.append(btn(o.textContent,()=>{sel.value=o.value;sel.dispatchEvent(new Event('change'));sync();m.close()})))}),sync=()=>b.textContent=(sel.selectedOptions[0]?.textContent||'انتخاب')+' ▾';sel.style.display='none';sel.after(b);return sync});
+const om=openModal;openModal=function(t,id){om(t,id);themed.forEach(f=>f?.())};
+[...document.querySelectorAll('#handover button')].filter(b=>/افزودن تجهیز/.test(b.textContent)).forEach(b=>b.addEventListener('click',()=>{[...document.querySelectorAll('#handover tbody tr td:nth-child(2) button')].pop()?.click()}));
 document.querySelector('#records .head')?.append(btn('👥 افراد',show))}
 </script>
+<style>
+#modal .box{max-width:560px;width:100%;max-height:92dvh;margin:auto;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid var(--ln)}
+#modal .mhead{flex:none;align-items:center;padding:16px 18px;border-bottom:1px solid var(--ln)}
+#modal .mbody{flex:1;min-height:0;overflow:auto;padding:16px 18px}
+#modal .mbody .field{grid-column:1/-1}#modal .mbody input:not([type=checkbox]),#modal .mbody textarea,#modal .mbody .pbtn{width:100%;box-sizing:border-box;min-height:46px}
+#modal .mfoot{flex:none;display:flex;gap:8px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln)}#modal .mfoot .btn{flex:1}
+.askbox label{display:grid;gap:4px}
+@media(max-width:600px){#modal.show{align-items:flex-end;padding:0}#modal .box{border-radius:22px 22px 0 0;margin:0}}
+</style>
+<div style="text-align:center;font-size:11px;opacity:.6;padding:8px 0 110px">نسخه ۳۸</div>
 </body>
 </html>
