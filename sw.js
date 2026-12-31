@@ -1,5 +1,5 @@
-/* Equipment PWA v34 — deterministic update + offline fallback. */
-const CACHE_NAME = 'equipment-v34';
+/* Equipment PWA v35 — deterministic update + offline fallback. */
+const CACHE_NAME = 'equipment-v35';
 const CORE = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const QR_LIB = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
 self.addEventListener('install', event => {
