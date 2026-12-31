@@ -955,7 +955,24 @@ function printCurrent(){
   `;
   const doc=frame.contentDocument||frame.contentWindow.document;
   doc.open();
-  doc.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>'+css+DOCCSS+PRINTFIX+'</style></head><body><div class="print-root">'+[...paperHolder.querySelectorAll(':scope>.paper')].map(n=>n.outerHTML).join('')+'</div></body></html>');
+  doc.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>'+css+DOCCSS+PRINTFIX+'</style></head><body><div class="print-root">'+[...paperHolder.querySelectorAll(':scope>.paper')].map(n=>n.outerHTML).join('')+'</div>
+<style id="v41-picker-and-label-refinement">
+/* Preserve a generous, balanced dialog instead of a compressed bottom sheet. */
+.ux-modal.equipment-modal{align-items:center!important}
+.ux-dialog.equipment-select-dialog{width:min(560px,calc(100vw - 32px))!important;min-height:420px;max-height:min(78dvh,680px)!important;border-radius:22px!important}
+.ux-dialog.equipment-select-dialog .ux-modal-head{min-height:64px;flex:0 0 64px}
+.ux-dialog.equipment-select-dialog .ux-modal-body{flex:1;min-height:0;overflow:auto;align-content:start;padding:14px 18px 20px}
+.ux-dialog.equipment-select-dialog .equipment-option{width:100%;margin:0;min-height:52px;padding:12px 15px;text-align:right;direction:rtl;border-radius:13px}
+.ux-dialog.equipment-select-dialog .equipment-search{width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;margin:12px 18px 8px!important;height:48px}
+@media(max-width:600px){
+ .ux-modal.equipment-modal{align-items:center!important;padding:14px!important}
+ .ux-dialog.equipment-select-dialog{width:100%!important;min-height:min(64dvh,560px)!important;max-height:82dvh!important;border-radius:22px!important;margin:auto!important}
+ .ux-dialog.equipment-select-dialog .ux-modal-body{padding:14px 14px 20px}
+ .ux-dialog.equipment-select-dialog .equipment-search{width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important;margin:12px 14px 8px!important}
+}
+</style>
+
+</body></html>');
   doc.close();
 if(!isReport&&!isLabels){frame.style.width='190mm';frame.style.height='297mm';paginate(doc)}
   setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){window.print()}},200);
@@ -2510,22 +2527,21 @@ window.downloadQRpdf=function(id){
  const e=equipment.find(x=>x.id===id);if(!e)return;
  if(!site())return alert('برای ساخت QR، سامانه را از آدرس اینترنتی سایت (https) باز کنید.');
  ensure([id]);
- const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();const n=q.getModuleCount(),cv=document.createElement('canvas'),g=cv.getContext('2d'),u=500/(n+8);cv.width=600;cv.height=710;g.fillStyle='#fff';g.fillRect(0,0,600,710);g.fillStyle='#000';
- if(e.serial){g.textAlign='center';g.font='bold 30px Tahoma,Arial';g.fillText('SN: '+e.serial,300,38,560)}
- const qx=50,qy=43;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(qx+(x+4)*u,qy+(y+4)*u,u+.5,u+.5);
- g.textAlign='center';g.direction='rtl';g.font='bold 34px Tahoma,Arial';g.fillText(e.name+'  |  '+e.code,300,568,570);
- const hex=[...atob(cv.toDataURL('image/jpeg',.95).split(',')[1])].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>',content='q 85.04 0 0 100.63 0 0 cm /I Do Q';
- const enc=new TextEncoder();let objs=[];
- objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
- objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 85.04 100.63] /Resources << /XObject << /I 5 0 R >> >> /Contents 4 0 R >>';
- objs[4]='<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream';
- objs[5]='<< /Type /XObject /Subtype /Image /Width 600 /Height 710 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length '+hex.length+' >>\nstream\n'+hex+'\nendstream';
- let pdf='%PDF-1.4\n%âãÏÓ\n',offsets=[0];
- for(let i=1;i<objs.length;i++){offsets[i]=enc.encode(pdf).length;pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
- const xref=enc.encode(pdf).length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
- for(let i=1;i<objs.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
- pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
- const a=document.createElement('a'),url=URL.createObjectURL(new Blob([enc.encode(pdf)],{type:'application/pdf'}));a.href=url;a.download=(e.code||'equipment')+'-QR.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();const n=q.getModuleCount();
+ const pageW=241,pageH=285,qrSize=190,unit=qrSize/n,left=(pageW-qrSize)/2,bottom=55;
+ let ops='1 1 1 rg 0 0 '+pageW+' '+pageH+' re f\n0 0 0 rg\n';
+ for(let y=0;y<n;y++){let run=-1;for(let x=0;x<=n;x++){const dark=x<n&&q.isDark(y,x);if(dark&&run<0)run=x;if(!dark&&run>=0){ops+=(left+run*unit).toFixed(3)+' '+(bottom+(n-1-y)*unit).toFixed(3)+' '+((x-run)*unit).toFixed(3)+' '+unit.toFixed(3)+' re f\n';run=-1}}}
+ const makeText=(value,font)=>{const c=document.createElement('canvas');c.width=1800;c.height=200;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);if(value){g.fillStyle='#000';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font=font;g.fillText(value,900,100,1740)}const raw=atob(c.toDataURL('image/jpeg',.99).split(',')[1]);return Uint8Array.from(raw,z=>z.charCodeAt(0))};
+ const top=makeText(e.serial?'SN: '+e.serial:'','bold 76px Tahoma,Arial'),cap=makeText(e.name+'  |  '+e.code,'bold 76px Tahoma,Arial');
+ const enc=new TextEncoder(),content='q '+(pageW/1800)+' 0 0 '+(pageW/1800)+' 0 251 cm /S Do Q\nq '+(pageW/1800)+' 0 0 '+(pageW/1800)+' 0 22 cm /T Do Q\n'+ops;
+ const objs={1:'<< /Type /Catalog /Pages 2 0 R >>',2:'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',3:'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageW+' '+pageH+'] /Resources << /XObject << /S 5 0 R /T 6 0 R >> >> /Contents 4 0 R >>',4:'<< /Length '+enc.encode(content).length+' >>\nstream\n'+content+'endstream'};
+ const pdfParts=[enc.encode('%PDF-1.4\n')],offsets=[0];let length=pdfParts[0].length;
+ for(let i=1;i<=4;i++){offsets[i]=length;const b=enc.encode(i+' 0 obj\n'+objs[i]+'\nendobj\n');pdfParts.push(b);length+=b.length}
+ const addImage=(num,data)=>{offsets[num]=length;const h=enc.encode(num+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 1800 /Height 200 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>\nstream\n');const t=enc.encode('\nendstream\nendobj\n');pdfParts.push(h,data,t);length+=h.length+data.length+t.length};
+ addImage(5,top);addImage(6,cap);
+ const xref=length;let xr='xref\n0 7\n0000000000 65535 f \n';for(let i=1;i<=6;i++)xr+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ pdfParts.push(enc.encode(xr+'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF'));
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob(pdfParts,{type:'application/pdf'}));a.href=url;a.download=(e.code||'equipment')+'-QR.pdf';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
 window.showLabels=()=>{
  if(!site())return alert('برای ساخت QR، سامانه را از آدرس اینترنتی سایت (https) باز کنید.');
@@ -2990,7 +3006,7 @@ const modal=title=>{const w=document.createElement('div');w.className='askwrap u
 const editPerson=(p,onSaved)=>{const d=modal('ویرایش اطلاعات فرد');d.l.innerHTML='';const fields=[['نام و نام خانوادگی',-1,p.name],['شماره تماس',2,p.v[2]],['کد ملی',1,p.v[1]],['سمت',0,p.v[0]]].map(([label,index,value])=>{const wrap=document.createElement('label');wrap.className='person-field';wrap.textContent=label;const input=document.createElement('input');input.value=value||'';input.placeholder=label;input.autocomplete='off';wrap.append(input);d.l.append(wrap);return{index,input}});const actions=document.createElement('div');actions.className='person-actions';actions.append(btn('انصراف',()=>d.close(),'person-cancel'),btn('ذخیره تغییرات',()=>{const name=fields[0].input.value.trim();if(!name){fields[0].input.focus();return}const v=[...p.v];fields.slice(1).forEach(f=>v[f.index]=f.input.value.trim());(DB.people||={})[name]={...(DB.people[p.name]||{}),v};if(name!==p.name)(DB.people[p.name]={...(DB.people[p.name]||{}),gone:Date.now()});saveDB();persist();d.close();onSaved?.()},'person-save'));d.l.append(actions)};
 G.forEach(k=>{const inp=document.getElementById(k[0]);if(!inp)return;const w=document.createElement('div');w.className='pwrap person-input-wrap';inp.before(w);w.append(inp,btn('⌄',e=>{e.preventDefault();const m=modal('انتخاب فرد');const list=()=>{m.l.textContent='';const P=people();if(!P.length){m.l.textContent='هنوز فردی ثبت نشده است';return}P.forEach(p=>{const row=document.createElement('div');row.className='person-row';const pick=btn(p.name,()=>{inp.value=p.name;k.slice(1).forEach((f,i)=>{const el=f&&document.getElementById(f);if(el)el.value=p.v[i]});m.close()},'person-name');const edit=btn('✎',()=>editPerson(p,list),'person-icon edit');edit.title='ویرایش';edit.setAttribute('aria-label','ویرایش '+p.name);const del=btn('×',async()=>{if(!await uiAsk('فرد «'+p.name+'» از فهرست حذف شود؟ رسیدهای قبلی باقی می‌مانند.'))return;(DB.people||={})[p.name]={...DB.people[p.name],gone:Date.now()};saveDB();persist();list()},'person-icon delete');del.title='حذف';del.setAttribute('aria-label','حذف '+p.name);row.append(pick,edit,del);m.l.append(row)})};list()} ,'person-dropdown'))});
 const show=()=>{openX('افراد','<div class="plist" id="pp" style="max-height:none"></div>');const c=document.getElementById('pp');people().forEach(p=>{const mine=p.list.filter(h=>(h.receiver||'').trim()===p.name);c.append(btn(p.name,()=>{openX(p.name,'<p></p><div class="plist" style="max-height:none"></div>');const x=document.getElementById('xb');x.querySelector('p').textContent=[p.v[2],p.v[1]].filter(Boolean).join(' · ');p.list.forEach(h=>x.querySelector('.plist').append(btn(h.no+' · '+(h.date||'')+' · '+((h.receiver||'').trim()===p.name?'گیرنده':'تحویل‌دهنده'),()=>detail(h.id))))}))});if(!c.children.length)c.textContent='هنوز شخصی ثبت نشده است'};
-const dr=drawRows;drawRows=function(){dr();document.querySelectorAll('#handover tbody td:nth-child(2) select').forEach(sel=>{if(sel.dataset.customPicker)return;sel.dataset.customPicker='1';sel.hidden=true;sel.style.display='none';const wrap=document.createElement('div');wrap.className='equipment-picker-wrap';const current=()=>sel.selectedOptions[0]?.textContent||'انتخاب تجهیز';const trigger=btn(current()+'  ▾',()=>{const m=modal('انتخاب تجهیز');const q=document.createElement('input');q.className='equipment-search';q.placeholder='جستجوی نام یا کد تجهیز';q.setAttribute('aria-label','جستجوی تجهیز');m.l.before(q);const list=()=>{m.l.textContent='';const options=[...sel.options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q.value.toLowerCase()));if(!options.length){m.l.textContent='تجهیزی با این مشخصات پیدا نشد';return}options.forEach(o=>{const b=btn(o.textContent,()=>{m.close();sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));trigger.textContent=current()+'  ▾'},'equipment-option');b.disabled=o.disabled;m.l.append(b)})};q.oninput=list;list()},'equipment-picker-trigger');wrap.append(trigger);sel.after(wrap)})};drawRows();
+const dr=drawRows;drawRows=function(){dr();document.querySelectorAll('#handover tbody td:nth-child(2) select').forEach(sel=>{if(sel.dataset.customPicker)return;sel.dataset.customPicker='1';sel.hidden=true;sel.style.display='none';const wrap=document.createElement('div');wrap.className='equipment-picker-wrap';const current=()=>sel.selectedOptions[0]?.textContent||'انتخاب تجهیز';const trigger=btn(current()+'  ▾',()=>{const m=modal('انتخاب تجهیز');m.box.classList.add('equipment-select-dialog');m.box.closest('.ux-modal')?.classList.add('equipment-modal');let didChoose=false;const originalClose=m.close;m.close=()=>{originalClose();if(!didChoose&&sel.value===''){const ix=[...document.querySelectorAll('#handover tbody tr')].indexOf(sel.closest('tr'));if(ix>=0){handovers.splice(ix,1);drawRows()}}};const modalNode=m.box.closest('.ux-modal');modalNode?.addEventListener('click',()=>setTimeout(()=>{if(!didChoose&&sel.value===''){const ix=[...document.querySelectorAll('#handover tbody tr')].indexOf(sel.closest('tr'));if(ix>=0){handovers.splice(ix,1);drawRows()}}},0),true);const q=document.createElement('input');q.className='equipment-search';q.placeholder='جستجوی نام یا کد تجهیز';q.setAttribute('aria-label','جستجوی تجهیز');m.l.before(q);const list=()=>{m.l.textContent='';const options=[...sel.options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q.value.toLowerCase()));if(!options.length){m.l.textContent='تجهیزی با این مشخصات پیدا نشد';return}options.forEach(o=>{const b=btn(o.textContent,()=>{didChoose=true;sel.value=o.value;m.close();sel.dispatchEvent(new Event('change',{bubbles:true}));trigger.textContent=current()+'  ▾'},'equipment-option');b.disabled=o.disabled;m.l.append(b)})};q.oninput=list;list()},'equipment-picker-trigger');wrap.append(trigger);sel.after(wrap)})};drawRows();
 [...document.querySelectorAll('#handover button')].filter(b=>/اسکن QR/.test(b.textContent)).forEach(b=>b.style.margin='6px 8px');
 const themed=['status','parent'].map(id=>{const sel=document.getElementById(id);if(!sel)return;const b=btn('',e=>{e.preventDefault();const m=modal('انتخاب');[...sel.options].filter(o=>o.value).forEach(o=>m.l.append(btn(o.textContent,()=>{sel.value=o.value;sel.dispatchEvent(new Event('change'));sync();m.close()})))}),sync=()=>b.textContent=(sel.selectedOptions[0]?.textContent||'انتخاب')+' ▾';sel.style.display='none';sel.after(b);return sync});
 const om=openModal;openModal=function(t,id){om(t,id);themed.forEach(f=>f?.())};
@@ -3006,7 +3022,7 @@ document.querySelector('#records .head')?.append(btn('👥 افراد',show))}
 .askbox label{display:grid;gap:4px}
 @media(max-width:600px){#modal.show{align-items:flex-end;padding:0}#modal .box{border-radius:22px 22px 0 0;margin:0}}
 </style>
-<div style="text-align:center;font-size:11px;opacity:.6;padding:8px 0 110px">نسخه ۳۹</div>
+<div style="text-align:center;font-size:11px;opacity:.6;padding:8px 0 110px">نسخه ۴۱</div>
 
 <style id="compact-labels-and-polished-pickers">
 /* Compact printable equipment labels */
@@ -3068,6 +3084,23 @@ html[data-theme="dark"] .person-icon.delete{color:#e18b85}
  .person-row{padding:5px}
  .person-row .person-icon{flex-basis:32px;width:32px;min-width:32px;height:32px;min-height:32px}
  .person-actions{gap:8px}
+}
+</style>
+
+
+<style id="v41-picker-and-label-refinement">
+/* Preserve a generous, balanced dialog instead of a compressed bottom sheet. */
+.ux-modal.equipment-modal{align-items:center!important}
+.ux-dialog.equipment-select-dialog{width:min(560px,calc(100vw - 32px))!important;min-height:420px;max-height:min(78dvh,680px)!important;border-radius:22px!important}
+.ux-dialog.equipment-select-dialog .ux-modal-head{min-height:64px;flex:0 0 64px}
+.ux-dialog.equipment-select-dialog .ux-modal-body{flex:1;min-height:0;overflow:auto;align-content:start;padding:14px 18px 20px}
+.ux-dialog.equipment-select-dialog .equipment-option{width:100%;margin:0;min-height:52px;padding:12px 15px;text-align:right;direction:rtl;border-radius:13px}
+.ux-dialog.equipment-select-dialog .equipment-search{width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;margin:12px 18px 8px!important;height:48px}
+@media(max-width:600px){
+ .ux-modal.equipment-modal{align-items:center!important;padding:14px!important}
+ .ux-dialog.equipment-select-dialog{width:100%!important;min-height:min(64dvh,560px)!important;max-height:82dvh!important;border-radius:22px!important;margin:auto!important}
+ .ux-dialog.equipment-select-dialog .ux-modal-body{padding:14px 14px 20px}
+ .ux-dialog.equipment-select-dialog .equipment-search{width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important;margin:12px 14px 8px!important}
 }
 </style>
 
