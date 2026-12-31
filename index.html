@@ -2512,19 +2512,19 @@ window.downloadQRpdf=function(id){
  ensure([id]);
  const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();
  const n=q.getModuleCount();
- // Label ≈ 32×36 mm. 1 mm = 2.83465 pt
- const mm=v=>v*2.83465;
- const pageW=mm(32), margin=mm(1.5), qrSize=pageW-margin*2, mod=qrSize/n;
- const sn=e.serial?('SN: '+String(e.serial)).slice(0,26):'';
- const name=String(e.name||'').slice(0,32), code=String(e.code||'').slice(0,16);
- const gap=mm(2), lineH=mm(3.2), topH=sn?mm(2.8):0;
- const pageH=margin+topH+(sn?mm(0.6):0)+qrSize+gap+lineH+margin;
- // UTF-16BE hex string for PDF text (Identity-H)
- const u16=s=>{let h='FEFF';for(const ch of s)h+=ch.codePointAt(0).toString(16).padStart(4,'0').toUpperCase();return '<'+h+'>'};
- const approx=(s,size)=>[...s].reduce((a,c)=>a+(c.codePointAt(0)>0x600?0.55:0.45),0)*size;
- // Vector path for dark modules (bottom-left origin)
+ // Compact label ~32mm wide. 1mm = 2.83465pt
+ const mm=v=>+(v*2.83465).toFixed(3);
+ const pageW=mm(32), margin=mm(1.2), qrSize=pageW-margin*2, mod=qrSize/n;
+ const sn=e.serial?('SN: '+String(e.serial)).trim():'';
+ const name=String(e.name||'').trim(), code=String(e.code||'').trim();
+ const label=(name+(code?'  '+code:'')).trim();
+ // ~0.5mm gaps
+ const gap=mm(0.5), snH=sn?mm(2.6):0, textH=mm(3.4);
+ const pageH=margin+snH+(sn?gap:0)+qrSize+gap+textH+margin;
+ const qrY=margin+textH+gap; // bottom-left origin: QR sits above text band
+
+ // Vector modules
  let path='';
- const qrY=margin+lineH+gap;
  for(let y=0;y<n;y++){
   for(let x=0;x<n;x++){
    if(!q.isDark(y,x))continue;
@@ -2533,32 +2533,64 @@ window.downloadQRpdf=function(id){
    x+=w-1;
   }
  }
+
+ // Render text strips with browser fonts (Persian-safe), embed as tiny JPEG images
+ const makeTextImg=(text,pt,boxW,boxH)=>{
+  const scale=4; // sharp
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(2,Math.round(boxW*scale));
+  cv.height=Math.max(2,Math.round(boxH*scale));
+  const g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+  g.fillStyle='#000';
+  g.textAlign='center';g.textBaseline='middle';
+  g.font='bold '+Math.round(pt*scale)+'px Tahoma,Arial,sans-serif';
+  g.fillText(text,cv.width/2,cv.height/2,cv.width-4*scale);
+  const hex=[...atob(cv.toDataURL('image/jpeg',0.92).split(',')[1])].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>';
+  return{w:cv.width,h:cv.height,hex};
+ };
+
  const ops=['1 1 1 rg 0 0 '+pageW.toFixed(2)+' '+pageH.toFixed(2)+' re f','0 0 0 rg'];
  if(path)ops.push(path+'f');
- if(sn){
-  const sw=approx(sn,6.2);
-  ops.push('BT /F1 6.2 Tf '+(pageW/2-sw/2).toFixed(2)+' '+(pageH-margin-mm(2.2)).toFixed(2)+' Td '+u16(sn)+' Tj ET');
+
+ // Image placements: PDF y from bottom
+ // Text band at bottom
+ const textImg=makeTextImg(label,7.2,pageW-margin*2,textH);
+ // SN near top
+ let snImg=null;
+ if(sn)snImg=makeTextImg(sn,6.2,pageW-margin*2,snH);
+
+ // Content: draw images with cm + Do
+ // Object numbers: 5 = text img, 6 = sn img (optional)
+ let imgOps='';
+ // text at bottom (margin above bottom edge)
+ imgOps+='q '+ (pageW-margin*2).toFixed(2)+' 0 0 '+textH.toFixed(2)+' '+margin.toFixed(2)+' '+margin.toFixed(2)+' cm /ImT Do Q\n';
+ if(snImg){
+  const snY=pageH-margin-snH;
+  imgOps+='q '+ (pageW-margin*2).toFixed(2)+' 0 0 '+snH.toFixed(2)+' '+margin.toFixed(2)+' '+snY.toFixed(2)+' cm /ImS Do Q\n';
  }
- const label=(name+(code?'  '+code:'')).trim();
- const lw=approx(label,7);
- ops.push('BT /F1 7 Tf '+(pageW/2-lw/2).toFixed(2)+' '+(margin+mm(0.6)).toFixed(2)+' Td '+u16(label)+' Tj ET');
- const stream=ops.join('\n');
+ const stream=ops.join('\n')+'\n'+imgOps;
  const enc=new TextEncoder();
  const objs=[];
+ const xobjects=snImg?'/ImT 5 0 R /ImS 6 0 R':'/ImT 5 0 R';
  objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
  objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
- objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageW.toFixed(2)+' '+pageH.toFixed(2)+'] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>';
+ objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageW.toFixed(2)+' '+pageH.toFixed(2)+'] /Resources << /XObject << '+xobjects+' >> >> /Contents 4 0 R >>';
  objs[4]='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream';
- // Type0 / Identity-H so UTF-16BE hex codes map to CIDs; viewers substitute a Unicode font for glyphs
- objs[5]='<< /Type /Font /Subtype /Type0 /BaseFont /Arial /Encoding /Identity-H /DescendantFonts [6 0 R] >>';
- objs[6]='<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Arial /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor 7 0 R /DW 1000 >>';
- objs[7]='<< /Type /FontDescriptor /FontName /Arial /Flags 32 /FontBBox [-665 -325 2000 1006] /ItalicAngle 0 /Ascent 905 /Descent -212 /CapHeight 716 /StemV 88 >>';
+ objs[5]='<< /Type /XObject /Subtype /Image /Width '+textImg.w+' /Height '+textImg.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length '+textImg.hex.length+' >>\nstream\n'+textImg.hex+'\nendstream';
+ if(snImg){
+  objs[6]='<< /Type /XObject /Subtype /Image /Width '+snImg.w+' /Height '+snImg.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length '+snImg.hex.length+' >>\nstream\n'+snImg.hex+'\nendstream';
+ }
  let pdf='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n',offsets=[0];
- for(let i=1;i<objs.length;i++){offsets[i]=enc.encode(pdf).length;pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+ for(let i=1;i<objs.length;i++){if(objs[i]==null)continue;offsets[i]=enc.encode(pdf).length;pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
  const xref=enc.encode(pdf).length;
- pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
- for(let i=1;i<objs.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
- pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ const size=objs.length;
+ pdf+='xref\n0 '+size+'\n0000000000 65535 f \n';
+ for(let i=1;i<size;i++){
+  if(objs[i]==null)pdf+='0000000000 65535 f \n';
+  else pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ }
+ pdf+='trailer\n<< /Size '+size+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([enc.encode(pdf)],{type:'application/pdf'}));
  a.href=url;a.download=(e.code||'equipment')+'-QR.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
@@ -2594,10 +2626,10 @@ window.showLabels=()=>{
   gap:0;overflow:hidden;text-align:center;padding:1mm;box-sizing:border-box;
   page-break-inside:avoid;break-inside:avoid;
 }
-.labels .sn{font-size:6.5pt;line-height:1.1;font-family:monospace;margin:0 0 0.4mm;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.labels .sn{font-size:6.5pt;line-height:1.05;font-family:monospace;margin:0 0 0.5mm;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .labels .qr{width:38mm;height:38mm;flex:0 0 auto;display:grid;place-items:center;margin:0}
 .labels .qr svg{width:38mm;height:38mm;display:block}
-.labels .meta{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:baseline;justify-content:center;gap:1.2mm;margin-top:2mm;max-width:100%;padding:0 0.5mm;box-sizing:border-box}
+.labels .meta{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:baseline;justify-content:center;gap:1mm;margin-top:0.5mm;max-width:100%;padding:0 0.5mm;box-sizing:border-box}
 .labels .meta b{font-size:8pt;line-height:1.15;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
 .labels .meta span{font-size:7.5pt;line-height:1.15;font-family:monospace;font-weight:700;flex:none}
 @media print{
@@ -2607,8 +2639,8 @@ window.showLabels=()=>{
 .paper.labels .sheet .grid{grid-template-columns:repeat(4,45mm)!important;grid-template-rows:repeat(6,43.5mm)!important;gap:2mm 3mm!important;justify-content:center;align-content:start}
 .paper.labels .grid .lb{border:.25mm solid #999!important;border-radius:2.5mm!important;padding:0.8mm!important;gap:0!important}
 .paper.labels .lb .qr,.paper.labels .lb .qr svg{width:31mm!important;height:31mm!important}
-.paper.labels .lb .sn{font-size:5.5pt!important;margin:0 0 0.3mm!important;line-height:1.05!important}
-.paper.labels .lb .meta{margin-top:2mm!important;gap:1mm!important}
+.paper.labels .lb .sn{font-size:5.5pt!important;margin:0 0 0.5mm!important;line-height:1.05!important}
+.paper.labels .lb .meta{margin-top:0.5mm!important;gap:0.8mm!important}
 .paper.labels .lb .meta b{font-size:6.5pt!important;line-height:1.1!important;white-space:nowrap!important;-webkit-line-clamp:1!important}
 .paper.labels .lb .meta span{font-size:6.5pt!important;font-weight:700;letter-spacing:.2mm;border:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>${h}</div>`;
@@ -3118,7 +3150,6 @@ const openEquipmentPicker=(onPick,onCancel)=>{
   search.type='search';search.className='eq-search';search.placeholder='جستجوی نام یا کد';
   search.setAttribute('autocomplete','off');
   search.setAttribute('inputmode','search');
-  // Intentionally no autofocus — keeps mobile keyboard closed
   m.body.insertBefore(search,m.l);
   const allOpts=[];
   equipment.filter(e=>e.type==='main').sort((a,b)=>num(a.code)-num(b.code)).forEach(main=>{
@@ -3151,23 +3182,32 @@ const openEquipmentPicker=(onPick,onCancel)=>{
 const dr=drawRows;
 drawRows=function(){
   dr();
-  document.querySelectorAll('#handover tbody td:nth-child(2) select').forEach(sel=>{
-    sel.hidden=true;sel.style.display='none';
-    // Remove previous custom button if re-drawing
-    const prev=sel.parentElement.querySelector('.eq-select-btn');
-    if(prev)prev.remove();
+  document.querySelectorAll('#handover tbody tr').forEach((tr,i)=>{
+    const td=tr.querySelector('td:nth-child(2)');
+    if(!td)return;
+    const sel=td.querySelector('select');
+    if(!sel)return;
+    // Fully neutralize native select so mobile never opens system picker
+    sel.tabIndex=-1;
+    sel.setAttribute('aria-hidden','true');
+    sel.style.cssText='position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important';
+    td.querySelectorAll('.eq-select-btn').forEach(x=>x.remove());
     const o=sel.selectedOptions[0];
-    const b=btn(o&&o.value?o.textContent:'انتخاب تجهیز ▾',()=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='pbtn eq-select-btn';
+    b.textContent=(o&&o.value)?o.textContent:'انتخاب تجهیز ▾';
+    b.addEventListener('click',ev=>{
+      ev.preventDefault();
+      ev.stopPropagation();
       openEquipmentPicker(id=>{
-        sel.value=id;
-        sel.dispatchEvent(new Event('change'));
-        // trigger existing onchange choose
-        if(typeof sel.onchange==='function')sel.onchange();
-        else sel.dispatchEvent(new Event('change'));
+        // Use choose() so name/condition fill correctly
+        if(typeof choose==='function') choose(i,id);
+        else{sel.value=id;handovers[i]&&(handovers[i].id=id);drawRows()}
       });
     });
-    b.className='pbtn eq-select-btn';
-    sel.after(b);
+    td.style.position='relative';
+    td.appendChild(b);
   });
 };
 drawRows();
@@ -3185,24 +3225,34 @@ const themed=['status','parent'].map(id=>{
   sel.style.display='none';sel.after(b);return sync;
 });
 const om=openModal;openModal=function(t,id){om(t,id);themed.forEach(f=>f?.())};
-// Fix add equipment: open picker first; only add row after selection; cancel adds nothing
+// افزودن تجهیز: فقط باز کردن پنجره؛ بدون انتخاب هیچ ردیفی اضافه/تغییر نکند
 const addEquipBtn=document.getElementById('addEquipBtn')||[...document.querySelectorAll('#handover button')].find(b=>/افزودن تجهیز/.test(b.textContent));
 if(addEquipBtn){
   addEquipBtn.onclick=null;
   addEquipBtn.removeAttribute('onclick');
-  addEquipBtn.addEventListener('click',e=>{
+  // clone to drop any leftover listeners
+  const fresh=addEquipBtn.cloneNode(true);
+  addEquipBtn.parentNode.replaceChild(fresh,addEquipBtn);
+  fresh.addEventListener('click',e=>{
     e.preventDefault();
-    e.stopPropagation();
+    e.stopImmediatePropagation();
     openEquipmentPicker(id=>{
-      addRow({id});
-      const row=handovers[handovers.length-1];
-      if(row&&typeof fillRow==='function')try{fillRow(row)}catch(err){}
-      drawRows();
+      // اگر ردیف خالی هست همان را پر کن؛ وگرنه ردیف جدید بساز
+      const empty=handovers.findIndex(r=>!r.id);
+      if(empty>=0 && typeof choose==='function'){
+        choose(empty,id);
+      }else{
+        addRow({id});
+        const row=handovers[handovers.length-1];
+        if(row&&typeof fillRow==='function')try{fillRow(row)}catch(err){}
+        drawRows();
+      }
     });
   });
 }
 
 document.querySelector('#records .head')?.append(btn('👥 افراد',show));
+
 
 }
 </script>
@@ -3218,38 +3268,74 @@ document.querySelector('#records .head')?.append(btn('👥 افراد',show));
 
 <style>
 /* People picker + equipment picker redesign */
-.eq-pick-wrap{align-items:center;padding:16px}
-.eq-pick{width:min(440px,100%);max-height:min(80vh,640px);display:flex;flex-direction:column;overflow:hidden;border-radius:18px!important;padding:0!important;border:1px solid var(--ln,#e4ddd3);background:var(--sf,#fffcf7);color:var(--tx,#1c1916);box-shadow:0 16px 48px #0003}
-.eq-pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--ln,#e4ddd3);flex:none}
-.eq-pick-head b{font-size:15px;font-weight:800}
-.eq-pick-x{width:36px;height:36px;border:0;border-radius:10px;background:var(--sf2,#f7f3ec);color:var(--tx);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.eq-pick-wrap{direction:rtl;align-items:center;padding:16px;box-sizing:border-box}
+.eq-pick{
+  width:min(440px,100%);max-height:min(80vh,640px);
+  display:flex;flex-direction:column;overflow:hidden;
+  border-radius:18px!important;padding:0!important;margin:0!important;
+  border:1px solid var(--ln,#e4ddd3)!important;
+  background:var(--sf,#fffcf7)!important;color:var(--tx,#1c1916);
+  box-shadow:0 16px 48px #0003;direction:rtl;text-align:right;
+  box-sizing:border-box;
+}
+.eq-pick-head{
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+  gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln,#e4ddd3);flex:none;
+  box-sizing:border-box;min-height:52px;
+}
+.eq-pick-head b{font-size:15px;font-weight:800;flex:1;min-width:0;text-align:right;line-height:1.3}
+.eq-pick-x{
+  width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;
+  border:0;border-radius:10px;background:var(--sf2,#f7f3ec);color:var(--tx);
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;flex:none;padding:0;margin:0;line-height:0;
+  box-sizing:border-box;
+}
+.eq-pick-x svg{width:18px;height:18px;display:block}
 .eq-pick-x:hover{filter:brightness(.96)}
-.eq-pick-body{flex:1;min-height:0;overflow:auto;padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.eq-pick-body{flex:1;min-height:0;overflow:auto;padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
 .eq-search{width:100%;box-sizing:border-box;height:44px;border:1px solid var(--ln,#e4ddd3);border-radius:12px;padding:0 12px;background:var(--sf2,#f7f3ec);color:var(--tx);font:inherit;font-size:13px;outline:none}
 .eq-search:focus{outline:2px solid var(--ac,#8b4540);outline-offset:1px}
-.eq-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:right;border:1px solid var(--ln,#e4ddd3);border-radius:12px;background:var(--sf,#fffcf7);color:var(--tx);padding:12px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.eq-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:right;border:1px solid var(--ln,#e4ddd3);border-radius:12px;background:var(--sf,#fffcf7);color:var(--tx);padding:12px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,transform .12s;box-sizing:border-box}
 .eq-row:hover{background:var(--sf2,#f7f3ec);border-color:var(--ac,#8b4540)}
 .eq-row:active{transform:scale(.985)}
 .eq-row.is-disabled{opacity:.45;cursor:not-allowed}
 .eq-row-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .eq-row-badge{flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--danger-bg,#f8ebe8);color:var(--danger-tx,#9a3b34)}
-.person-row{display:flex;align-items:center;gap:6px;width:100%}
-.person-row .person-name{flex:1;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.picon{width:36px;height:36px;flex:none;display:grid;place-items:center;border:1px solid var(--ln,#e4ddd3);border-radius:10px;background:var(--sf2,#f7f3ec);color:var(--tx,#1c1916);padding:0;cursor:pointer}
-.picon:hover{border-color:var(--ac,#8b4540);color:var(--ac,#8b4540)}
+.person-row{
+  display:flex;flex-direction:row;align-items:center;gap:8px;width:100%;
+  box-sizing:border-box;padding:2px 0;
+}
+.person-row .person-name{
+  flex:1 1 auto;min-width:0;text-align:right;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  min-height:40px;height:40px;padding:0 12px;margin:0;
+  display:inline-flex;align-items:center;justify-content:flex-start;
+  border-radius:12px;box-sizing:border-box;
+}
+.person-row .picon{
+  width:36px;height:36px;min-width:36px;min-height:36px;
+  flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--ln,#e4ddd3);border-radius:10px;
+  background:var(--sf2,#f7f3ec);color:var(--tx,#1c1916);
+  padding:0;margin:0;line-height:0;cursor:pointer;box-sizing:border-box;
+}
+.person-row .picon svg{width:16px;height:16px;display:block;flex:none}
+.person-row .picon:hover{border-color:var(--ac,#8b4540);color:var(--ac,#8b4540)}
 .person-form{display:grid;gap:12px;padding:4px 0 8px}
 .person-field{display:grid;gap:6px;font-size:12px;font-weight:700}
 .person-field span{color:var(--mu,#6e675f)}
 .person-input{width:100%;box-sizing:border-box;height:46px;border:1px solid var(--ln,#e4ddd3);border-radius:12px!important;padding:0 12px;background:var(--sf2,#f7f3ec);color:var(--tx);font:inherit;font-size:14px}
 .person-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .person-actions .btn{min-height:44px;border-radius:12px}
-.eq-select-btn{width:100%;text-align:right}
+.eq-select-btn{width:100%;text-align:right;box-sizing:border-box}
+.eq-pick .plist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
 @media(max-width:600px){
   .eq-pick-wrap{align-items:flex-end;padding:0}
   .eq-pick{width:100%;max-height:88vh;border-radius:22px 22px 0 0!important;margin:0}
 }
 </style>
 
-<div style="text-align:center;font-size:11px;opacity:.6;padding:8px 0 110px">نسخه ۳۹</div>
+<div style="text-align:center;font-size:11px;opacity:.6;padding:8px 0 110px">نسخه ۴۰</div>
 </body>
 </html>
