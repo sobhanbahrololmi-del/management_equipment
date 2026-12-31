@@ -2512,8 +2512,8 @@ window.downloadQRpdf=function(id){
  ensure([id]);
  const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();const n=q.getModuleCount(),cv=document.createElement('canvas'),g=cv.getContext('2d'),u=500/(n+8);cv.width=600;cv.height=710;g.fillStyle='#fff';g.fillRect(0,0,600,710);g.fillStyle='#000';
  if(e.serial){g.textAlign='center';g.font='bold 30px Tahoma,Arial';g.fillText('SN: '+e.serial,300,38,560)}
- const qx=50,qy=65;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(qx+(x+4)*u,qy+(y+4)*u,u+.5,u+.5);
- g.textAlign='center';g.direction='rtl';g.font='bold 34px Tahoma,Arial';g.fillText(e.name+'  |  '+e.code,300,625,570);
+ const qx=50,qy=43;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(qx+(x+4)*u,qy+(y+4)*u,u+.5,u+.5);
+ g.textAlign='center';g.direction='rtl';g.font='bold 34px Tahoma,Arial';g.fillText(e.name+'  |  '+e.code,300,568,570);
  const hex=[...atob(cv.toDataURL('image/jpeg',.95).split(',')[1])].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>',content='q 85.04 0 0 100.63 0 0 cm /I Do Q';
  const enc=new TextEncoder();let objs=[];
  objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
@@ -2990,7 +2990,7 @@ const modal=title=>{const w=document.createElement('div');w.className='askwrap u
 const editPerson=(p,onSaved)=>{const d=modal('ویرایش اطلاعات فرد');d.l.innerHTML='';const fields=[['نام و نام خانوادگی',-1,p.name],['شماره تماس',2,p.v[2]],['کد ملی',1,p.v[1]],['سمت',0,p.v[0]]].map(([label,index,value])=>{const wrap=document.createElement('label');wrap.className='person-field';wrap.textContent=label;const input=document.createElement('input');input.value=value||'';input.placeholder=label;input.autocomplete='off';wrap.append(input);d.l.append(wrap);return{index,input}});const actions=document.createElement('div');actions.className='person-actions';actions.append(btn('انصراف',()=>d.close(),'person-cancel'),btn('ذخیره تغییرات',()=>{const name=fields[0].input.value.trim();if(!name){fields[0].input.focus();return}const v=[...p.v];fields.slice(1).forEach(f=>v[f.index]=f.input.value.trim());(DB.people||={})[name]={...(DB.people[p.name]||{}),v};if(name!==p.name)(DB.people[p.name]={...(DB.people[p.name]||{}),gone:Date.now()});saveDB();persist();d.close();onSaved?.()},'person-save'));d.l.append(actions)};
 G.forEach(k=>{const inp=document.getElementById(k[0]);if(!inp)return;const w=document.createElement('div');w.className='pwrap person-input-wrap';inp.before(w);w.append(inp,btn('⌄',e=>{e.preventDefault();const m=modal('انتخاب فرد');const list=()=>{m.l.textContent='';const P=people();if(!P.length){m.l.textContent='هنوز فردی ثبت نشده است';return}P.forEach(p=>{const row=document.createElement('div');row.className='person-row';const pick=btn(p.name,()=>{inp.value=p.name;k.slice(1).forEach((f,i)=>{const el=f&&document.getElementById(f);if(el)el.value=p.v[i]});m.close()},'person-name');const edit=btn('✎',()=>editPerson(p,list),'person-icon edit');edit.title='ویرایش';edit.setAttribute('aria-label','ویرایش '+p.name);const del=btn('×',async()=>{if(!await uiAsk('فرد «'+p.name+'» از فهرست حذف شود؟ رسیدهای قبلی باقی می‌مانند.'))return;(DB.people||={})[p.name]={...DB.people[p.name],gone:Date.now()};saveDB();persist();list()},'person-icon delete');del.title='حذف';del.setAttribute('aria-label','حذف '+p.name);row.append(pick,edit,del);m.l.append(row)})};list()} ,'person-dropdown'))});
 const show=()=>{openX('افراد','<div class="plist" id="pp" style="max-height:none"></div>');const c=document.getElementById('pp');people().forEach(p=>{const mine=p.list.filter(h=>(h.receiver||'').trim()===p.name);c.append(btn(p.name,()=>{openX(p.name,'<p></p><div class="plist" style="max-height:none"></div>');const x=document.getElementById('xb');x.querySelector('p').textContent=[p.v[2],p.v[1]].filter(Boolean).join(' · ');p.list.forEach(h=>x.querySelector('.plist').append(btn(h.no+' · '+(h.date||'')+' · '+((h.receiver||'').trim()===p.name?'گیرنده':'تحویل‌دهنده'),()=>detail(h.id))))}))});if(!c.children.length)c.textContent='هنوز شخصی ثبت نشده است'};
-const dr=drawRows;drawRows=function(){dr();document.querySelectorAll('#handover tbody td:nth-child(2) select').forEach(sel=>{if(sel.dataset.customPicker)return;sel.dataset.customPicker='1';sel.hidden=true;sel.style.display='none';const wrap=document.createElement('div');wrap.className='equipment-picker-wrap';const current=()=>sel.selectedOptions[0]?.textContent||'انتخاب تجهیز';const trigger=btn(current()+'  ▾',()=>{const m=modal('انتخاب تجهیز');const q=document.createElement('input');q.className='equipment-search';q.placeholder='جستجوی نام یا کد تجهیز';q.setAttribute('aria-label','جستجوی تجهیز');m.l.before(q);const list=()=>{m.l.textContent='';const options=[...sel.options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q.value.toLowerCase()));if(!options.length){m.l.textContent='تجهیزی با این مشخصات پیدا نشد';return}options.forEach(o=>{const b=btn(o.textContent,()=>{m.close();sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));trigger.textContent=current()+'  ▾'},'equipment-option');b.disabled=o.disabled;m.l.append(b)})};q.oninput=list;list();setTimeout(()=>q.focus(),80)},'equipment-picker-trigger');wrap.append(trigger);sel.after(wrap)})};drawRows();
+const dr=drawRows;drawRows=function(){dr();document.querySelectorAll('#handover tbody td:nth-child(2) select').forEach(sel=>{if(sel.dataset.customPicker)return;sel.dataset.customPicker='1';sel.hidden=true;sel.style.display='none';const wrap=document.createElement('div');wrap.className='equipment-picker-wrap';const current=()=>sel.selectedOptions[0]?.textContent||'انتخاب تجهیز';const trigger=btn(current()+'  ▾',()=>{const m=modal('انتخاب تجهیز');const q=document.createElement('input');q.className='equipment-search';q.placeholder='جستجوی نام یا کد تجهیز';q.setAttribute('aria-label','جستجوی تجهیز');m.l.before(q);const list=()=>{m.l.textContent='';const options=[...sel.options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q.value.toLowerCase()));if(!options.length){m.l.textContent='تجهیزی با این مشخصات پیدا نشد';return}options.forEach(o=>{const b=btn(o.textContent,()=>{m.close();sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));trigger.textContent=current()+'  ▾'},'equipment-option');b.disabled=o.disabled;m.l.append(b)})};q.oninput=list;list()},'equipment-picker-trigger');wrap.append(trigger);sel.after(wrap)})};drawRows();
 [...document.querySelectorAll('#handover button')].filter(b=>/اسکن QR/.test(b.textContent)).forEach(b=>b.style.margin='6px 8px');
 const themed=['status','parent'].map(id=>{const sel=document.getElementById(id);if(!sel)return;const b=btn('',e=>{e.preventDefault();const m=modal('انتخاب');[...sel.options].filter(o=>o.value).forEach(o=>m.l.append(btn(o.textContent,()=>{sel.value=o.value;sel.dispatchEvent(new Event('change'));sync();m.close()})))}),sync=()=>b.textContent=(sel.selectedOptions[0]?.textContent||'انتخاب')+' ▾';sel.style.display='none';sel.after(b);return sync});
 const om=openModal;openModal=function(t,id){om(t,id);themed.forEach(f=>f?.())};
@@ -3039,6 +3039,36 @@ document.querySelector('#records .head')?.append(btn('👥 افراد',show))}
 .equipment-option:active,.person-name:active{background:var(--sf)}
 @media(max-width:600px){.ux-modal{align-items:flex-end;padding:0}.ux-dialog{width:100%;max-height:86dvh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.ux-modal-head{padding:15px 17px}.ux-modal-body{padding:12px 14px 18px}.person-row{gap:6px}.person-icon{width:36px;min-width:36px;height:36px}}
 html[data-theme="dark"] .person-icon.delete{color:#e18b85}
+</style>
+
+
+<style id="picker-alignment-and-qr-spacing-fix">
+.ux-dialog,.ux-dialog *{box-sizing:border-box}
+.ux-modal-head{position:relative;direction:rtl;justify-content:flex-start;min-height:62px;padding:14px 16px}
+.ux-modal-head b{display:block;flex:1;min-width:0;text-align:right;padding-right:48px;line-height:1.5}
+.ux-modal-head .ux-close{position:absolute;right:14px;left:auto;top:50%;transform:translateY(-50%);display:grid;place-items:center;margin:0;padding:0;line-height:1}
+.ux-modal-body{width:100%;min-width:0;direction:rtl;align-self:stretch}
+.person-row{width:100%;min-width:0;display:flex;direction:rtl;align-items:center;justify-content:stretch;gap:6px;padding:6px}
+.person-row .person-name{flex:1 1 auto;width:auto;min-width:0;max-width:none;display:flex;align-items:center;min-height:40px;padding:7px 10px;text-align:right;justify-content:flex-start;line-height:1.5}
+.person-row .person-icon{flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;margin:0;display:grid;place-items:center;border-radius:10px;font-size:17px;line-height:1}
+.person-row .person-icon.delete{font-size:19px}
+.person-actions{width:100%;display:flex;direction:rtl;align-items:stretch;gap:9px}
+.person-actions .pbtn{flex:1 1 0;width:auto;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.person-actions .person-save{flex:1.2 1 0}
+.person-field{width:100%;min-width:0}
+.person-field input{width:100%;max-width:100%;display:block}
+.equipment-search{display:block;flex:0 0 auto;width:calc(100% - 28px)!important;max-width:calc(100% - 28px);min-width:0;height:46px;margin:12px 14px 4px!important;padding:10px 13px!important;border-radius:13px!important;direction:rtl;text-align:right;box-sizing:border-box!important;appearance:none;-webkit-appearance:none}
+.equipment-picker-wrap,.equipment-picker-trigger{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.equipment-option{box-sizing:border-box;max-width:100%;margin:0;text-align:right;direction:rtl}
+@media(max-width:600px){
+ .ux-modal{inset:0;width:100%;max-width:100%;padding:0!important;align-items:flex-end;justify-content:center;overflow:hidden}
+ .ux-dialog{width:100%!important;max-width:100%!important;margin:0!important;border-radius:22px 22px 0 0;max-height:86dvh;overflow:hidden}
+ .ux-modal-head{width:100%;padding:14px 16px}
+ .ux-modal-body{padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+ .person-row{padding:5px}
+ .person-row .person-icon{flex-basis:32px;width:32px;min-width:32px;height:32px;min-height:32px}
+ .person-actions{gap:8px}
+}
 </style>
 
 </body>
