@@ -941,10 +941,10 @@ function printCurrent(){
     .labels header{text-align:center}
     .labels h2{margin:0;font-size:12pt;line-height:1.2}
     .labels .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:2.2mm;width:100%}
-    .labels .lb{min-height:0;border:1px solid #111;border-radius:2.5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.35mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;break-inside:avoid}
-    .labels .qr,.labels .qr svg{width:38mm;height:38mm;display:block}
-    .labels b{font-size:9pt;line-height:1.2;padding:0 1mm}
-    .labels span{font-size:8.5pt;font-family:monospace}
+    .labels .lb{min-height:0;border:1px solid #111;border-radius:2.2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.2mm;overflow:hidden;text-align:center;padding:0.9mm 1mm;box-sizing:border-box;break-inside:avoid}
+    .labels .qr,.labels .qr svg{width:36mm;height:36mm;display:block}
+    .labels b{font-size:7.5pt;line-height:1.05;padding:0}
+    .labels span{font-size:7pt;font-family:monospace}
     @page{size:${pageSize};margin:${pageMargin}}
     @media print{
       html,body,.print-root{margin:0;padding:0}
@@ -955,24 +955,7 @@ function printCurrent(){
   `;
   const doc=frame.contentDocument||frame.contentWindow.document;
   doc.open();
-  doc.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>'+css+DOCCSS+PRINTFIX+'</style></head><body><div class="print-root">'+[...paperHolder.querySelectorAll(':scope>.paper')].map(n=>n.outerHTML).join('')+'</div>
-<style id="v41-picker-and-label-refinement">
-/* Preserve a generous, balanced dialog instead of a compressed bottom sheet. */
-.ux-modal.equipment-modal{align-items:center!important}
-.ux-dialog.equipment-select-dialog{width:min(560px,calc(100vw - 32px))!important;min-height:420px;max-height:min(78dvh,680px)!important;border-radius:22px!important}
-.ux-dialog.equipment-select-dialog .ux-modal-head{min-height:64px;flex:0 0 64px}
-.ux-dialog.equipment-select-dialog .ux-modal-body{flex:1;min-height:0;overflow:auto;align-content:start;padding:14px 18px 20px}
-.ux-dialog.equipment-select-dialog .equipment-option{width:100%;margin:0;min-height:52px;padding:12px 15px;text-align:right;direction:rtl;border-radius:13px}
-.ux-dialog.equipment-select-dialog .equipment-search{width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;margin:12px 18px 8px!important;height:48px}
-@media(max-width:600px){
- .ux-modal.equipment-modal{align-items:center!important;padding:14px!important}
- .ux-dialog.equipment-select-dialog{width:100%!important;min-height:min(64dvh,560px)!important;max-height:82dvh!important;border-radius:22px!important;margin:auto!important}
- .ux-dialog.equipment-select-dialog .ux-modal-body{padding:14px 14px 20px}
- .ux-dialog.equipment-select-dialog .equipment-search{width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important;margin:12px 14px 8px!important}
-}
-</style>
-
-</body></html>');
+  doc.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>چاپ</title><style>'+css+DOCCSS+PRINTFIX+'</style></head><body><div class="print-root">'+[...paperHolder.querySelectorAll(':scope>.paper')].map(n=>n.outerHTML).join('')+'</div></body></html>');
   doc.close();
 if(!isReport&&!isLabels){frame.style.width='190mm';frame.style.height='297mm';paginate(doc)}
   setTimeout(()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){window.print()}},200);
@@ -2527,21 +2510,44 @@ window.downloadQRpdf=function(id){
  const e=equipment.find(x=>x.id===id);if(!e)return;
  if(!site())return alert('برای ساخت QR، سامانه را از آدرس اینترنتی سایت (https) باز کنید.');
  ensure([id]);
- const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();const n=q.getModuleCount();
- const pageW=241,pageH=285,qrSize=190,unit=qrSize/n,left=(pageW-qrSize)/2,bottom=55;
- let ops='1 1 1 rg 0 0 '+pageW+' '+pageH+' re f\n0 0 0 rg\n';
- for(let y=0;y<n;y++){let run=-1;for(let x=0;x<=n;x++){const dark=x<n&&q.isDark(y,x);if(dark&&run<0)run=x;if(!dark&&run>=0){ops+=(left+run*unit).toFixed(3)+' '+(bottom+(n-1-y)*unit).toFixed(3)+' '+((x-run)*unit).toFixed(3)+' '+unit.toFixed(3)+' re f\n';run=-1}}}
- const makeText=(value,font)=>{const c=document.createElement('canvas');c.width=1800;c.height=200;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);if(value){g.fillStyle='#000';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font=font;g.fillText(value,900,100,1740)}const raw=atob(c.toDataURL('image/jpeg',.99).split(',')[1]);return Uint8Array.from(raw,z=>z.charCodeAt(0))};
- const top=makeText(e.serial?'SN: '+e.serial:'','bold 76px Tahoma,Arial'),cap=makeText(e.name+'  |  '+e.code,'bold 76px Tahoma,Arial');
- const enc=new TextEncoder(),content='q '+(pageW/1800)+' 0 0 '+(pageW/1800)+' 0 251 cm /S Do Q\nq '+(pageW/1800)+' 0 0 '+(pageW/1800)+' 0 22 cm /T Do Q\n'+ops;
- const objs={1:'<< /Type /Catalog /Pages 2 0 R >>',2:'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',3:'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageW+' '+pageH+'] /Resources << /XObject << /S 5 0 R /T 6 0 R >> >> /Contents 4 0 R >>',4:'<< /Length '+enc.encode(content).length+' >>\nstream\n'+content+'endstream'};
- const pdfParts=[enc.encode('%PDF-1.4\n')],offsets=[0];let length=pdfParts[0].length;
- for(let i=1;i<=4;i++){offsets[i]=length;const b=enc.encode(i+' 0 obj\n'+objs[i]+'\nendobj\n');pdfParts.push(b);length+=b.length}
- const addImage=(num,data)=>{offsets[num]=length;const h=enc.encode(num+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 1800 /Height 200 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>\nstream\n');const t=enc.encode('\nendstream\nendobj\n');pdfParts.push(h,data,t);length+=h.length+data.length+t.length};
- addImage(5,top);addImage(6,cap);
- const xref=length;let xr='xref\n0 7\n0000000000 65535 f \n';for(let i=1;i<=6;i++)xr+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
- pdfParts.push(enc.encode(xr+'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF'));
- const a=document.createElement('a'),url=URL.createObjectURL(new Blob(pdfParts,{type:'application/pdf'}));a.href=url;a.download=(e.code||'equipment')+'-QR.pdf';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ const q=new QR(-1,QRLevel.M);q.addData(link(id));q.make();
+ const n=q.getModuleCount(), margin=4, modules=n+margin*2;
+ const pageW=102.05, pageH=118;
+ const qrSize=80, qrX=(pageW-qrSize)/2, qrTop=e.serial?16:8;
+ const cell=qrSize/modules;
+ let paths='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x)){
+  const px=(qrX+(x+margin)*cell).toFixed(3);
+  const py=(pageH-(qrTop+(y+margin+1)*cell)).toFixed(3);
+  paths+=px+' '+py+' '+cell.toFixed(3)+' '+cell.toFixed(3)+' re\n';
+ }
+ const escPdf=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+ const sn=e.serial?('SN: '+String(e.serial)):'';
+ const code=String(e.code||''), name=String(e.name||'');
+ /* Caption image (supports Persian) sits tightly under the vector QR */
+ const cv=document.createElement('canvas');cv.width=640;cv.height=64;const g=cv.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,640,64);g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';
+ g.direction='rtl';g.font='bold 26px Tahoma,Arial,sans-serif';
+ g.fillText((name?name+'  ·  ':'')+code,320,32,620);
+ const jpg=cv.toDataURL('image/jpeg',0.93).split(',')[1];
+ const bin=atob(jpg);let hex='';for(let i=0;i<bin.length;i++)hex+=bin.charCodeAt(i).toString(16).padStart(2,'0');hex+='>';
+ const imgW=84, imgH=8.4, imgX=(pageW-imgW)/2, imgY=pageH-(qrTop+qrSize+11);
+ const snOps=sn?('BT /F1 7 Tf 0 0 0 rg\n'+((pageW-sn.length*3.9)/2).toFixed(2)+' '+(pageH-qrTop+5).toFixed(2)+' Td ('+escPdf(sn)+') Tj\nET\n'):'';
+ const content='q\n0 0 0 rg\n'+paths+'f\nQ\n'+snOps+'q '+imgW+' 0 0 '+imgH+' '+imgX.toFixed(2)+' '+imgY.toFixed(2)+' cm /Im1 Do Q\n';
+ const enc=new TextEncoder();const objs=[];
+ objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
+ objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+ objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageW+' '+pageH+'] /Resources << /Font << /F1 5 0 R >> /XObject << /Im1 6 0 R >> >> /Contents 4 0 R >>';
+ objs[4]='<< /Length '+enc.encode(content).length+' >>\nstream\n'+content+'\nendstream';
+ objs[5]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+ objs[6]='<< /Type /XObject /Subtype /Image /Width 640 /Height 64 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length '+hex.length+' >>\nstream\n'+hex+'\nendstream';
+ let pdf='%PDF-1.4\n%'+String.fromCharCode(0xE2,0xE3,0xCF,0xD3)+'\n',offsets=[0];
+ for(let i=1;i<objs.length;i++){offsets[i]=enc.encode(pdf).length;pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+ const xref=enc.encode(pdf).length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+ for(let i=1;i<objs.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([enc.encode(pdf)],{type:'application/pdf'}));
+ a.href=url;a.download=(e.code||'equipment')+'-QR.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 window.showLabels=()=>{
  if(!site())return alert('برای ساخت QR، سامانه را از آدرس اینترنتی سایت (https) باز کنید.');
@@ -2570,29 +2576,29 @@ window.showLabels=()=>{
   gap:2.2mm;width:100%;
 }
 .labels .lb{
-  min-height:0;border:1px solid #111;border-radius:2.5mm;
+  min-height:0;border:1px solid #111;border-radius:2.2mm;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:0.35mm;overflow:hidden;text-align:center;padding:1.2mm;box-sizing:border-box;
+  gap:0.2mm;overflow:hidden;text-align:center;padding:0.9mm 1mm 1mm;box-sizing:border-box;
   page-break-inside:avoid;break-inside:avoid;
 }
-.labels .qr{width:38mm;height:38mm;flex:0 0 auto;display:grid;place-items:center}
-.labels .qr svg{width:38mm;height:38mm;display:block}
-.labels .lb-sn{font-size:7pt;line-height:1.05;font-family:monospace;font-weight:700;min-height:2.2mm}
-.labels .lb-caption{width:100%;display:flex;align-items:center;justify-content:center;gap:1.2mm;white-space:nowrap;min-width:0;line-height:1.15}
-.labels .lb-caption b{font-size:8pt;line-height:1.15;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.labels .lb-caption i{font-style:normal;font-size:7pt;color:#555}
-.labels .lb-caption span{font-size:7.5pt;line-height:1.1;font-family:monospace;font-weight:700}
+.labels .qr{width:36mm;height:36mm;flex:0 0 auto;display:grid;place-items:center;margin:0}
+.labels .qr svg{width:36mm;height:36mm;display:block}
+.labels .lb-sn{font-size:6.5pt;line-height:1;font-family:monospace;font-weight:700;min-height:0;margin:0 0 0.15mm;letter-spacing:.1mm}
+.labels .lb-caption{width:100%;display:flex;align-items:center;justify-content:center;gap:0.8mm;white-space:nowrap;min-width:0;line-height:1.05;margin-top:0.15mm}
+.labels .lb-caption b{font-size:7.5pt;line-height:1.05;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.labels .lb-caption i{font-style:normal;font-size:6.5pt;color:#555;flex:none}
+.labels .lb-caption span{font-size:7pt;line-height:1;font-family:monospace;font-weight:700;flex:none}
 @media print{
   .paper.labels{width:210mm!important;margin:0!important;box-shadow:none!important}
   .labels .sheet{width:210mm;height:297mm;margin:0;padding:7mm 8mm 6mm}
 }
 .paper.labels .sheet .grid{grid-template-columns:repeat(4,45mm)!important;grid-template-rows:repeat(6,43.5mm)!important;gap:2mm 3mm!important;justify-content:center;align-content:start}
-.paper.labels .grid .lb{border:.25mm solid #999!important;border-radius:3mm!important;padding:1mm!important;gap:.3mm!important}
-.paper.labels .lb .qr,.paper.labels .lb .qr svg{width:31mm!important;height:31mm!important}
-.paper.labels .lb-sn{font-size:6.2pt!important;min-height:2mm}
-.paper.labels .lb-caption{gap:1mm!important}
-.paper.labels .lb-caption b{font-size:7pt!important;max-width:64%!important;display:block!important}
-.paper.labels .lb-caption span{font-size:6.8pt!important;font-weight:700;letter-spacing:.15mm}
+.paper.labels .grid .lb{border:.25mm solid #999!important;border-radius:2.2mm!important;padding:0.8mm 0.9mm!important;gap:0.15mm!important}
+.paper.labels .lb .qr,.paper.labels .lb .qr svg{width:32mm!important;height:32mm!important}
+.paper.labels .lb-sn{font-size:6pt!important;min-height:0!important;margin:0!important}
+.paper.labels .lb-caption{gap:0.7mm!important;margin-top:0.1mm!important}
+.paper.labels .lb-caption b{font-size:6.8pt!important;max-width:60%!important;display:inline!important;white-space:nowrap!important}
+.paper.labels .lb-caption span{font-size:6.5pt!important;font-weight:700;letter-spacing:.12mm}
 </style>${h}</div>`;
  overlay.classList.add('show');
  /* fit preview without shifting RTL content */
@@ -3004,40 +3010,49 @@ const people=()=>{const P=new Map();[...DB.handovers].reverse().forEach(h=>G.for
 const btn=(t,f,cls='')=>{const b=document.createElement('button');b.type='button';b.className='pbtn '+cls;b.textContent=t;b.onclick=f;return b};
 const modal=title=>{const w=document.createElement('div');w.className='askwrap ux-modal';w.innerHTML='<div class="askbox ux-dialog" role="dialog" aria-modal="true"><div class="ux-modal-head"><b></b><button type="button" class="ux-close" aria-label="بستن">×</button></div><div class="plist ux-modal-body"></div></div>';w.querySelector('.ux-modal-head b').textContent=title;const box=w.firstChild,l=box.querySelector('.plist'),close=()=>w.remove();box.querySelector('.ux-close').onclick=close;w.onclick=e=>{if(e.target===w)close()};addEventListener('hashchange',close,{once:true});document.body.append(w);return{l,close,box}};
 const editPerson=(p,onSaved)=>{const d=modal('ویرایش اطلاعات فرد');d.l.innerHTML='';const fields=[['نام و نام خانوادگی',-1,p.name],['شماره تماس',2,p.v[2]],['کد ملی',1,p.v[1]],['سمت',0,p.v[0]]].map(([label,index,value])=>{const wrap=document.createElement('label');wrap.className='person-field';wrap.textContent=label;const input=document.createElement('input');input.value=value||'';input.placeholder=label;input.autocomplete='off';wrap.append(input);d.l.append(wrap);return{index,input}});const actions=document.createElement('div');actions.className='person-actions';actions.append(btn('انصراف',()=>d.close(),'person-cancel'),btn('ذخیره تغییرات',()=>{const name=fields[0].input.value.trim();if(!name){fields[0].input.focus();return}const v=[...p.v];fields.slice(1).forEach(f=>v[f.index]=f.input.value.trim());(DB.people||={})[name]={...(DB.people[p.name]||{}),v};if(name!==p.name)(DB.people[p.name]={...(DB.people[p.name]||{}),gone:Date.now()});saveDB();persist();d.close();onSaved?.()},'person-save'));d.l.append(actions)};
-G.forEach(k=>{const inp=document.getElementById(k[0]);if(!inp)return;const w=document.createElement('div');w.className='pwrap person-input-wrap';inp.before(w);w.append(inp,btn('⌄',e=>{e.preventDefault();const m=modal('انتخاب فرد');const list=()=>{m.l.textContent='';const P=people();if(!P.length){m.l.textContent='هنوز فردی ثبت نشده است';return}P.forEach(p=>{const row=document.createElement('div');row.className='person-row';const pick=btn(p.name,()=>{inp.value=p.name;k.slice(1).forEach((f,i)=>{const el=f&&document.getElementById(f);if(el)el.value=p.v[i]});m.close()},'person-name');const edit=btn('✎',()=>editPerson(p,list),'person-icon edit');edit.title='ویرایش';edit.setAttribute('aria-label','ویرایش '+p.name);const del=btn('×',async()=>{if(!await uiAsk('فرد «'+p.name+'» از فهرست حذف شود؟ رسیدهای قبلی باقی می‌مانند.'))return;(DB.people||={})[p.name]={...DB.people[p.name],gone:Date.now()};saveDB();persist();list()},'person-icon delete');del.title='حذف';del.setAttribute('aria-label','حذف '+p.name);row.append(pick,edit,del);m.l.append(row)})};list()} ,'person-dropdown'))});
+G.forEach(k=>{const inp=document.getElementById(k[0]);if(!inp)return;const w=document.createElement('div');w.className='pwrap person-input-wrap';inp.before(w);w.append(inp,btn('⌄',e=>{e.preventDefault();const m=modal('انتخاب فرد');const list=()=>{m.l.textContent='';const P=people();if(!P.length){m.l.textContent='هنوز فردی ثبت نشده است';return}P.forEach(p=>{const row=document.createElement('div');row.className='person-row';const pick=btn(p.name,()=>{inp.value=p.name;k.slice(1).forEach((f,i)=>{const el=f&&document.getElementById(f);if(el)el.value=p.v[i]});m.close()},'person-name');const edit=btn('',()=>editPerson(p,list),'person-icon edit');edit.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';edit.title='ویرایش';edit.setAttribute('aria-label','ویرایش '+p.name);const del=btn('',async()=>{if(!await uiAsk('فرد «'+p.name+'» از فهرست حذف شود؟ رسیدهای قبلی باقی می‌مانند.'))return;(DB.people||={})[p.name]={...DB.people[p.name],gone:Date.now()};saveDB();persist();list()},'person-icon delete');del.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';del.title='حذف';del.setAttribute('aria-label','حذف '+p.name);row.append(pick,edit,del);m.l.append(row)})};list()} ,'person-dropdown'))});
 const show=()=>{openX('افراد','<div class="plist" id="pp" style="max-height:none"></div>');const c=document.getElementById('pp');people().forEach(p=>{const mine=p.list.filter(h=>(h.receiver||'').trim()===p.name);c.append(btn(p.name,()=>{openX(p.name,'<p></p><div class="plist" style="max-height:none"></div>');const x=document.getElementById('xb');x.querySelector('p').textContent=[p.v[2],p.v[1]].filter(Boolean).join(' · ');p.list.forEach(h=>x.querySelector('.plist').append(btn(h.no+' · '+(h.date||'')+' · '+((h.receiver||'').trim()===p.name?'گیرنده':'تحویل‌دهنده'),()=>detail(h.id))))}))});if(!c.children.length)c.textContent='هنوز شخصی ثبت نشده است'};
-const dr=drawRows;drawRows=function(){dr();document.querySelectorAll('#handover tbody td:nth-child(2) select').forEach(sel=>{if(sel.dataset.customPicker)return;sel.dataset.customPicker='1';sel.hidden=true;sel.style.display='none';const wrap=document.createElement('div');wrap.className='equipment-picker-wrap';const current=()=>sel.selectedOptions[0]?.textContent||'انتخاب تجهیز';const trigger=btn(current()+'  ▾',()=>{const m=modal('انتخاب تجهیز');m.box.classList.add('equipment-select-dialog');m.box.closest('.ux-modal')?.classList.add('equipment-modal');let didChoose=false;const originalClose=m.close;m.close=()=>{originalClose();if(!didChoose&&sel.value===''){const ix=[...document.querySelectorAll('#handover tbody tr')].indexOf(sel.closest('tr'));if(ix>=0){handovers.splice(ix,1);drawRows()}}};const modalNode=m.box.closest('.ux-modal');modalNode?.addEventListener('click',()=>setTimeout(()=>{if(!didChoose&&sel.value===''){const ix=[...document.querySelectorAll('#handover tbody tr')].indexOf(sel.closest('tr'));if(ix>=0){handovers.splice(ix,1);drawRows()}}},0),true);const q=document.createElement('input');q.className='equipment-search';q.placeholder='جستجوی نام یا کد تجهیز';q.setAttribute('aria-label','جستجوی تجهیز');m.l.before(q);const list=()=>{m.l.textContent='';const options=[...sel.options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q.value.toLowerCase()));if(!options.length){m.l.textContent='تجهیزی با این مشخصات پیدا نشد';return}options.forEach(o=>{const b=btn(o.textContent,()=>{didChoose=true;sel.value=o.value;m.close();sel.dispatchEvent(new Event('change',{bubbles:true}));trigger.textContent=current()+'  ▾'},'equipment-option');b.disabled=o.disabled;m.l.append(b)})};q.oninput=list;list()},'equipment-picker-trigger');wrap.append(trigger);sel.after(wrap)})};drawRows();
+const dr=drawRows;drawRows=function(){dr();document.querySelectorAll('#hcards select, #handover tbody td:nth-child(2) select').forEach(sel=>{if(sel.dataset.customPicker)return;sel.dataset.customPicker='1';sel.hidden=true;sel.style.display='none';const wrap=document.createElement('div');wrap.className='equipment-picker-wrap';const current=()=>sel.selectedOptions[0]?.textContent||'انتخاب تجهیز';const trigger=btn(current()+'  ▾',()=>{const m=modal('انتخاب تجهیز');const q=document.createElement('input');q.className='equipment-search';q.type='search';q.placeholder='جستجوی نام یا کد تجهیز';q.setAttribute('aria-label','جستجوی تجهیز');q.setAttribute('enterkeyhint','search');q.autocomplete='off';q.inputMode='search';m.l.before(q);const list=()=>{m.l.textContent='';const needle=q.value.trim().toLowerCase();const options=[...sel.options].filter(o=>o.value&&(!needle||o.textContent.toLowerCase().includes(needle)));if(!options.length){m.l.textContent='تجهیزی با این مشخصات پیدا نشد';return}options.forEach(o=>{const b=btn(o.textContent,()=>{m.close();sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));trigger.textContent=current()+'  ▾'},'equipment-option');b.disabled=o.disabled;m.l.append(b)})};q.oninput=list;list();/* no autofocus: prevent mobile keyboard on open */},'equipment-picker-trigger');wrap.append(trigger);sel.after(wrap)})};drawRows();
 [...document.querySelectorAll('#handover button')].filter(b=>/اسکن QR/.test(b.textContent)).forEach(b=>b.style.margin='6px 8px');
 const themed=['status','parent'].map(id=>{const sel=document.getElementById(id);if(!sel)return;const b=btn('',e=>{e.preventDefault();const m=modal('انتخاب');[...sel.options].filter(o=>o.value).forEach(o=>m.l.append(btn(o.textContent,()=>{sel.value=o.value;sel.dispatchEvent(new Event('change'));sync();m.close()})))}),sync=()=>b.textContent=(sel.selectedOptions[0]?.textContent||'انتخاب')+' ▾';sel.style.display='none';sel.after(b);return sync});
 const om=openModal;openModal=function(t,id){om(t,id);themed.forEach(f=>f?.())};
-[...document.querySelectorAll('#handover button')].filter(b=>/افزودن تجهیز/.test(b.textContent)).forEach(b=>b.addEventListener('click',()=>{[...document.querySelectorAll('#handover tbody tr td:nth-child(2) .equipment-picker-trigger')].pop()?.click()}));
+[...document.querySelectorAll('#handover button')].filter(b=>/افزودن تجهیز/.test(b.textContent)).forEach(b=>b.addEventListener('click',()=>{
+  /* only open picker for the newest empty row; closing without choice must not invent another row */
+  const triggers=[...document.querySelectorAll('#hcards .equipment-picker-trigger, #handover .equipment-picker-trigger')];
+  const last=triggers[triggers.length-1];if(last)last.click();
+}));
 document.querySelector('#records .head')?.append(btn('👥 افراد',show))}
 </script>
 <style>
-#modal .box{max-width:560px;width:100%;max-height:92dvh;margin:auto;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid var(--ln)}
-#modal .mhead{flex:none;align-items:center;padding:16px 18px;border-bottom:1px solid var(--ln)}
-#modal .mbody{flex:1;min-height:0;overflow:auto;padding:16px 18px}
+#modal .box{max-width:min(640px,96vw);width:100%;max-height:min(92dvh,920px);min-height:0;margin:auto;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid var(--ln)}
+#modal .mhead{flex:none;align-items:center;padding:16px 20px;border-bottom:1px solid var(--ln)}
+#modal .mbody{flex:1;min-height:0;overflow:auto;padding:18px 20px}
 #modal .mbody .field{grid-column:1/-1}#modal .mbody input:not([type=checkbox]),#modal .mbody textarea,#modal .mbody .pbtn{width:100%;box-sizing:border-box;min-height:46px}
-#modal .mfoot{flex:none;display:flex;gap:8px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln)}#modal .mfoot .btn{flex:1}
+#modal .mfoot{flex:none;display:flex;gap:10px;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln)}#modal .mfoot .btn{flex:1;min-height:46px}
 .askbox label{display:grid;gap:4px}
-@media(max-width:600px){#modal.show{align-items:flex-end;padding:0}#modal .box{border-radius:22px 22px 0 0;margin:0}}
+@media(max-width:600px){#modal.show{align-items:flex-end;padding:0}#modal .box{max-width:100%;width:100%;border-radius:22px 22px 0 0;margin:0;max-height:92dvh}}
 </style>
-<div style="text-align:center;font-size:11px;opacity:.6;padding:8px 0 110px">نسخه ۴۱</div>
+<div style="text-align:center;font-size:11px;opacity:.6;padding:8px 0 110px">نسخه ۴۰</div>
 
 <style id="compact-labels-and-polished-pickers">
 /* Compact printable equipment labels */
+.qr-preview{display:grid;place-items:center;margin:8px 0}
+.qr-preview svg{width:min(180px,70vw);height:auto}
+.qr-download .muted{margin:6px 0 10px}
+
 .labels .lb .qr{margin:0!important}
 /* Shared picker dialog */
-.ux-modal{z-index:360;backdrop-filter:blur(3px);padding:16px}
-.ux-dialog{width:min(520px,100%);max-height:min(82dvh,720px);overflow:hidden;display:flex;flex-direction:column;padding:0;border:1px solid var(--ln);border-radius:22px;background:var(--sf);color:var(--tx);box-shadow:0 24px 70px #0003}
+.ux-modal{z-index:360;backdrop-filter:blur(3px);padding:16px;align-items:center;justify-content:center}
+.ux-dialog{width:min(560px,96vw);max-height:min(88dvh,820px);min-height:220px;overflow:hidden;display:flex;flex-direction:column;padding:0;border:1px solid var(--ln);border-radius:22px;background:var(--sf);color:var(--tx);box-shadow:0 24px 70px #0003}
 .ux-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--ln);font-size:16px}
 .ux-close{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:11px;background:var(--sf2);color:var(--mu);font:22px/1 sans-serif;cursor:pointer}
 .ux-modal-body{display:grid;gap:8px;overflow:auto;max-height:none;margin:0!important;padding:14px 16px 18px}
 .person-row{display:flex;align-items:center;gap:8px;padding:5px;border:1px solid var(--ln);border-radius:13px;background:var(--sf2)}
 .person-row .person-name{flex:1;min-width:0;text-align:right;justify-content:flex-start;border:0;background:transparent;font-weight:650}
-.person-icon{width:38px;min-width:38px;height:38px;padding:0;border-radius:11px;display:grid;place-items:center;font-size:20px}
-.person-icon.edit{color:var(--ac,var(--brand,#26734d));background:var(--sf);border-color:var(--ln)}
-.person-icon.delete{color:#c45c58;background:transparent;border-color:transparent;font-size:23px}
+.person-icon{width:38px;min-width:38px;height:38px;padding:0;border-radius:11px;display:grid;place-items:center;font-size:20px;color:var(--mu)}
+.person-icon svg{display:block}
+.person-icon.edit{color:var(--ac,var(--brand,#26734d));background:var(--sf);border:1px solid var(--ln)}
+.person-icon.delete{color:#c45c58;background:transparent;border:1px solid transparent}
 .person-field{display:grid;gap:7px;color:var(--mu);font-size:12px;font-weight:650;margin-bottom:12px}
 .person-field input,.equipment-search{width:100%;min-height:46px;box-sizing:border-box;padding:10px 13px;border:1px solid var(--ln);border-radius:13px;background:var(--sf2);color:var(--tx);font:inherit;outline:none}
 .person-field input:focus,.equipment-search:focus{border-color:var(--brand,#26734d);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand,#26734d) 13%,transparent)}
@@ -3053,7 +3068,7 @@ document.querySelector('#records .head')?.append(btn('👥 افراد',show))}
 .equipment-search{margin:0 16px 4px;width:calc(100% - 32px);background:var(--sf2)}
 .equipment-option{display:block;width:100%;min-height:48px;text-align:right;white-space:normal;line-height:1.5;padding:11px 13px;border-radius:12px;background:var(--sf2);border:1px solid var(--ln);color:var(--tx)}
 .equipment-option:active,.person-name:active{background:var(--sf)}
-@media(max-width:600px){.ux-modal{align-items:flex-end;padding:0}.ux-dialog{width:100%;max-height:86dvh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.ux-modal-head{padding:15px 17px}.ux-modal-body{padding:12px 14px 18px}.person-row{gap:6px}.person-icon{width:36px;min-width:36px;height:36px}}
+@media(max-width:600px){.ux-modal{align-items:flex-end;padding:0}.ux-dialog{width:100%;max-width:100%;max-height:90dvh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.ux-modal-head{padding:15px 17px}.ux-modal-body{padding:12px 14px 18px}.person-row{gap:6px}.person-icon{width:36px;min-width:36px;height:36px}}
 html[data-theme="dark"] .person-icon.delete{color:#e18b85}
 </style>
 
@@ -3066,41 +3081,24 @@ html[data-theme="dark"] .person-icon.delete{color:#e18b85}
 .ux-modal-body{width:100%;min-width:0;direction:rtl;align-self:stretch}
 .person-row{width:100%;min-width:0;display:flex;direction:rtl;align-items:center;justify-content:stretch;gap:6px;padding:6px}
 .person-row .person-name{flex:1 1 auto;width:auto;min-width:0;max-width:none;display:flex;align-items:center;min-height:40px;padding:7px 10px;text-align:right;justify-content:flex-start;line-height:1.5}
-.person-row .person-icon{flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;margin:0;display:grid;place-items:center;border-radius:10px;font-size:17px;line-height:1}
-.person-row .person-icon.delete{font-size:19px}
+.person-row .person-icon{flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;margin:0;display:grid;place-items:center;border-radius:10px;line-height:1}
+.person-row .person-icon.delete{color:#c45c58}
 .person-actions{width:100%;display:flex;direction:rtl;align-items:stretch;gap:9px}
 .person-actions .pbtn{flex:1 1 0;width:auto;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .person-actions .person-save{flex:1.2 1 0}
 .person-field{width:100%;min-width:0}
 .person-field input{width:100%;max-width:100%;display:block}
-.equipment-search{display:block;flex:0 0 auto;width:calc(100% - 28px)!important;max-width:calc(100% - 28px);min-width:0;height:46px;margin:12px 14px 4px!important;padding:10px 13px!important;border-radius:13px!important;direction:rtl;text-align:right;box-sizing:border-box!important;appearance:none;-webkit-appearance:none}
+.equipment-search{display:block;flex:0 0 auto;width:calc(100% - 32px)!important;max-width:calc(100% - 32px);min-width:0;height:46px;margin:12px 16px 8px!important;padding:10px 14px!important;border-radius:13px!important;direction:rtl;text-align:right;box-sizing:border-box!important;appearance:none;-webkit-appearance:none;background:var(--sf2);color:var(--tx);border:1px solid var(--ln)}
 .equipment-picker-wrap,.equipment-picker-trigger{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .equipment-option{box-sizing:border-box;max-width:100%;margin:0;text-align:right;direction:rtl}
 @media(max-width:600px){
  .ux-modal{inset:0;width:100%;max-width:100%;padding:0!important;align-items:flex-end;justify-content:center;overflow:hidden}
- .ux-dialog{width:100%!important;max-width:100%!important;margin:0!important;border-radius:22px 22px 0 0;max-height:86dvh;overflow:hidden}
+ .ux-dialog{width:100%!important;max-width:100%!important;margin:0!important;border-radius:22px 22px 0 0;max-height:90dvh;overflow:hidden}
  .ux-modal-head{width:100%;padding:14px 16px}
  .ux-modal-body{padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px))}
  .person-row{padding:5px}
  .person-row .person-icon{flex-basis:32px;width:32px;min-width:32px;height:32px;min-height:32px}
  .person-actions{gap:8px}
-}
-</style>
-
-
-<style id="v41-picker-and-label-refinement">
-/* Preserve a generous, balanced dialog instead of a compressed bottom sheet. */
-.ux-modal.equipment-modal{align-items:center!important}
-.ux-dialog.equipment-select-dialog{width:min(560px,calc(100vw - 32px))!important;min-height:420px;max-height:min(78dvh,680px)!important;border-radius:22px!important}
-.ux-dialog.equipment-select-dialog .ux-modal-head{min-height:64px;flex:0 0 64px}
-.ux-dialog.equipment-select-dialog .ux-modal-body{flex:1;min-height:0;overflow:auto;align-content:start;padding:14px 18px 20px}
-.ux-dialog.equipment-select-dialog .equipment-option{width:100%;margin:0;min-height:52px;padding:12px 15px;text-align:right;direction:rtl;border-radius:13px}
-.ux-dialog.equipment-select-dialog .equipment-search{width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;margin:12px 18px 8px!important;height:48px}
-@media(max-width:600px){
- .ux-modal.equipment-modal{align-items:center!important;padding:14px!important}
- .ux-dialog.equipment-select-dialog{width:100%!important;min-height:min(64dvh,560px)!important;max-height:82dvh!important;border-radius:22px!important;margin:auto!important}
- .ux-dialog.equipment-select-dialog .ux-modal-body{padding:14px 14px 20px}
- .ux-dialog.equipment-select-dialog .equipment-search{width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important;margin:12px 14px 8px!important}
 }
 </style>
 
