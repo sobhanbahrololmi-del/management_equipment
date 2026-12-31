@@ -858,7 +858,7 @@ function save(){
   }
   persist(); closeModal(); render(); refresh();
 }
-function del(id){let x=equipment.find(e=>e.id===id);if(!x)return;if(!confirm(`حذف ${x.code} — ${x.name}؟`))return;if(x.type==="main"&&equipment.some(e=>e.type==="sub"&&e.parentId===id))return alert("این تجهیز اصلی دارای تجهیزات فرعی است. ابتدا تجهیزات فرعی را جابه‌جا یا حذف کنید.");equipment=equipment.filter(e=>e.id!==id);persist();render();refresh()}
+async function del(id){let x=equipment.find(e=>e.id===id);if(!x)return;if(!await uiAsk(`حذف ${x.code} — ${x.name}؟`))return;if(x.type==="main"&&equipment.some(e=>e.type==="sub"&&e.parentId===id))return alert("این تجهیز اصلی دارای تجهیزات فرعی است. ابتدا تجهیزات فرعی را جابه‌جا یا حذف کنید.");equipment=equipment.filter(e=>e.id!==id);persist();render();refresh()}
 function childrenOf(parentId){return equipment.filter(e=>e.type==="sub"&&e.parentId===parentId).sort((a,b)=>num(a.code)-num(b.code))}
 function orderedEquipment(){let mains=equipment.filter(e=>e.type==="main").sort((a,b)=>num(a.code)-num(b.code));let out=[];mains.forEach(m=>{out.push(m);childrenOf(m.id).forEach(c=>out.push(c))});return out.concat(equipment.filter(e=>e.type==="sub"&&!e.parentId).sort((a,b)=>num(a.code)-num(b.code)))}
 function equipmentOptions(selected=""){let html='<option value="">انتخاب تجهیز</option>';equipment.filter(e=>e.type==="main").sort((a,b)=>num(a.code)-num(b.code)).forEach(m=>{html+=`<option value="${esc(m.id)}" ${m.id===selected?"selected":""}>${esc(m.code)} — ${esc(m.name)}</option>`;let cs=childrenOf(m.id);cs.forEach(c=>{html+=`<option value="${esc(c.id)}" ${c.id===selected?"selected":""}>↳ ${esc(c.code)} — ${esc(c.name)}</option>`})});return html}
@@ -868,7 +868,7 @@ function addRow(d={}){handovers.push({id:d.id||"",qty:d.qty||1,condition:d.condi
 function drawRows(){rows.innerHTML=handovers.length?handovers.map((r,i)=>`<tr><td>${i+1}</td><td><select onchange="choose(${i},this.value)">${equipmentOptions(r.id)}</select></td><td>${esc((equipment.find(e=>e.id===r.id)||{}).name||"—")}</td><td><input type="number" min="1" value="${esc(r.qty)}" oninput="handovers[${i}].qty=this.value"></td><td><select onchange="handovers[${i}].condition=this.value"><option ${r.condition==="سالم"?"selected":""}>سالم</option><option ${r.condition==="نیازمند بررسی"?"selected":""}>نیازمند بررسی</option><option ${r.condition==="دارای ایراد"?"selected":""}>دارای ایراد</option></select></td><td><input value="${esc(r.accessories)}" oninput="handovers[${i}].accessories=this.value"></td><td><button class="remove" onclick="handovers.splice(${i},1);drawRows()">حذف</button></td></tr>`).join(""):'<tr><td colspan="7"><div class="empty">هنوز تجهیزی انتخاب نشده است.</div></td></tr>'}
 function choose(i,id){handovers[i].id=id;let e=equipment.find(x=>x.id===id);if(e)handovers[i].condition=e.status==="سالم"?"سالم":e.status==="نیازمند بررسی"?"نیازمند بررسی":"دارای ایراد";drawRows()}
 function refresh(){drawRows()}
-function clearForm(){if(!confirm("فرم پاک شود؟"))return;document.querySelectorAll("#handover input,#handover textarea").forEach(x=>x.value="");handovers=[];addRow();setDT()}
+async function clearForm(){if(!await uiAsk("فرم پاک شود؟"))return;document.querySelectorAll("#handover input,#handover textarea").forEach(x=>x.value="");handovers=[];addRow();setDT()}
 function setDT(){let d=new Date();const dateEl=document.getElementById("date"),timeEl=document.getElementById("time");dateEl.value||=(dateEl.value=new Intl.DateTimeFormat("fa-IR").format(d));timeEl.value||=(timeEl.value=d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}))}
 function commitHandover(showPreview=false){
   const ids=handovers.filter(r=>r.id).map(r=>r.id);
@@ -883,6 +883,7 @@ function handoverHTML(){let rr=handovers.filter(r=>r.id).map((r,i)=>{let e=equip
 function showReport(){previewTitle.textContent="گزارش رسمی فهرست تجهیزات";paperHolder.innerHTML=reportHTML();overlay.classList.add("show")}
 function reportHTML(){let d=new Date(),a=orderedEquipment();let rows=a.map((e,i)=>{let p=e.parentId?equipment.find(z=>z.id===e.parentId):null;return `<tr class="${e.type==='sub'?'child-row':''}"><td>${i+1}</td><td>${esc(e.code)}</td><td>${e.type==="main"?"اصلی":"فرعی"}</td><td>${e.type==="sub"?'↳ ':''}${esc(e.name)}</td><td>${p?esc(p.code+" — "+p.name):"—"}</td><td><span class="stt ${e.status==="سالم"?"g":e.status==="نیازمند بررسی"?"y":["خراب","نیازمند تعمیر","مفقود"].includes(e.status)?"r":""}">${esc(e.status)}</span></td><td>${esc(e.location||"—")}</td><td>${esc(e.note||"—")}</td></tr>`}).join("");return `<div class="paper report-paper"><div class="report-title"><h1>فهرست رسمی تجهیزات رسانه</h1><p>واحد رسانه ـ مجموعه بصائر ـ مسجد بینایی</p><p>تاریخ تهیه: ${esc(new Intl.DateTimeFormat("fa-IR",{dateStyle:"full"}).format(d))}</p></div><div class="summary"><div>اصلی<br><b>${equipment.filter(e=>e.type==="main").length}</b></div><div>فرعی<br><b>${equipment.filter(e=>e.type==="sub").length}</b></div><div>سالم<br><b>${equipment.filter(e=>e.status==="سالم").length}</b></div><div>نیازمند رسیدگی<br><b>${equipment.filter(e=>["نیازمند بررسی","نیازمند تعمیر","خراب"].includes(e.status)).length}</b></div><div>امانت داده شده<br><b>${equipment.filter(e=>e.loaned).length}</b></div><div>مجموع<br><b>${equipment.length}</b></div></div><table class="pt report"><colgroup><col style="width:5%"><col style="width:9%"><col style="width:8%"><col style="width:23%"><col style="width:18%"><col style="width:12%"><col style="width:13%"><col style="width:12%"></colgroup><thead><tr><th>ردیف</th><th>کد</th><th>نوع</th><th>نام تجهیز</th><th>تجهیز والد</th><th>وضعیت</th><th>محل نگهداری</th><th>توضیحات</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 const DOCCSS=`
+.paper .st{background:#f2f1ed!important;color:#111!important;border:1px solid #999}
 .paper{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Tahoma,Arial,sans-serif}
 .paper:not(.labels):not(.report-paper){display:flex;flex-direction:column}
 .paper:not(.labels):not(.report-paper) .sign p{font-size:8pt!important;line-height:2.1!important}
@@ -961,28 +962,28 @@ if(!isReport&&!isLabels){frame.style.width='190mm';frame.style.height='297mm';pa
 }
 function paginate(doc){
 const root=doc.querySelector('.print-root'),st=doc.createElement('style');
-st.textContent='.paper.pg{height:276mm;min-height:0!important;display:flex;flex-direction:column;overflow:hidden;break-inside:avoid}.pg>*{flex:none}.pg>.pb{flex:1 1 0;min-height:0;overflow:hidden;display:flow-root}.pg tr,.pg .sec,.pg .signs{break-inside:avoid}';
+st.textContent='.paper.pg.pg.pg{min-height:0!important;display:flow-root;break-inside:avoid}.pg tr,.pg .sec,.pg .signs{break-inside:avoid}.pg .sec{margin-top:4px!important}.pg .st{padding:2px 7px!important}.pg .pt th,.pg .pt td{padding:1px 3px!important;line-height:1.3!important}.pg .commit{line-height:1.55!important;min-height:0!important;padding:3px 7px!important}.pg .notes{line-height:1.5!important;min-height:0!important;padding:3px 7px!important}.pg .sign{height:28mm!important}.pg .sign p{line-height:1.75!important;margin:3px 6px!important}';
 doc.head.appendChild(st);
 [...root.children].forEach(src=>{
 const kids=[...src.children],head=kids.shift(),id=kids.shift(),foot=kids.find(n=>n.classList.contains('footer')),sign=kids.find(n=>n.querySelector('.signs'));
 if(!head||!id||!foot||!sign)return;
-const pages=[];let body;
-const add=()=>{const p=doc.createElement('div');p.className='paper pg';body=doc.createElement('div');body.className='pb';p.append(head.cloneNode(true),id.cloneNode(true),body,sign.cloneNode(true),foot.cloneNode(true));root.insertBefore(p,src);pages.push(p)};
-const over=()=>body.scrollHeight>body.clientHeight+1;
-const grow=()=>{const p=body.parentNode;p.style.height='auto';p.style.overflow='visible';p.style.breakInside='auto';body.style.flex='none'};
+const pages=[],MAX=266*96/25.4;let page,body;
+const add=()=>{page=doc.createElement('div');page.className='paper pg';body=doc.createElement('div');body.className='pb';page.append(head.cloneNode(true),id.cloneNode(true),body,sign.cloneNode(true),foot.cloneNode(true));root.insertBefore(page,src);pages.push(page)};
+const over=()=>page.offsetHeight>MAX;
+const main=kids.filter(n=>n!==foot&&n!==sign),isT=n=>n.querySelector('tbody')&&n.querySelector('thead'),last=main.reduce((m,n,i)=>isT(n)?i:m,-1),tail=main.slice(last+1);
+let part,pt;const open=sec=>{part=sec.cloneNode(true);pt=part.querySelector('tbody');pt.textContent='';body.append(part)};
 add();
-kids.filter(n=>n!==foot&&n!==sign).forEach(sec=>{
-const tb=sec.querySelector('tbody'),rows=tb&&sec.querySelector('thead')?[...tb.rows]:null;
-if(!rows){const c=sec.cloneNode(true);body.append(c);if(over()){if(body.children.length>1){c.remove();add();body.append(c)}if(over())grow()}return}
-let part,pt;const open=()=>{part=sec.cloneNode(true);pt=part.querySelector('tbody');pt.textContent='';body.append(part)};
-open();
-rows.forEach(r=>{const c=r.cloneNode(true);pt.append(c);if(!over())return;
-if(pt.rows.length>1||body.children.length>1){c.remove();if(!pt.rows.length)part.remove();add();open();pt.append(c)}if(over())grow()})});
+main.slice(0,last+1).forEach(sec=>{
+if(!isT(sec)){const c=sec.cloneNode(true);body.append(c);if(over()&&body.children.length>1){add();body.append(c)}return}
+open(sec);[...sec.querySelector('tbody').rows].forEach(r=>{const c=r.cloneNode(true);pt.append(c);if(over()&&(pt.rows.length>1||body.children.length>1)){c.remove();if(!pt.rows.length)part.remove();add();open(sec);pt.append(c)}})});
+const tc=tail.map(n=>n.cloneNode(true));body.append(...tc);
+if(over()&&body.children.length>tc.length){tc.forEach(n=>n.remove());const prev=part,rows=pt?[...pt.rows]:[];add();
+if(rows.length>2){open(prev);pt.append(...rows.slice(-2))}body.append(...tc)}
 src.remove();
 pages.forEach((p,i)=>{const n=doc.createElement('span');n.textContent='صفحه '+(i+1).toLocaleString('fa-IR')+' از '+pages.length.toLocaleString('fa-IR');const f=p.querySelector('.footer');[...f.children].forEach(x=>{if(/^صفحه/.test(x.textContent))x.remove()});f.append(n)})})}
 function closePreview(){overlay.classList.remove("show")}
 function backup(){}
-fileInput.addEventListener("change",e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.equipment))throw 0;if(confirm("اطلاعات فعلی با این پشتیبان جایگزین شود؟")){equipment=normalizeEquipment(d.equipment);persist();if(d.records){DB=Object.assign({handovers:[],repairs:[],photos:{}},d.records);saveDB()}render();refresh();drawList();alert("بازیابی انجام شد.")}}catch(x){alert("فایل پشتیبان معتبر نیست.")}fileInput.value=""};r.readAsText(f)})
+fileInput.addEventListener("change",e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=async()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.equipment))throw 0;if(await uiAsk("اطلاعات فعلی با این پشتیبان جایگزین شود؟")){equipment=normalizeEquipment(d.equipment);persist();if(d.records){DB=Object.assign({handovers:[],repairs:[],photos:{}},d.records);saveDB()}render();refresh();drawList();alert("بازیابی انجام شد.")}}catch(x){alert("فایل پشتیبان معتبر نیست.")}fileInput.value=""};r.readAsText(f)})
 function val(id){return document.getElementById(id)?.value.trim()||""}function num(c){let n=parseInt(String(c).replace(/[MS]/g,""),10);return isNaN(n)?0:n}function esc(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closePreview()}})
 render();addRow();setDT();
@@ -1050,7 +1051,7 @@ function item(id){
 }
 function freeItem(id){equipment.find(e=>e.id===id).loaned=false;persist();render();item(id)}
 function repair(id){if(!val('rt'))return;DB.repairs.push({eq:id,text:val('rt'),cost:val('rp'),date:new Date().toLocaleDateString('fa-IR')});saveDB();item(id)}
-function photo(id,f){if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,480/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);DB.photos[id]=c.toDataURL('image/jpeg',.7);if(saveDB())item(id)};im.src=URL.createObjectURL(f)}
+function photo(id,f){if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,1000/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);DB.photos[id]=c.toDataURL('image/jpeg',.7);if(saveDB()){persist();item(id)}else delete DB.photos[id]};im.src=URL.createObjectURL(f)}
 function download(n,s,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click()}
 function excel(){const c=v=>'"'+String(v??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';download('تجهیزات.csv','\ufeff'+[['کد','نام','نوع','وضعیت','امانت','محل','توضیحات'],...orderedEquipment().map(e=>[e.code,e.name,e.type==='main'?'اصلی':'فرعی',e.status,e.loaned?'بله':'خیر',e.location,e.note])].map(r=>r.map(c).join(',')).join('\r\n'),'text/csv')}
 backup=function(){download('پشتیبان-تجهیزات-بصائر-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:9,exportedAt:new Date().toISOString(),equipment,records:DB},null,2),'application/json')};
@@ -1185,7 +1186,7 @@ async function syncAudit(){
  for(const r of rows){if(r.updated_at>st.cur)st.cur=r.updated_at;const d=r.data||{};if(DB.audit.some(a=>a.lid===r.id))continue;
   const m=DB.audit.find(a=>!st.h[a.lid]&&a.at===d.at&&a.action===d.action&&a.no===d.no);if(m){m.lid=r.id;m.by||=r.by_email}else{DB.audit.push({...d,lid:r.id,by:r.by_email||d.by});uiDirty=true}st.h[r.id]=1}
  const up=DB.audit.filter(a=>!st.h[a.lid]);for(let i=0;i<up.length;i+=100){const part=up.slice(i,i+100);await call('rpc/equipment_push',{method:'POST',body:JSON.stringify({k:'audit',rows:part.map(a=>({id:a.lid,data:a}))})});part.forEach(a=>st.h[a.lid]=1)}}
-async function flushPhotos(){for(const id of Object.keys(DB.photos||{})){const b=await (await fetch(DB.photos[id])).blob(),path='photos/'+id+'-'+Date.now()+'.jpg',r=await fetch(URL_+'/storage/v1/object/equipment-docs/'+path,{method:'POST',headers:{apikey:AK,Authorization:'Bearer '+S.token,'Content-Type':'image/jpeg'},body:b});if(r.ok){(DB.photoPath||={})[id]=path;delete DB.photos[id]}}}
+async function flushPhotos(){for(const id of Object.keys(DB.photos||{})){const b=await (await fetch(DB.photos[id])).blob(),path='photos/'+id+'-'+Date.now()+'.jpg',r=await fetch(URL_+'/storage/v1/object/equipment-docs/'+path,{method:'POST',headers:{apikey:AK,Authorization:'Bearer '+S.token,'Content-Type':'image/jpeg'},body:b});if(r.ok){(DB.photoPath||={})[id]=path;delete DB.photos[id]}else alert('عکس به سرور ارسال نشد (کد '+r.status+'). روی همین دستگاه مانده و دوباره تلاش می‌شود.')}}
 async function sync(){
  if(!S||busy)return;busy=true;show('در حال همگام‌سازی');conflicts.length=0;uiDirty=false;
  try{await SB.fresh();
@@ -1206,7 +1207,7 @@ const s0=saveDB;saveDB=function(){const ok=s0();if(ok)changed();return ok};
 btn.onclick=()=>openX('حساب کاربری',S?`<div class="account-panel"><div class="account-status"><span class="account-dot online"></span><div><b>وضعیت ورود</b><small>حساب کاربری وارد شده است</small></div><span class="account-chip online-chip">وارد شده</span></div><div class="account-field"><span>حساب کاربری</span><b dir="ltr">${esc(SB.email()||'ایمیل ثبت‌شده')}</b></div><div class="account-field"><span>وضعیت همگام‌سازی</span><b>${esc(btn.textContent.replace(/^☁\s*/,''))}</b></div><p class="muted account-note">${esc(btn.title||'اطلاعات به‌صورت خودکار همگام‌سازی می‌شود.')}</p><button class="btn primary wide" id="cs">همگام‌سازی الان</button><button class="btn danger wide account-logout" id="co">خروج از حساب کاربری</button></div>`:`<div class="account-panel"><div class="account-status"><span class="account-dot offline"></span><div><b>وضعیت ورود</b><small>برای همگام‌سازی وارد حساب شوید</small></div><span class="account-chip offline-chip">بدون ورود</span></div><div class="account-field"><span>حساب کاربری</span><b>حساب کاربری وارد نشده</b></div><label class="account-label">ایمیل<input id="em" type="email" class="search" placeholder="ایمیل" dir="ltr" autocomplete="username"></label><label class="account-label">رمز عبور<input id="pw" type="password" class="search" placeholder="رمز عبور" dir="ltr" autocomplete="current-password"></label><button class="btn primary wide" id="cl">ورود به حساب کاربری</button></div>`);
 document.getElementById('xb').addEventListener('click',async e=>{
  if(e.target.id==='cs'){closeX();sync()}
- if(e.target.id==='co'){if(!confirm('از حساب کاربری خارج می‌شوید. برای ورود دوباره باید ایمیل و رمز عبور را وارد کنید.'))return;S=null;localStorage.removeItem(SK);localStorage.setItem(KEY+'_require_login','1');show('بدون ورود');closeX();location.reload()}
+ if(e.target.id==='co'){if(!await uiAsk('از حساب کاربری خارج می‌شوید. برای ورود دوباره باید ایمیل و رمز عبور را وارد کنید.'))return;S=null;localStorage.removeItem(SK);localStorage.setItem(KEY+'_require_login','1');show('بدون ورود');closeX();location.reload()}
  if(e.target.id==='cl')try{await auth('password',{email:val('em'),password:val('pw')});localStorage.removeItem(KEY+'_require_login');closeX();sync()}catch(x){alert(x.message)}
 });
 setInterval(()=>{if(S&&Date.now()>S.exp-120000)SB.fresh().catch(()=>{})},60000);addEventListener('online',sync);addEventListener('focus',sync);
@@ -1221,9 +1222,9 @@ new MutationObserver(fit).observe(overlay,{attributes:true,attributeFilter:['cla
 new MutationObserver(fit).observe(document.getElementById('paperHolder'),{childList:true});
 addEventListener('resize',fit);
 const d0=detail;detail=function(id){d0(id);const b=document.createElement('button');b.className='btn danger wide';b.textContent='حذف رسید';b.onclick=()=>delRec(id);document.getElementById('xb').append(b)};
-function delRec(id){
+async function delRec(id){
  const h=DB.handovers.find(x=>x.id===id);
- if(!confirm('مطمئنی می‌خواهی رسید '+h.no+' ('+h.receiver+') حذف شود؟ این کار برگشت‌پذیر نیست.'+(isOpen(h)?'\nتجهیزات برنگشته این رسید دوباره «موجود» می‌شوند.':'')))return;
+ if(!await uiAsk('مطمئنی می‌خواهی رسید '+h.no+' ('+h.receiver+') حذف شود؟ این کار برگشت‌پذیر نیست.'+(isOpen(h)?'\nتجهیزات برنگشته این رسید دوباره «موجود» می‌شوند.':'')))return;
  DB.handovers=DB.handovers.filter(x=>x!==h);
  h.items.filter(r=>!r.returned).forEach(r=>{const e=equipment.find(x=>x.id===r.id);if(e&&!DB.handovers.some(o=>o.items.some(i=>i.id===r.id&&!i.returned)))e.loaned=false});
  saveDB();persist();closeX();render();drawList();
@@ -2671,7 +2672,7 @@ const fmtNo=(k,n)=>k+'-'+String(n).padStart(4,'0');
 nextNo=()=>fmtNo('R',top('R')+1);
 async function reserve(k){
  const loc=top(k)+1;let n=loc;
- const tk=await SB.fresh().catch(()=>null);if(tk){try{const r=await fetch(SB.URL+'/rest/v1/rpc/equipment_next_no',{method:'POST',headers:{apikey:SB.AK,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({kind:KIND[k],floor:loc-1})});if(!r.ok)throw Error('کد '+r.status+' '+(await r.text()).slice(0,70));n=Math.max(+await r.json(),loc)}catch(e){if(!confirm('شماره‌دهی دیتابیس پاسخ نداد ('+(e.message||e)+'). شماره موقت محلی صادر شود؟ (برای جلوگیری از تداخل بهتر است آنلاین ثبت کنید)'))return null}}
+ const tk=await SB.fresh().catch(()=>null);if(tk){try{const r=await fetch(SB.URL+'/rest/v1/rpc/equipment_next_no',{method:'POST',headers:{apikey:SB.AK,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({kind:KIND[k],floor:loc-1})});if(!r.ok)throw Error('کد '+r.status+' '+(await r.text()).slice(0,70));n=Math.max(+await r.json(),loc)}catch(e){if(!await uiAsk('شماره‌دهی دیتابیس پاسخ نداد ('+(e.message||e)+'). شماره موقت محلی صادر شود؟ (برای جلوگیری از تداخل بهتر است آنلاین ثبت کنید)'))return null}}
  DB.seq[k]=n;return fmtNo(k,n)}
 const log=(action,no,detail,snap)=>{if(!Array.isArray(DB.audit))DB.audit=[];DB.audit.push({lid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),action,no,detail,snap,by:SB.email()})};
 async function sha(t){try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h.toString(16)}}
@@ -2787,7 +2788,7 @@ detail=function(id){
  <section class="dc"><h4>رسیدها و نسخه‌های امضاشده</h4>${doc('رسید تحویل '+esc(h.no),esc(h.date),h.att,-1,`<button class="btn secondary" onclick="reprint('${h.id}')">مشاهده / چاپ</button>`)}${(h.returns||[]).map((r,k)=>doc('رسید بازگشت '+esc(r.no),fmt(r.at)+' · '+r.items.length+' قلم',r.att,k,`<button class="btn secondary" onclick="showRet('${h.id}',${k})">مشاهده / چاپ</button><button class="btn secondary" onclick="showPair('${h.id}',${k})">همراه رسید تحویل</button>`)).join('')}</section>
  ${cs.length?`<section class="dc"><h4>پرونده خسارت و مفقودی</h4>${cs.map(c=>`<div class="doc" data-c="${c.id}"><div class="doc-h"><b>${esc(c.no)} · ${c.type==='lost'?'مفقودی':'خسارت'}: ${esc(c.code)} ${esc(c.name)}</b><span class="chip ${['جبران شد','بدون تقصیر','مختومه'].includes(c.status)?'ok':'late'}">${esc(c.status)}</span></div><small class="muted">${esc(c.desc)}</small><div class="fg">${fl('وضعیت بررسی',`<select class="cst">${opts(CS,c.status)}</select>`)}${fl('نتیجه نهایی',`<input class="cout" value="${esc(c.outcome)}">`)}</div>${fl('مستندات (شرح اتفاق، شاهد، گزارش)',`<input class="cdoc" value="${esc(c.docs)}">`)}<button class="btn secondary wide" style="margin-top:10px" onclick="saveCase('${c.id}','${h.id}')">ذخیره پرونده</button></div>`).join('')}</section>`:''}
  <div class="dtl-foot">${h.void?'':`<div class="dtl-action"><button class="btn primary" onclick="editReceipt('${h.id}')">ویرایش رسید</button></div><div class="dtl-action"><button class="btn dng" onclick="voidRec('${h.id}')">ابطال رسید</button></div>`}</div></div>`);window.__pre=null};
-reprint=async function(id){const h=DB.handovers.find(x=>x.id===id);if(h.html&&h.hash&&(await sha(h.html.replace(/کد اعتبار: \w+/,'صفحه ۱ از ۱'))).slice(0,12).toUpperCase()!==h.hash&&!confirm('محتوای نسخه ذخیره‌شده با کد اعتبار مغایرت دارد. ادامه؟'))return;
+reprint=async function(id){const h=DB.handovers.find(x=>x.id===id);if(h.html&&h.hash&&(await sha(h.html.replace(/کد اعتبار: \w+/,'صفحه ۱ از ۱'))).slice(0,12).toUpperCase()!==h.hash&&!await uiAsk('محتوای نسخه ذخیره‌شده با کد اعتبار مغایرت دارد. ادامه؟'))return;
  if(h.html)return open_(VB(h,h.html),'رسید تحویل '+h.no);const old=F.map(k=>$(k).value),r0=handovers;F.forEach(k=>$(k).value=h[k]||'');handovers=h.items;closeX();showHandover();F.forEach((k,i)=>$(k).value=old[i]);handovers=r0};
 window.showRet=(id,k)=>{const h=DB.handovers.find(x=>x.id===id);open_(h.returns[k].html,'رسید بازگشت '+h.returns[k].no)};
 window.giveBack=async id=>{
@@ -2804,8 +2805,8 @@ window.giveBack=async id=>{
 window.saveCase=(cid,hid)=>{const c=DB.cases.find(x=>x.id===cid),row=document.querySelector('[data-c="'+cid+'"]');
  const n={docs:row.querySelector('.cdoc').value,status:row.querySelector('.cst').value,outcome:row.querySelector('.cout').value};
  c.log.push({at:new Date().toISOString(),from:c.status,to:n.status});Object.assign(c,n);log('بروزرسانی پرونده',c.no,n.status);saveDB();detail(hid)};
-window.delRec2=id=>{const h=DB.handovers.find(x=>x.id===id),why=prompt('دلیل حذف رسید '+h.no+' را بنویسید (شماره این رسید برای همیشه سوخته می‌شود):');
- if(why===null)return;if(!confirm('مطمئنی؟ رسید '+h.no+' حذف می‌شود و شماره آن دیگر استفاده نخواهد شد.'))return;
+window.delRec2=async id=>{const h=DB.handovers.find(x=>x.id===id),why=await uiAskText('دلیل حذف رسید '+h.no+' را بنویسید (شماره این رسید برای همیشه سوخته می‌شود):');
+ if(why===null)return;if(!await uiAsk('مطمئنی؟ رسید '+h.no+' حذف می‌شود و شماره آن دیگر استفاده نخواهد شد.'))return;
  DB.seq[h.no[0]]=Math.max(DB.seq[h.no[0]]||0,num(h.no,'R'));log('حذف رسید',h.no,why||'',h);
  DB.handovers=DB.handovers.filter(x=>x!==h);h.items.filter(r=>!r.returned).forEach(r=>{const e=equipment.find(x=>x.id===r.id);if(e)e.loaned=false});
  saveDB();persist();closeX();render();drawList()};
@@ -2853,8 +2854,8 @@ window.getJ=id=>{const el=$(id);if(!el)return'';const t=NORM(el.querySelector('.
  drawRows=function(){hc.innerHTML=handovers.length?handovers.map((r,i)=>{const e=equipment.find(x=>x.id===r.id)||{},I=(k,v)=>`oninput="handovers[${i}].${k}=this.value" value="${esc(v)}"`;return`<div class="hc"><div class="hc-h"><b>${i+1}</b><select onchange="choose(${i},this.value)" aria-label="انتخاب تجهیز">${equipmentOptions(r.id)}</select><button class="remove" onclick="handovers.splice(${i},1);drawRows()">حذف</button></div><div class="hc-g"><label class="fl">تعداد<input type="number" min="1" ${I('qty',r.qty)}></label><label class="fl">شماره سریال<input ${I('serial',r.serial??e.serial??'')}></label><label class="fl">وضعیت<select onchange="handovers[${i}].condition=this.value">${opts(CONDS,r.condition)}</select></label><label class="fl">اقلام همراه<input ${I('accessories',r.accessories)}></label><label class="fl wide">توضیحات ظاهری و فنی<input ${I('desc',r.desc||'')}></label></div></div>`}).join(''):'<div class="empty">هنوز تجهیزی انتخاب نشده است. از «افزودن تجهیز» یا «اسکن QR» استفاده کن.</div>'};drawRows()}
 // ---- ابطال رسید ----
 window.VB=(h,html)=>h.void?html.replace('<div class="paper">','<div class="paper"><div style="border:.6mm solid #b42318;color:#b42318;text-align:center;font-weight:900;padding:2mm;margin-bottom:3mm">این رسید باطل شده است — '+esc(h.void.reason)+' ('+esc(fmt(h.void.at))+')</div>'):html;
-window.voidRec=id=>{const h=DB.handovers.find(x=>x.id===id),why=(prompt('دلیل ابطال رسید '+h.no+' را بنویسید (الزامی). شماره رسید می‌ماند و در آرشیو نشان داده می‌شود:')||'').trim();
- if(!why)return alert('دلیل ابطال الزامی است.');if(!confirm('رسید '+h.no+' باطل شود؟ قابل بازگشت نیست.'))return;
+window.voidRec=async id=>{const h=DB.handovers.find(x=>x.id===id),why=(await uiAskText('دلیل ابطال رسید '+h.no+' را بنویسید (الزامی). شماره رسید می‌ماند و در آرشیو نشان داده می‌شود:')||'').trim();
+ if(!why)return alert('دلیل ابطال الزامی است.');if(!await uiAsk('رسید '+h.no+' باطل شود؟ قابل بازگشت نیست.'))return;
  h.void={at:new Date().toISOString(),by:SB.email(),reason:why};h.items.filter(r=>!r.returned).forEach(r=>{const e=equipment.find(x=>x.id===r.id);if(e)e.loaned=false});
  log('ابطال رسید',h.no,why);saveDB();persist();closeX();render();drawList()};
 // ---- صفحه سوابق ----
@@ -2907,7 +2908,7 @@ function drawHome(){
  const E=equipment.filter(e=>e.type==='main'||!e.parentId),H=DB.handovers,open=H.filter(isOpen),late=H.filter(isLate),cs=(DB.cases||[]).filter(c=>!['مختومه','جبران شد','بدون تقصیر'].includes(c.status)),bad=equipment.filter(e=>['خراب','نیازمند تعمیر','نیازمند بررسی','مفقود'].includes(e.status));
  $('hDate').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
  const K=(n,l,go_,w)=>`<button class="kpi ${w&&n?'warn':''}" onclick="go('${go_}')"><b>${n}</b><span>${l}</span></button>`;
- $('hStats').innerHTML=K(E.length,'تجهیز اصلی','equipment')+K(equipment.filter(e=>!e.loaned).length,'موجود','equipment')+K(equipment.filter(e=>e.loaned).length,'امانت','open')+K(late.length,'دیرکرد','open',1)+K(bad.length,'نیازمند بررسی','equipment',1)+K(cs.length,'پرونده باز','open',1);
+ $('hStats').innerHTML=K(E.length,'تجهیز اصلی','equipment')+K(equipment.filter(e=>!e.loaned).length,'موجود','equipment')+K(equipment.filter(e=>e.loaned).length,'امانت','open')+K(late.length,'دیرکرد','open',1).replace('kpi','kpi late-kpi')+K(bad.length,'نیازمند بررسی','equipment',1)+K(cs.length,'پرونده باز','open',1);
  const R=(h,x)=>`<button class="rec ${x||''}" onclick="detail('${h.id}')"><b>${esc(h.no)}، ${esc(h.receiver)}</b><span>${esc(h.date)}، ${h.items.length} قلم</span></button>`;
  $('hAttn').innerHTML=late.map(h=>R(h,'late')).join('')+cs.slice(0,3).map(c=>`<button class="rec late" onclick="detail('${c.hid}')"><b>${esc(c.no)}، ${esc(c.code)} ${esc(c.name)}</b><span>${c.type==='lost'?'مفقودی':'خسارت'} · ${esc(c.status)}</span></button>`).join('')||'<div class="empty">موردی نیاز به توجه ندارد ✓</div>';
  if(!$('hAttn').innerHTML)$('hAttn').innerHTML='<div class="empty">موردی نیاز به توجه ندارد ✓</div>';
@@ -2958,6 +2959,30 @@ addEventListener('hashchange',all);
 addEventListener('pagehide',all);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&document.querySelector('#xm.show video'))closeX()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeX();window.hideQrConfirm?.()}})}
+</script>
+<style>
+.kpi.late-kpi.warn{background:#c0392b!important;border-color:#c0392b!important}.kpi.late-kpi.warn *{color:#fff!important}
+#toasts{position:fixed;z-index:400;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;display:grid;gap:8px;justify-items:center;pointer-events:none}
+#toasts div,.askbox{background:var(--sf2,#fff);color:var(--tx,#111);border:1px solid var(--ln,#ccc);border-radius:14px;padding:14px;max-width:420px;white-space:pre-line;box-shadow:0 8px 30px #0004}
+.askwrap{position:fixed;inset:0;z-index:300;background:#0008;display:grid;place-items:center;padding:16px}.askbox{width:100%}.askbox input{width:100%;box-sizing:border-box;margin-top:8px;min-height:44px;font:inherit}
+.askbox p{display:flex;gap:8px;margin:12px 0 0}.askbox button,.pbtn{min-height:44px;border-radius:11px;border:1px solid var(--ln,#ccc);background:var(--sf,#eee);color:var(--tx,#111);font:inherit;padding:0 16px;cursor:pointer}
+.pwrap{display:flex;gap:6px}.pwrap input{flex:1;min-width:0}.pbtn{padding:0 12px}.plist{max-height:200px;overflow:auto;display:grid;gap:4px;margin-top:4px}.plist .pbtn{text-align:right}
+</style>
+<script>
+{const box=document.createElement('div');box.id='toasts';document.body.append(box);
+window.alert=m=>{const d=document.createElement('div');d.textContent=m;d.setAttribute('role','alert');box.append(d);setTimeout(()=>d.remove(),Math.min(9000,3000+String(m).length*40))};
+const dlg=(m,input)=>new Promise(done=>{const w=document.createElement('div');w.className='askwrap';w.innerHTML='<div class="askbox" role="dialog" aria-modal="true"><div></div>'+(input?'<input>':'')+'<p><button>تأیید</button><button>انصراف</button></p></div>';w.querySelector('.askbox>div').textContent=m;document.body.append(w);
+const i=w.querySelector('input'),[y,n]=w.querySelectorAll('button'),end=v=>{w.remove();done(v)};y.onclick=()=>end(input?i.value:true);n.onclick=()=>end(input?null:false);(i||n).focus()});
+window.uiAsk=m=>dlg(m);window.uiAskText=m=>dlg(m,true);
+const G=[['giver','giverRole','giverNid','giverPhone'],['receiver',null,'receiverNid','phone']];
+const people=()=>{const P=new Map();[...DB.handovers].reverse().forEach(h=>G.forEach(k=>{const n=(h[k[0]]||'').trim();if(!n)return;const p=P.get(n)||{name:n,v:['','',''],list:[]};k.slice(1).forEach((f,i)=>p.v[i]||=f&&h[f]||'');if(!p.list.includes(h))p.list.push(h);P.set(n,p)}));return[...P.values()]};
+const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='pbtn';b.textContent=t;b.onclick=f;return b};
+G.forEach(k=>{const inp=document.getElementById(k[0]);if(!inp)return;const w=document.createElement('div'),l=document.createElement('div');w.className='pwrap';l.className='plist';l.hidden=true;inp.before(w);
+w.append(inp,btn('▾',e=>{e.preventDefault();l.hidden=!l.hidden;if(l.hidden)return;l.textContent='';const P=people();if(!P.length)l.textContent='هنوز شخصی ثبت نشده است';P.forEach(p=>l.append(btn(p.name,ev=>{ev.preventDefault();inp.value=p.name;k.slice(1).forEach((f,i)=>{const el=f&&document.getElementById(f);if(el)el.value=p.v[i]});l.hidden=true})))}));w.after(l)});
+const show=()=>{openX('افراد','<div class="plist" id="pp" style="max-height:none"></div>');const c=document.getElementById('pp');
+people().forEach(p=>{const mine=p.list.filter(h=>(h.receiver||'').trim()===p.name),late=mine.filter(isLate).length;
+c.append(btn(p.name+' · امانت باز: '+mine.filter(isOpen).length+(late?' · دیرکرد: '+late:''),()=>{openX(p.name,'<p></p><div class="plist" style="max-height:none"></div>');const x=document.getElementById('xb');x.querySelector('p').textContent=[p.v[2],p.v[1]].filter(Boolean).join(' · ');p.list.forEach(h=>x.querySelector('.plist').append(btn(h.no+' · '+(h.date||'')+' · '+((h.receiver||'').trim()===p.name?'گیرنده':'تحویل‌دهنده'),()=>detail(h.id))))}))});if(!c.children.length)c.textContent='هنوز شخصی ثبت نشده است'};
+document.querySelector('#records .head')?.append(btn('👥 افراد',show))}
 </script>
 </body>
 </html>
